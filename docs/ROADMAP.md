@@ -93,6 +93,7 @@ To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketm
 - ✅ **Xavfsizlik**: open-redirect (`/\evil.com`), `users` jadvalida trial'ni brauzerdan 0 qilish (0006 migratsiya), prototip kalitlari, baholovchiga prompt-injection, klient yuborgan ballga ishonish (endi serverda `scoreCache` / qayta baholash), arxiv audio cheksiz yuklash.
 - ✅ **Ovoz aylanasi**: javob paytidagi replika yo'qolishi, eski javob ustma-ust o'ynashi, Safari/Firefox yozuv formati, oqim osilishi, 60 replika limiti, sahifadan chiqishda mikrofon yoniq qolishi, `?focus=` ishlamasligi.
 - ✅ **UI**: dars progressi (soxta → haqiqiy), Tailwind `/opacity` ranglar generatsiya bo'lmasligi, streak/XP mock, arxiv demo'da bo'sh, "Kirish" tugmasi yangi hisob ochishi, reduced-motion hydration.
+- ✅ **AI qismlari MVP (#40)**: o'z mahsuloting bilan mashq (profildagi product/usp/audience persona va baholovchiga), ovozga mos qisqa javoblar + server filtri, prefiks keshiga mos prompt tartibi, baholovchi JSON rejimi + normalizatsiya + iqtibos tekshiruvi, qisqa suhbatni LLM'siz rad etish, token/latency loglari.
 - ⬜ Real qurilmada (iOS Safari / Android Chrome) ovozli sinov va VAD kalibrlash.
 - ⬜ Payme/Click (merchant credential kerak), yutuqlar/reyting/analitika real ma'lumotga ulanishi.
 
