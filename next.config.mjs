@@ -8,7 +8,8 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "media-src 'self' blob:",
+      // Arxiv yozuvlari Supabase Storage signed URL'laridan o'ynaladi.
+      "media-src 'self' blob: https://*.supabase.co",
       // Supabase Auth (Google OAuth) brauzer tomonidan cross-origin fetch/qo'ng'iroq qiladi
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
       "frame-ancestors 'none'",

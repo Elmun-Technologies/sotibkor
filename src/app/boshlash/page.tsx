@@ -99,7 +99,7 @@ function RoleStep() {
         company: company.trim() || undefined,
         team: isRop ? team.trim() || undefined : undefined,
       });
-      const next = searchParams.get("next") ?? "/home";
+      const next = safeNext(searchParams.get("next"));
       router.push(`/onboarding?next=${encodeURIComponent(next)}`);
     } catch {
       setError(t.boshlash.roleStepError);

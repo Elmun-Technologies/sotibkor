@@ -87,6 +87,13 @@ describe("type guard'lar", () => {
     expect(isPersonaKey("mehribon")).toBe(false);
   });
 
+  it("prototip kalitlarini rad etadi", () => {
+    for (const k of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+      expect(isSohaKey(k)).toBe(false);
+      expect(isPersonaKey(k)).toBe(false);
+    }
+  });
+
   it("isTilRejimKey haqiqiy/soxta kalitlarni farqlaydi", () => {
     expect(isTilRejimKey("sof_ozbek")).toBe(true);
     expect(isTilRejimKey("aralash")).toBe(true);

@@ -22,8 +22,11 @@ marta** qo'llang:
    session owner'ini tekshirgan holda transcript/score/status'ni tranzaksiyada
    yakunlaydigan RPC'lar. Ularni `public`, `anon`, `authenticated` uchun yopib,
    faqat `service_role`ga execute huquqi beradi.
+6. `0006_users_column_grants.sql` — brauzer `users` jadvalida faqat profil
+   ustunlarini yoza oladi; `trial_used`, `xp`, `level`, `org_id` kabi
+   ustunlarni faqat server o'zgartiradi (trial cheklovini chetlab o'tishni yopadi).
 
-**Production'da barcha besh migratsiya qo'llanmaguncha sessiya persistensiyasini
+**Production'da barcha olti migratsiya qo'llanmaguncha sessiya persistensiyasini
 yoqmang.** Ayniqsa 0005 bo'lmasa yangi API route'lar RPC chaqiradi va
 persistensiya xatosi qaytaradi; eski alohida insert/update yo'liga qaytish
 xavfsiz emas.

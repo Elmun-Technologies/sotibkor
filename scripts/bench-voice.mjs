@@ -16,7 +16,7 @@
 const BUDGET = { stt: 500, llmFirst: 400, ttsFirst: 500, total: 2000 };
 const hasOpenAI = !!process.env.OPENAI_API_KEY;
 const hasAisha = !!process.env.AISHA_API_KEY;
-const BASE = process.env.BENCH_BASE_URL ?? "http://localhost:3000";
+const BASE = process.env.BENCH_BASE_URL || "http://localhost:3000";
 
 const now = () => performance.now();
 const ms = (n) => `${Math.round(n)}ms`;
