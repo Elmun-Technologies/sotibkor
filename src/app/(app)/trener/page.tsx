@@ -43,6 +43,9 @@ import {
   type ObjectionType,
 } from "@/lib/coach";
 import type { ScoreResult } from "@/lib/scoring";
+import { getProfile } from "@/lib/auth";
+
+type OwnProductPayload = { product: string; usp?: string; audience?: string };
 import { PageShell, AppLoading } from "@/components/ui";
 import { SetupPanel } from "@/components/trener";
 
@@ -92,6 +95,18 @@ export default function TrenerPage() {
   const [level, setLevel] = useState(2);
   const [rejim, setRejim] = useState<RejimKey>("qongiroq");
   const [tilRejimi, setTilRejimi] = useState<TilRejimKey>("aralash");
+  // Profildagi o'z mahsuloti (onboarding). Bo'lsa — AI mijoz shu mahsulot
+  // bo'yicha e'tiroz qiladi (sozlamada "Soha namunasi"ga qaytarish mumkin).
+  const [ownProduct, setOwnProduct] = useState<OwnProductPayload | null>(null);
+  const [useOwnProduct, setUseOwnProduct] = useState(false);
+  useEffect(() => {
+    const p = getProfile();
+    if (p?.product?.trim()) {
+      setOwnProduct({ product: p.product, usp: p.usp, audience: p.audience });
+      setUseOwnProduct(true);
+    }
+  }, []);
+  const activeOwnProduct = useOwnProduct ? ownProduct : null;
   // Ssenariy presetidan kelgan mijoz ismi/lavozimi (masalan /qongiroq'dan) —
   // bo'lmasa persona standart ismiga (defaultName) tushamiz.
   const [clientName, setClientName] = useState<string | null>(null);
@@ -503,6 +518,7 @@ export default function TrenerPage() {
             tilRejimi,
             mijozIsmi: effectiveClientName,
             fokus: focus ?? undefined,
+            ownProduct: activeOwnProduct ?? undefined,
             // Server 60 replikadan uzunini rad etadi — persona uchun oxirgi
             // kontekst yetarli.
             history: history.slice(-CHAT_CONTEXT_TURNS),
@@ -563,6 +579,7 @@ export default function TrenerPage() {
       }
     },
     [
+      activeOwnProduct,
       soha,
       persona,
       level,
@@ -730,10 +747,16 @@ export default function TrenerPage() {
           persona,
           level,
           rejim,
+          fokus: focus ?? undefined,
+          ownProduct: activeOwnProduct ?? undefined,
           transcript,
           sessionId: sessionId ?? undefined,
         }),
       });
+      if (res.status === 422) {
+        setSttHint(t.trener.scoreTooShort);
+        return;
+      }
       // Xato javob (502/400) yoki noto'g'ri shakl bo'lsa — result ekraniga
       // o'tmaymiz (aks holda ResultView undefined breakdown'da qulaydi).
       const data = res.ok ? ((await res.json()) as Partial<ScoreResult>) : null;
@@ -799,7 +822,16 @@ export default function TrenerPage() {
     } finally {
       setScoring(false);
     }
-  }, [soha, persona, level, rejim, sessionId, stopSpeaking]);
+  }, [
+    soha,
+    persona,
+    level,
+    rejim,
+    focus,
+    activeOwnProduct,
+    sessionId,
+    stopSpeaking,
+  ]);
 
   /** Yangi suhbatni serverda ochadi — sinov limiti shu yerda bir marta tekshiriladi. */
   const startSession = useCallback(async () => {
@@ -885,6 +917,15 @@ export default function TrenerPage() {
           onRejim={setRejim}
           onTilRejimi={setTilRejimi}
           onStart={() => setStage("miccheck")}
+          ownProductName={
+            ownProduct
+              ? ownProduct.product.length > 32
+                ? `${ownProduct.product.slice(0, 31)}…`
+                : ownProduct.product
+              : null
+          }
+          useOwnProduct={useOwnProduct}
+          onUseOwnProduct={setUseOwnProduct}
           recommendedPersona={recommendedPersona}
           starting={starting}
           errorHint={trialExhausted ? t.trener.trialExhausted : null}
