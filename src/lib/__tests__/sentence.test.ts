@@ -45,6 +45,26 @@ describe("SentenceStreamer", () => {
     expect(sp.flush()).toEqual([]);
   });
 
+  it("o'nlik sonlarni gap o'rtasida bo'lmaydi", () => {
+    const sp = new SentenceStreamer();
+    expect(sp.push("Narxi 1.5 mln, ya'ni 100.000 so'm arzon. ")).toEqual([
+      "Narxi 1.5 mln, ya'ni 100.000 so'm arzon.",
+    ]);
+  });
+
+  it("bo'lak oxiridagi raqam+nuqtada keyingi bo'lakni kutadi", () => {
+    const sp = new SentenceStreamer();
+    expect(sp.push("Narxi 1.")).toEqual([]);
+    expect(sp.push("5 mln. ")).toEqual(["Narxi 1.5 mln."]);
+  });
+
+  it("alohida kelgan tinish belgilarini gap sifatida chiqarmaydi", () => {
+    const sp = new SentenceStreamer();
+    expect(sp.push("Mayli.")).toEqual(["Mayli."]);
+    expect(sp.push("..")).toEqual([]);
+    expect(sp.flush()).toEqual([]);
+  });
+
   it("flush bo'sh buferda bo'sh massiv qaytaradi", () => {
     const sp = new SentenceStreamer();
     sp.push("Hammasi tugadi.");

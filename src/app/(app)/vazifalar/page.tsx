@@ -20,6 +20,8 @@ import {
   MOCK_TEAM,
 } from "@/lib/mock";
 import { assignmentsForMember } from "@/lib/ropTasks";
+import { personaForObjection } from "@/lib/content";
+import { OBJECTION_TYPES, type ObjectionType } from "@/lib/coach";
 import type { Assignment, TaskStatus } from "@/lib/types";
 
 const t = getMessages();
@@ -75,7 +77,7 @@ function TaskCard({ task }: { task: Assignment }) {
           {isDone ? "✓" : `${t.vazifalar.due}: ${task.dueDays} kun`}
         </span>
         <Button
-          href={`/trener?soha=mebel&persona=qimmatchi&level=3&rejim=qongiroq&focus=${task.focus}`}
+          href={`/trener?soha=mebel&persona=${personaForObjection((OBJECTION_TYPES as string[]).includes(task.focus) ? (task.focus as ObjectionType) : null) ?? "qimmatchi"}&level=3&rejim=qongiroq&focus=${task.focus}`}
           variant={isDone ? "ghost" : "primary"}
         >
           {isDone ? t.vazifalar.reviewBtn : t.vazifalar.startBtn}
@@ -248,11 +250,11 @@ export default function VazifalarPage() {
         </Card>
       ) : (
         <Reveal>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {list.map((task) => (
-            <TaskCard key={task.id} task={task} />
-          ))}
-        </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {list.map((task) => (
+              <TaskCard key={task.id} task={task} />
+            ))}
+          </div>
         </Reveal>
       )}
     </PageShell>
