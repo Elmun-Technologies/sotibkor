@@ -27,7 +27,13 @@ Ikki turga bo'linadi — bu farq muhim, chunki Next.js `NEXT_PUBLIC_*` qiymatlar
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
+NEXT_PUBLIC_SITE_URL=https://app.sizningdomen.uz
 ```
+
+`NEXT_PUBLIC_SITE_URL` — brauzerdagi manzil. CSRF (Origin) tekshiruvi va Google
+OAuth callback redirect'i shundan foydalanadi. Berilmasa, Traefik'ning
+`X-Forwarded-Host/Proto` header'lari ishlatiladi (Dokploy ularni odatda
+yuboradi), lekin aniq qiymat berish tavsiya etiladi.
 
 Bu ikkovi bo'lmasa — Google orqali kirish tugmasi butunlay yashiriladi (`hasSupabaseAuth()` `false`), ilova mock/localStorage rejimda ishlashda davom etadi (buzilmaydi, faqat Google kirish yo'q).
 
@@ -60,7 +66,7 @@ Qo'shimcha qadam — domen Contabo'da bo'lgani uchun:
 
 ## Ma'lumotlar bazasi migratsiyasi
 
-Deploydan oldin (bir marta), production Supabase loyihasiga `supabase/migrations/` ichidagi **0001–0005 migratsiyalarini tartib bilan** qo'llang. Ayniqsa `0005_secure_sessions.sql` shart: sessiya yaratishdagi trial limit va yakuniy transcript/score yozuvi RPC orqali atomik bajariladi. Barcha migratsiyalardan keyin `/api/health` va sessiya oqimini tekshiring. Dashboard → SQL Editor bo'yicha batafsil ko'rsatma: [`supabase/README.md`](../supabase/README.md#migratsiyalar).
+Deploydan oldin (bir marta), production Supabase loyihasiga `supabase/migrations/` ichidagi **0001–0006 migratsiyalarini tartib bilan** qo'llang. `0006_users_column_grants.sql` brauzerning `trial_used`/`xp`ni o'zgartirishini yopadi. Ayniqsa `0005_secure_sessions.sql` shart: sessiya yaratishdagi trial limit va yakuniy transcript/score yozuvi RPC orqali atomik bajariladi. Barcha migratsiyalardan keyin `/api/health` va sessiya oqimini tekshiring. Dashboard → SQL Editor bo'yicha batafsil ko'rsatma: [`supabase/README.md`](../supabase/README.md#migratsiyalar).
 
 ## Lokal Docker build bilan tekshirish (Dokploy'ga yuborishdan oldin)
 

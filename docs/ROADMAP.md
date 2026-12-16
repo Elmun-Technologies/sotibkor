@@ -85,6 +85,17 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 
 ---
 
+## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
+
+To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).
+
+- ✅ **Deploy blokerlari**: standalone'da har POST 403 (CSRF `request.url`=0.0.0.0) va OAuth 0.0.0.0'ga redirect — `src/lib/publicOrigin.ts`.
+- ✅ **Xavfsizlik**: open-redirect (`/\evil.com`), `users` jadvalida trial'ni brauzerdan 0 qilish (0006 migratsiya), prototip kalitlari, baholovchiga prompt-injection, klient yuborgan ballga ishonish (endi serverda `scoreCache` / qayta baholash), arxiv audio cheksiz yuklash.
+- ✅ **Ovoz aylanasi**: javob paytidagi replika yo'qolishi, eski javob ustma-ust o'ynashi, Safari/Firefox yozuv formati, oqim osilishi, 60 replika limiti, sahifadan chiqishda mikrofon yoniq qolishi, `?focus=` ishlamasligi.
+- ✅ **UI**: dars progressi (soxta → haqiqiy), Tailwind `/opacity` ranglar generatsiya bo'lmasligi, streak/XP mock, arxiv demo'da bo'sh, "Kirish" tugmasi yangi hisob ochishi, reduced-motion hydration.
+- ⬜ Real qurilmada (iOS Safari / Android Chrome) ovozli sinov va VAD kalibrlash.
+- ⬜ Payme/Click (merchant credential kerak), yutuqlar/reyting/analitika real ma'lumotga ulanishi.
+
 ## Joriy holat (2026-07-09)
 
 Skafold + mock-rejim ilovasi tayyor: ro'yxatdan o'tish (menejer/ROP), onboarding, dashboard, ta'lim yo'li, qo'ng'iroq trenajori (mock ovoz aylanasi), reyting, profil.

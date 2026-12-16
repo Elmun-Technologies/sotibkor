@@ -13,6 +13,10 @@ import { hasOpenAI } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { isPersonaKey, isSohaKey } from "@/lib/content";
 import { parseTurns, readJsonBody } from "@/lib/http";
+import { rememberScore } from "@/lib/scoreCache";
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const runtime = "nodejs";
 
@@ -21,6 +25,8 @@ interface ScoreBody {
   persona: string;
   level: number;
   transcript: ChatTurn[];
+  /** Bo'lsa — natija shu sessiya uchun serverda eslab qolinadi (finish ishonadi). */
+  sessionId?: string;
 }
 
 export async function POST(req: NextRequest) {
@@ -75,6 +81,13 @@ export async function POST(req: NextRequest) {
       level: body.level,
       transcript,
     });
+    if (
+      auth.userId &&
+      typeof body.sessionId === "string" &&
+      UUID_RE.test(body.sessionId)
+    ) {
+      rememberScore(auth.userId, body.sessionId, result);
+    }
     return Response.json({ ...result, provider: "openai" });
   } catch (err) {
     // Xom xato matnini klientga chiqarmaymiz (info-leak) — faqat serverda loglaymiz.

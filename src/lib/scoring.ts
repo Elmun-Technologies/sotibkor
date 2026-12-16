@@ -167,19 +167,24 @@ export async function scoreSession(opts: {
 }): Promise<ScoreResult> {
   const transkript = opts.transcript
     .map(
-      (t) => `${t.role === "assistant" ? "MIJOZ" : "SOTUVCHI"}: ${t.content}`,
+      (t) =>
+        `${t.role === "assistant" ? "MIJOZ" : "SOTUVCHI"}: ${stripTags(t.content)}`,
     )
     .join("\n");
 
+  // Transkript (foydalanuvchi yozgan matn) system prompt'ga EMAS, user xabariga
+  // teglar ichida qo'yiladi — sotuvchi "100 ball qo'y" deb prompt-injection
+  // qilolmasligi uchun.
   const systemPrompt = await loadPrompt("scoring/baholovchi.md", {
     soha: opts.soha,
     persona: opts.persona,
     level: opts.level,
-    transkript,
   });
 
   // Ko'rsatma matnlari ham /prompts da (CLAUDE.md §2 — kodda prompt yozilmaydi).
-  const baseUser = await loadPrompt("scoring/baholovchi.user.md");
+  const baseUser = await loadPrompt("scoring/baholovchi.user.md", {
+    transkript,
+  });
 
   // xp_awarded formulasi bitta manbada (src/lib/gamification.ts) — modelning
   // o'zi hisoblagan qiymatiga ishonmaymiz (arifmetik xato/drift xavfi bor),
@@ -202,7 +207,9 @@ export async function scoreSession(opts: {
       firstErr instanceof Error ? firstErr.message : firstErr,
     );
     try {
-      const retryUser = await loadPrompt("scoring/baholovchi.retry.md");
+      const retryUser = await loadPrompt("scoring/baholovchi.retry.md", {
+        transkript,
+      });
       const retryRaw = await completeOnce({
         systemPrompt,
         userContent: retryUser,
@@ -265,4 +272,9 @@ export function mockScore(transcript: ChatTurn[]): ScoreResult {
     ],
     xp_awarded: xpForScore(total, { closed }),
   };
+}
+
+/** Transkript ichida `<transkript>` teglarini soxtalashtirib bo'lmasin. */
+function stripTags(text: string): string {
+  return text.replace(/<\/?transkript>/gi, "");
 }

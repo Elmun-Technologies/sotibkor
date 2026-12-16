@@ -708,6 +708,7 @@ export default function TrenerPage() {
           level,
           rejim,
           transcript,
+          sessionId: sessionId ?? undefined,
         }),
       });
       // Xato javob (502/400) yoki noto'g'ri shakl bo'lsa — result ekraniga
@@ -766,7 +767,6 @@ export default function TrenerPage() {
             persona,
             level,
             transcript,
-            score: data,
             status: "finished",
           }),
         }).catch(() => {});

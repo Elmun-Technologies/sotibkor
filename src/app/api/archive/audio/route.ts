@@ -8,7 +8,11 @@ import { uploadTurnAudio, type Speaker } from "@/lib/audioStorage";
 
 export const runtime = "nodejs";
 
-const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
+// Bitta replika/gap klipi (opus/mp4/mp3) odatda < 1 MB. Avvalgi 15 MB × 30/daq
+// bir foydalanuvchiga soatiga ~27 GB yuklash imkonini berardi.
+const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
+/** Bitta sessiyadagi maksimal klip indeksi (≈ 60 replika × bir necha gap). */
+const MAX_CLIP_INDEX = 400;
 const MAX_REQUEST_BYTES = MAX_AUDIO_BYTES + 64 * 1024;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -28,7 +32,8 @@ export async function POST(req: NextRequest) {
   const limited = rateLimitResponse(
     req,
     "archive-audio",
-    { limit: 30, windowMs: 60_000 },
+    // Har TTS gapi alohida klip — oddiy suhbatda daqiqasiga 30 dan oshadi.
+    { limit: 90, windowMs: 60_000 },
     auth.userId,
   );
   if (limited) return limited;
@@ -62,7 +67,7 @@ export async function POST(req: NextRequest) {
   if (!isSpeaker(speaker)) {
     return Response.json({ error: "speaker noto'g'ri." }, { status: 400 });
   }
-  if (!Number.isSafeInteger(clipIndex) || clipIndex < 0 || clipIndex > 50_000) {
+  if (!Number.isSafeInteger(clipIndex) || clipIndex < 0 || clipIndex > MAX_CLIP_INDEX) {
     return Response.json({ error: "clipIndex noto'g'ri." }, { status: 400 });
   }
   if (!(audio instanceof Blob) || audio.size === 0) {

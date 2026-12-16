@@ -46,7 +46,9 @@ export async function uploadTurnAudio(
 ): Promise<boolean> {
   const db = getSupabase();
   if (!db) return false;
-  if (!(await sessionBelongsToUser(input.sessionId, input.userId))) return false;
+  // Faqat FAOL sessiyaga yozish mumkin — yakunlangan sessiyaga cheksiz audio
+  // yuklab, storage'ni to'ldirib bo'lmasin.
+  if (!(await sessionBelongsToUser(input.sessionId, input.userId, true))) return false;
 
   const path = `${input.sessionId}/${input.speaker}-${input.clipIndex}.${extFromMime(input.mimeType)}`;
 
