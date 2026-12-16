@@ -13,4 +13,8 @@ Disallow: /vazifalar
 Disallow: /yutuqlar
 Disallow: /analitika
 Disallow: /onboarding
+Disallow: /drill
+Disallow: /chat
+Disallow: /arxiv
+Disallow: /rop
 Disallow: /api/

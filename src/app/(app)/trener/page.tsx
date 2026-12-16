@@ -262,8 +262,28 @@ export default function TrenerPage() {
     sustainMs: vad.sustainMs,
   });
 
+  /** Aisha TTS so'rovi (navbatdagi gapni oldindan yuklash uchun ham). */
+  const requestTts = useCallback(
+    (text: string): Promise<Response> =>
+      fetchWithTimeout(
+        "/api/tts",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        },
+        VOICE_TIMEOUTS.tts,
+      ),
+    [],
+  );
+
   const playSentence = useCallback(
-    async (text: string, gen: number, onStart: () => void): Promise<void> => {
+    async (
+      text: string,
+      gen: number,
+      onStart: () => void,
+      prefetched?: Promise<Response>,
+    ): Promise<void> => {
       const stale = () => genRef.current !== gen;
       if (stale()) return;
       const noteTtsFailure = (note: string, transient: boolean) => {
@@ -276,15 +296,7 @@ export default function TrenerPage() {
       };
       if (ttsModeRef.current !== "web") {
         try {
-          const res = await fetchWithTimeout(
-            "/api/tts",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ text }),
-            },
-            VOICE_TIMEOUTS.tts,
-          );
+          const res = await (prefetched ?? requestTts(text));
           if (res.ok) {
             ttsModeRef.current = "aisha";
             ttsFailRef.current = 0;
@@ -371,7 +383,7 @@ export default function TrenerPage() {
       }
       onStart();
     },
-    [],
+    [requestTts],
   );
 
   const sendSeller = useCallback(
@@ -426,8 +438,18 @@ export default function TrenerPage() {
         if (draining) return;
         draining = true;
         setSpeaking(true);
+        // Navbatdagi gap TTS'ini joriy gap o'ynayotganda oldindan so'raymiz —
+        // gaplar orasidagi pauza (har biri to'liq TTS round-trip) yo'qoladi.
+        let ahead: { text: string; res: Promise<Response> } | null = null;
         while (queue.length && genRef.current === gen) {
           const s = queue.shift()!;
+          const pre = ahead && ahead.text === s ? ahead.res : undefined;
+          ahead = null;
+          if (queue.length && ttsModeRef.current === "aisha") {
+            const res = requestTts(queue[0]);
+            res.catch(() => {}); // ishlatilmasa ham unhandled rejection bo'lmasin
+            ahead = { text: queue[0], res };
+          }
           await playSentence(s, gen, () => {
             if (firstAudio == null) {
               firstAudio = performance.now();
@@ -444,7 +466,7 @@ export default function TrenerPage() {
                 total: Math.round(firstAudio - loopStart),
               });
             }
-          });
+          }, pre);
         }
         draining = false;
         // Eski avlod yangi replikaning "gapiryapti" holatini o'chirmasin.
@@ -549,6 +571,7 @@ export default function TrenerPage() {
       effectiveClientName,
       focus,
       playSentence,
+      requestTts,
       stopSpeaking,
       commitTurns,
     ],
