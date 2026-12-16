@@ -82,7 +82,7 @@ export default function TariflarPage() {
                     {t.tariflar.current}
                   </span>
                 ) : isPopular ? (
-                  <span className="inline-flex items-center rounded-full bg-[color:var(--good)]/15 px-2.5 py-1 text-[11px] font-medium text-[color:var(--good)]">
+                  <span className="inline-flex items-center rounded-full bg-good/15 px-2.5 py-1 text-[11px] font-medium text-[color:var(--good)]">
                     {t.tariflar.popular}
                   </span>
                 ) : (

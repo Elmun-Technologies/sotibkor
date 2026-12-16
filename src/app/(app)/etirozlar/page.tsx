@@ -109,8 +109,16 @@ function PlaybookView() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Sevimlilar localStorage'da saqlanadi — reload'da yo'qolmaydi (jonli).
+  // ?focus=narx (analitika "zaif e'tiroz" havolasi) — filtrni shu turga qo'yamiz.
   useEffect(() => {
     setFavorites(getFavorites());
+    const f = new URLSearchParams(window.location.search).get("focus");
+    if (f && (OBJECTION_TYPES as string[]).includes(f)) {
+      const type = f as ObjectionType;
+      setFilter(type);
+      const first = OBJECTION_LIBRARY.find((o) => o.type === type);
+      if (first) setSelectedId(first.id);
+    }
   }, []);
   const [answer, setAnswer] = useState("");
   const [evaluating, setEvaluating] = useState(false);
@@ -339,7 +347,7 @@ function PlaybookView() {
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg2 border border-[color:var(--good)]/30 bg-[color:var(--good)]/[.06] p-3">
+                <div className="rounded-lg2 border border-good/30 bg-good/[.06] p-3">
                   <div className="text-[11px] uppercase tracking-wider text-[color:var(--good)]">
                     ✓ {t.etirozlar.tryStrengthLabel}
                   </div>
@@ -347,7 +355,7 @@ function PlaybookView() {
                     {result.strength}
                   </p>
                 </div>
-                <div className="rounded-lg2 border border-[color:var(--warn)]/30 bg-[color:var(--warn)]/[.06] p-3">
+                <div className="rounded-lg2 border border-warn/30 bg-warn/[.06] p-3">
                   <div className="text-[11px] uppercase tracking-wider text-[color:var(--warn)]">
                     ↑ {t.etirozlar.tryWeaknessLabel}
                   </div>

@@ -1,5 +1,24 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Rang CSS o'zgaruvchidan keladi (light/dark tema). Oddiy `"var(--x)"` satri
+ * bilan Tailwind 3 opacity modifikatorlarini (`bg-ink/40`, `border-foreground/40`)
+ * jimgina tashlab yuboradi — CSS umuman generatsiya bo'lmaydi. Funksiya ko'rinishi
+ * opacity'ni `color-mix` orqali qo'llaydi.
+ */
+function themeColor(cssVar: string): string {
+  const fn = ({ opacityValue }: { opacityValue?: string }) =>
+    // Modifikatorsiz klasslarda Tailwind `var(--tw-*-opacity)` beradi — u holda
+    // oddiy var() qoldiramiz (color-mix'ni qo'llamaydigan eski brauzerlar uchun).
+    opacityValue === undefined ||
+    opacityValue === "1" ||
+    opacityValue.startsWith("var(")
+      ? `var(${cssVar})`
+      : `color-mix(in srgb, var(${cssVar}) calc(${opacityValue} * 100%), transparent)`;
+  // Tailwind funksiya qiymatini qo'llaydi, lekin Config turida u yo'q.
+  return fn as unknown as string;
+}
+
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,23 +28,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--bg)",
-        surface: "var(--surface)",
-        surface2: "var(--surface-2)",
-        foreground: "var(--fg)",
-        muted: "var(--muted)",
-        faint: "var(--faint)",
-        border: "var(--border)",
-        hair: "var(--hair)",
-        ink: "var(--ink)",
-        onink: "var(--on-ink)",
-        accent: "var(--accent)",
-        good: "var(--good)",
-        warn: "var(--warn)",
-        bad: "var(--bad)",
-        live: "var(--live)",
-        neon: "var(--fg)",
-        neon2: "var(--accent)",
+        background: themeColor("--bg"),
+        surface: themeColor("--surface"),
+        surface2: themeColor("--surface-2"),
+        foreground: themeColor("--fg"),
+        muted: themeColor("--muted"),
+        faint: themeColor("--faint"),
+        border: themeColor("--border"),
+        hair: themeColor("--hair"),
+        ink: themeColor("--ink"),
+        onink: themeColor("--on-ink"),
+        accent: themeColor("--accent"),
+        good: themeColor("--good"),
+        warn: themeColor("--warn"),
+        bad: themeColor("--bad"),
+        live: themeColor("--live"),
+        neon: themeColor("--fg"),
+        neon2: themeColor("--accent"),
       },
       borderRadius: {
         card: "var(--r-card)",

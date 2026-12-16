@@ -63,6 +63,15 @@ export function setUserRole(role: Role): void {
 export async function logout(): Promise<void> {
   if (typeof window === "undefined") return;
   try {
+    // Shu qurilmadagi barcha shaxsiy ma'lumot (sessiyalar, chat, sevimlilar,
+    // reja, ROP vazifalari...) — keyingi foydalanuvchiga ko'rinmasin.
+    // Tema tanlovi ("theme") qoladi.
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("sotibkor_")) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
     localStorage.removeItem(KEY);
     localStorage.removeItem(PROFILE_KEY);
   } catch {

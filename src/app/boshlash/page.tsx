@@ -220,7 +220,7 @@ function BoshlashForm() {
       {/* Chap: hero + foydalar */}
       <div className="space-y-8">
         <div className="space-y-5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--good)]/40 px-4 py-1.5 text-sm font-medium text-[color:var(--good)]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-good/40 px-4 py-1.5 text-sm font-medium text-[color:var(--good)]">
             <span className="h-2 w-2 rounded-full bg-[color:var(--good)]" />
             {t.boshlash.eyebrow}
           </span>
@@ -272,7 +272,9 @@ function BoshlashForm() {
           {t.boshlash.haveAccount}{" "}
           <button
             type="button"
-            onClick={submit}
+            // Supabase rejimida kirish = Google. Avval bu tugma `submit` ni
+            // chaqirib, yangi (faqat lokal) hisob yaratardi.
+            onClick={hasSupabaseAuth() ? google : submit}
             className="font-medium text-foreground underline underline-offset-2 transition hover:opacity-80"
           >
             {t.boshlash.login}

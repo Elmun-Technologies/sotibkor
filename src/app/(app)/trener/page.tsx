@@ -34,6 +34,7 @@ import { uploadClip } from "@/lib/archiveClient";
 import { markFirstSessionDone, markPlanDayDone } from "@/lib/progress";
 import { recordChallengeScore } from "@/lib/challenge";
 import { addSession, weakestBreakdown } from "@/lib/localSessions";
+import { findLesson, recordLessonResult } from "@/lib/curriculum";
 import {
   OBJECTION_TYPES,
   interestScore,
@@ -98,6 +99,9 @@ export default function TrenerPage() {
   // "Shu e'tirozni mashq qilish" havolalaridan (?focus=narx) — persona shu
   // e'tirozni asosiy to'siq qiladi (avval parametr e'tiborsiz qolardi).
   const [focus, setFocus] = useState<ObjectionType | null>(null);
+  // Dars sahifasidan kelgan bo'lsa (?lesson=id) — natija dars progressiga yoziladi.
+  const lessonRef = useRef<string | null>(null);
+  const callStartRef = useRef<number>(0);
 
   const [turns, setTurns] = useState<Turn[]>([]);
   const [streaming, setStreaming] = useState("");
@@ -187,6 +191,8 @@ export default function TrenerPage() {
     if (qn) setClientName(qn);
     const qlz = p.get("lavozim");
     if (qlz) setClientLavozim(qlz);
+    const ql2 = p.get("lesson");
+    lessonRef.current = ql2 && findLesson(ql2) ? ql2 : null;
     const qf = p.get("focus");
     setFocus(
       qf && (OBJECTION_TYPES as string[]).includes(qf)
@@ -739,6 +745,14 @@ export default function TrenerPage() {
       markPlanDayDone((new Date().getDay() + 6) % 7);
       // Haftalik challenge (10x-5): challenge sessiyasi bo'lsa ballni yozamiz.
       if (isChallengeRef.current) recordChallengeScore(data.total);
+      // Dars progressi: avval hech narsa yozilmasdi va 5–9 darslar abadiy yopiq edi.
+      if (lessonRef.current) {
+        recordLessonResult(
+          lessonRef.current,
+          data.total,
+          (Date.now() - callStartRef.current) / 1000,
+        );
+      }
       // Sessiyani orqa fonda saqlaymiz. Demo rejimda sessionId yo'q — so'rov
       // baribir 400 qaytarardi, yubormaymiz.
       if (sessionId) {
@@ -787,6 +801,7 @@ export default function TrenerPage() {
       // Har yangi qo'ng'iroq toza holatdan boshlanadi.
       callEndedRef.current = false;
       abandonedRef.current = null;
+      callStartRef.current = Date.now();
       clipRef.current = 0;
       ttsFailRef.current = 0;
       commitTurns([]);
@@ -810,6 +825,7 @@ export default function TrenerPage() {
     setSttHint(null);
     setTrialExhausted(false);
     isChallengeRef.current = false;
+    lessonRef.current = null;
     setStreaming("");
     setScore(null);
     setInterest(null);

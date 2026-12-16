@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getMessages } from "@/i18n";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { isPersonaKey, isSohaKey } from "@/lib/content";
+import { getSessions } from "@/lib/localSessions";
 import type { ArchiveScore, TranscriptRow } from "@/lib/db/sessions";
 import {
   PageShell,
@@ -65,13 +66,13 @@ function SessionCard({
   onView,
 }: {
   session: SessionSummary;
-  onView: () => void;
+  /** Yo'q bo'lsa (mahalliy demo tarix) — transkript saqlanmagan, karta bosilmaydi. */
+  onView?: () => void;
 }) {
   const persona =
     session.persona && isPersonaKey(session.persona) ? session.persona : null;
-  return (
-    <button type="button" onClick={onView} className="block w-full text-left">
-      <Card interactive className="flex flex-col gap-4">
+  const card = (
+      <Card interactive={Boolean(onView)} className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {persona && <PersonaAvatar persona={persona} size={44} />}
@@ -95,9 +96,18 @@ function SessionCard({
         </div>
         <div className="flex items-center justify-between border-t border-hair pt-3 text-xs text-muted">
           <span>{fmtDate(session.startedAt)}</span>
-          <span className="font-medium text-foreground">{t.arxiv.view} →</span>
+          {onView && (
+            <span className="font-medium text-foreground">
+              {t.arxiv.view} →
+            </span>
+          )}
         </div>
       </Card>
+  );
+  if (!onView) return card;
+  return (
+    <button type="button" onClick={onView} className="block w-full text-left">
+      {card}
     </button>
   );
 }
@@ -244,18 +254,34 @@ export default function ArxivPage() {
 
   useEffect(() => {
     if (!ready) return;
+    // Supabase o'chiq (demo) bo'lsa server arxivi doim bo'sh — o'rniga shu
+    // qurilmadagi mahalliy tarixni ko'rsatamiz (transkriptsiz).
+    const local = (): SessionSummary[] =>
+      getSessions().map((s) => ({
+        id: s.id,
+        soha: s.soha,
+        persona: s.persona,
+        level: s.level,
+        startedAt: new Date(s.at).toISOString(),
+        endedAt: null,
+        scoreTotal: s.total,
+      }));
     fetch("/api/health")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { providers?: { supabase?: boolean } } | null) => {
-        if (data) setSupabaseOn(Boolean(data.providers?.supabase));
+        const on = Boolean(data?.providers?.supabase);
+        setSupabaseOn(on);
+        if (!on) {
+          setSessions(local());
+          return;
+        }
+        return fetch("/api/archive")
+          .then((res) => (res.ok ? res.json() : null))
+          .then((d: { sessions?: SessionSummary[] } | null) => {
+            setSessions(d?.sessions ?? []);
+          });
       })
-      .catch(() => {});
-    fetch("/api/archive")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { sessions?: SessionSummary[] } | null) => {
-        setSessions(data?.sessions ?? []);
-      })
-      .catch(() => setSessions([]));
+      .catch(() => setSessions(local()));
   }, [ready]);
 
   const openDetail = useCallback((id: string) => {
@@ -323,7 +349,7 @@ export default function ArxivPage() {
             <Reveal key={s.id} delay={i * 0.04}>
               <SessionCard
                 session={s}
-                onView={() => openDetail(s.id)}
+                onView={supabaseOn ? () => openDetail(s.id) : undefined}
               />
             </Reveal>
           ))}

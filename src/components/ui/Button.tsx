@@ -8,8 +8,7 @@ type Variant = "primary" | "ghost" | "danger";
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-ink text-onink hover:opacity-90 border border-transparent",
   ghost: "border border-border text-foreground hover:bg-foreground/[.04]",
-  danger:
-    "border border-[color:var(--bad)]/50 text-[color:var(--bad)] hover:bg-[color:var(--bad)]/[.08]",
+  danger: "border border-bad/50 text-[color:var(--bad)] hover:bg-bad/[.08]",
 };
 
 const BASE =

@@ -318,7 +318,7 @@ export default function DrillPage() {
                     <StyleTag style={current.style} />
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg2 border border-[color:var(--good)]/30 bg-[color:var(--good)]/[.06] p-3">
+                    <div className="rounded-lg2 border border-good/30 bg-good/[.06] p-3">
                       <div className="text-[11px] uppercase tracking-wider text-[color:var(--good)]">
                         ✓ {t.drill.strengthLabel}
                       </div>
@@ -326,7 +326,7 @@ export default function DrillPage() {
                         {current.strength}
                       </p>
                     </div>
-                    <div className="rounded-lg2 border border-[color:var(--warn)]/30 bg-[color:var(--warn)]/[.06] p-3">
+                    <div className="rounded-lg2 border border-warn/30 bg-warn/[.06] p-3">
                       <div className="text-[11px] uppercase tracking-wider text-[color:var(--warn)]">
                         ↑ {t.drill.weaknessLabel}
                       </div>
@@ -353,7 +353,7 @@ export default function DrillPage() {
       {/* Spaced-repetition tavsiyasi */}
       {weakType && (
         <Reveal>
-        <Card className="mb-4 flex flex-col gap-3 border-[color:var(--accent)]/30 bg-[color:var(--accent)]/[.05] sm:flex-row sm:items-center sm:justify-between">
+        <Card className="mb-4 flex flex-col gap-3 border-accent/30 bg-accent/[.05] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <span aria-hidden>🎯</span>
             <div>

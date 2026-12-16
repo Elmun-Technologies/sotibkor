@@ -55,7 +55,7 @@ export function AchievementCard({
         <div
           className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border text-xl ${
             earned
-              ? "border-transparent bg-[color:var(--accent)]/15"
+              ? "border-transparent bg-accent/15"
               : "inset border-transparent grayscale"
           }`}
           aria-hidden
@@ -65,7 +65,7 @@ export function AchievementCard({
         <span
           className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[11px] tabular-nums ${
             earned
-              ? "border-[color:var(--good)]/40 bg-[color:var(--good)]/10 text-good"
+              ? "border-good/40 bg-good/10 text-good"
               : "border-border text-muted"
           }`}
         >

@@ -1,8 +1,8 @@
 /**
  * O'quv dasturi (curriculum) — typing.com uslubidagi strukturali ta'lim yo'li.
  * Unit'lar → ketma-ket darslar; har dars sotuv ko'nikmasiga qaratilgan
- * (soha/persona/level/rejim + fokus e'tiroz turi). Progress mock (kalitsiz),
- * real rejimda Supabase'dan keladi (issue).
+ * (soha/persona/level/rejim + fokus e'tiroz turi). Progress shu qurilmada
+ * (localStorage) saqlanadi; Supabase sinxronizatsiyasi keyingi bosqich.
  */
 
 import type { PersonaKey, RejimKey, SohaKey } from "./content";
@@ -125,80 +125,107 @@ export function findLesson(id: string): Lesson | undefined {
   return ALL_LESSONS.find((l) => l.id === id);
 }
 
-/** Mock progress — ba'zi darslar tugagan, biri jarayonda, qolganlari yopiq. */
-export const MOCK_LESSON_PROGRESS: Record<string, LessonProgress> = {
-  ochilish: { completion: 100, stars: 3, maxStars: 3, score: 82, timeSec: 240 },
-  ehtiyoj: { completion: 100, stars: 3, maxStars: 3, score: 78, timeSec: 300 },
-  birinchi_otkaz: {
-    completion: 100,
-    stars: 2,
-    maxStars: 3,
-    score: 64,
-    timeSec: 280,
-  },
-  narx_etirozi: {
-    completion: 60,
-    stars: 1,
-    maxStars: 3,
-    score: 53,
-    timeSec: 210,
-  },
-  ishonch_etirozi: {
-    completion: 0,
-    stars: 0,
-    maxStars: 3,
-    score: null,
-    timeSec: 0,
-  },
-  vaqt_etirozi: {
-    completion: 0,
-    stars: 0,
-    maxStars: 3,
-    score: null,
-    timeSec: 0,
-  },
-  bilagon_mijoz: {
-    completion: 0,
-    stars: 0,
-    maxStars: 3,
-    score: null,
-    timeSec: 0,
-  },
-  aralash_savdo: {
-    completion: 0,
-    stars: 0,
-    maxStars: 3,
-    score: null,
-    timeSec: 0,
-  },
-  yopish: { completion: 0, stars: 0, maxStars: 3, score: null, timeSec: 0 },
-};
+/**
+ * Dars progressi — shu qurilmada (localStorage) saqlanadi. Avval bu yerda
+ * qattiq kodlangan MOCK progress bor edi: har yangi foydalanuvchi 1–3 darsni
+ * "tugatgan" bo'lib ko'rinar, 5–9 darslar esa hech qachon ochilmasdi (hech
+ * narsa progress yozmasdi). Endi trener dars natijasini `recordLessonResult`
+ * orqali yozadi.
+ */
+export interface LessonRecord {
+  /** Eng yaxshi ball 0..100. */
+  best: number;
+  /** Oxirgi ball 0..100. */
+  last: number;
+  /** Jami mashq vaqti (soniya). */
+  timeSec: number;
+}
+export type LessonStore = Record<string, LessonRecord>;
 
-export function lessonProgress(id: string): LessonProgress {
-  return (
-    MOCK_LESSON_PROGRESS[id] ?? {
-      completion: 0,
-      stars: 0,
-      maxStars: 3,
-      score: null,
-      timeSec: 0,
-    }
-  );
+const LESSON_KEY = "sotibkor_lessons";
+/** Dars "o'tilgan" hisoblanadigan minimal ball. */
+export const LESSON_PASS_SCORE = 50;
+
+export function starsForScore(score: number): number {
+  if (score >= 85) return 3;
+  if (score >= 70) return 2;
+  if (score >= LESSON_PASS_SCORE) return 1;
+  return 0;
+}
+
+export function readLessonStore(): LessonStore {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(LESSON_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as LessonStore)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Trener yakunida chaqiriladi: dars natijasini saqlaydi. */
+export function recordLessonResult(
+  lessonId: string,
+  score: number,
+  durationSec: number,
+): void {
+  if (typeof window === "undefined" || !findLesson(lessonId)) return;
+  const store = readLessonStore();
+  const prev = store[lessonId];
+  const total = Math.max(0, Math.min(100, Math.round(score)));
+  store[lessonId] = {
+    best: Math.max(prev?.best ?? 0, total),
+    last: total,
+    timeSec: (prev?.timeSec ?? 0) + Math.max(0, Math.round(durationSec)),
+  };
+  try {
+    window.localStorage.setItem(LESSON_KEY, JSON.stringify(store));
+  } catch {
+    /* localStorage to'la yoki yo'q — e'tiborsiz */
+  }
+}
+
+export function lessonProgress(
+  id: string,
+  store: LessonStore = readLessonStore(),
+): LessonProgress {
+  const rec = store[id];
+  if (!rec || typeof rec.best !== "number") {
+    return { completion: 0, stars: 0, maxStars: 3, score: null, timeSec: 0 };
+  }
+  const passed = rec.best >= LESSON_PASS_SCORE;
+  return {
+    // O'tilmagan urinish: progress ball bo'yicha (100 ga yetmaydi).
+    completion: passed ? 100 : Math.min(99, Math.max(1, rec.best)),
+    stars: starsForScore(rec.best),
+    maxStars: 3,
+    score: typeof rec.last === "number" ? rec.last : rec.best,
+    timeSec: typeof rec.timeSec === "number" ? rec.timeSec : 0,
+  };
 }
 
 /** Dars ochiqmi (oldingi dars tugagan bo'lsa) — typing.com ketma-ketligi. */
-export function isLessonUnlocked(lessonId: string): boolean {
+export function isLessonUnlocked(
+  lessonId: string,
+  store: LessonStore = readLessonStore(),
+): boolean {
   const idx = ALL_LESSONS.findIndex((l) => l.id === lessonId);
   if (idx <= 0) return true;
   const prev = ALL_LESSONS[idx - 1];
-  return lessonProgress(prev.id).completion >= 100;
+  return lessonProgress(prev.id, store).completion >= 100;
 }
 
-export function curriculumStars(): { earned: number; total: number } {
+export function curriculumStars(store: LessonStore = readLessonStore()): {
+  earned: number;
+  total: number;
+} {
   let earned = 0;
   let total = 0;
   for (const l of ALL_LESSONS) {
-    const p = lessonProgress(l.id);
+    const p = lessonProgress(l.id, store);
     earned += p.stars;
     total += p.maxStars;
   }

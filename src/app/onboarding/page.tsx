@@ -169,7 +169,7 @@ export default function OnboardingPage() {
           >
             <Card className="space-y-5 p-6">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[color:var(--accent)]/12 text-[color:var(--accent)]">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/12 text-[color:var(--accent)]">
                   <StepIcon kind="product" />
                 </span>
                 <div>
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
           >
             <Card className="p-6">
               <div className="mb-4 flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[color:var(--accent)]/12 text-[color:var(--accent)]">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/12 text-[color:var(--accent)]">
                   <StepIcon kind="audience" />
                 </span>
                 <div>

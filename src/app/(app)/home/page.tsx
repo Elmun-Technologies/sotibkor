@@ -11,7 +11,11 @@ import { getFavorites, toggleFavorite } from "@/lib/favorites";
 import { generateWeeklyPlan, type PlanDay } from "@/lib/weeklyPlan";
 import { PersonaAvatar, Illustration } from "@/components/ui";
 import { OBJECTION_LIBRARY } from "@/lib/objections";
-import { getSessions, type LocalSession } from "@/lib/localSessions";
+import {
+  getLocalStats,
+  getSessions,
+  type LocalSession,
+} from "@/lib/localSessions";
 import type { ObjectionType } from "@/lib/coach";
 import type { PersonaKey } from "@/lib/content";
 
@@ -94,6 +98,7 @@ export default function HomePage() {
   );
   const [completedDays, setCompletedDays] = useState<Set<number>>(new Set());
   const [todayIndex, setTodayIndex] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [sessions, setSessions] = useState<LocalSession[]>([]);
 
   const obj = OBJECTION_LIBRARY[dayIdx % OBJECTION_LIBRARY.length];
@@ -120,6 +125,7 @@ export default function HomePage() {
     setTodayIndex((now.getDay() + 6) % 7); // dushanba=0
     setCompletedDays(getCompletedPlanDays());
     setSessions(getSessions(4));
+    setStreak(getLocalStats().streakDays);
     // Zaif e'tiroz (spaced-repetition) — reja shu bo'yicha markazlashadi.
     // Supabase yo'q bo'lsa route null qaytaradi (reja umumiy rejaga tushadi).
     fetch("/api/session")
@@ -170,13 +176,15 @@ export default function HomePage() {
           <p className="mt-3 text-lg text-muted">{t.home.subtitle}</p>
         </div>
         <div className="ink flex items-center gap-4 px-5 py-4">
-          <div className="grid h-14 w-14 place-items-center rounded-full border-2 border-[color:var(--on-ink)]/25 text-2xl font-semibold tabular-nums">
-            0
+          <div className="grid h-14 w-14 place-items-center rounded-full border-2 border-onink/25 text-2xl font-semibold tabular-nums">
+            {streak}
           </div>
           <div>
             <div className="text-sm font-semibold">{t.home.streakTitle}</div>
             <div className="text-xs text-[color:var(--on-ink-muted)]">
-              {t.home.streakStart}
+              {streak > 0
+                ? `${streak} ${t.home.streakDaysUnit}`
+                : t.home.streakStart}
             </div>
           </div>
         </div>
@@ -362,7 +370,7 @@ export default function HomePage() {
               {t.home.callsTitle}
             </h2>
             <Link
-              href="/reyting"
+              href="/arxiv"
               className="text-sm text-muted hover:text-foreground"
             >
               {t.home.callsSeeAll} →
@@ -373,7 +381,7 @@ export default function HomePage() {
               <Illustration
                 name="calls"
                 size={72}
-                className="text-[color:var(--accent)]/60"
+                className="text-accent/60"
               />
               <p className="text-sm text-muted">{t.home.callsEmpty}</p>
               <Button href="/dars" variant="ghost">
@@ -401,7 +409,7 @@ export default function HomePage() {
                       {s.total}
                     </div>
                     <div className="text-[10px] uppercase tracking-wider text-faint">
-                      {t.nav.freeCalls.trim()}
+                      {t.arxiv.scoreLabel}
                     </div>
                   </div>
                 </li>

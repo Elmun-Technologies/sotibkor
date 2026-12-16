@@ -59,7 +59,7 @@ export function ActivityCalendar({ activeDays, daily }: ActivityCalendarProps) {
                 key={d}
                 className={`grid aspect-square place-items-center rounded-lg text-xs tabular-nums ${
                   on
-                    ? "bg-[color:var(--accent)]/20 font-semibold text-foreground"
+                    ? "bg-accent/20 font-semibold text-foreground"
                     : "text-muted"
                 } ${today ? "ring-2 ring-ink" : ""}`}
               >
