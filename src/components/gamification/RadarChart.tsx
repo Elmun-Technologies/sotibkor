@@ -46,6 +46,8 @@ export function RadarChart({ axes, className = "" }: RadarChartProps) {
         viewBox={`0 0 ${size} ${size}`}
         className="mx-auto h-64 w-full max-w-[16rem]"
         role="img"
+        // Ekran o'quvchi uchun: har o'lchov va uning foizi.
+        aria-label={axes.map((a) => `${a.label}: ${Math.round(a.value)}%`).join(", ")}
       >
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">

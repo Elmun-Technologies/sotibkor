@@ -1,9 +1,6 @@
 /**
  * OpenAI klienti — mijoz personasi va baholovchi uchun.
  *
- * SKELETON: asosiy skelet va streaming helper. Real prompt to'ldirish va
- * to'liq oqim pipeline'i issue #1 (persona) va #4 (baholovchi) da yakunlanadi.
- *
  * Qat'iy qoidalar (CLAUDE.md):
  *  - OPENAI_API_KEY faqat process.env dan (server-only).
  *  - Promptlar FAQAT /prompts papkadan yuklanadi — bu yerda string prompt YO'Q.
@@ -18,7 +15,20 @@ import { PERSONALAR, type PersonaKey } from "./content";
 
 /** Latency byudjeti uchun kichik/tez model; sifat kerak bo'lsa OPENAI_MODEL=gpt-4o. */
 const DEFAULT_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
+/** Baholovchi alohida model ishlatishi mumkin (sifat > tezlik): OPENAI_SCORE_MODEL=gpt-4o. */
+export const SCORE_MODEL = process.env.OPENAI_SCORE_MODEL || DEFAULT_MODEL;
 const COMPLETE_TIMEOUT_MS = Number(process.env.OPENAI_SCORE_TIMEOUT_MS) || 45000;
+/**
+ * Persona javobi ovozga aylanadi: uzun javob = sekin TTS + ortiqcha xarajat.
+ * 1–3 qisqa gap uchun ~180 token yetadi (o'zbekcha matn tokenlarga ko'p bo'linadi).
+ */
+const PERSONA_MAX_TOKENS = Number(process.env.OPENAI_PERSONA_MAX_TOKENS) || 180;
+const PERSONA_TEMPERATURE = numberOr(process.env.OPENAI_PERSONA_TEMPERATURE, 0.8);
+
+function numberOr(raw: string | undefined, fallback: number): number {
+  const n = Number(raw);
+  return raw && Number.isFinite(n) ? n : fallback;
+}
 
 let client: OpenAI | null = null;
 
@@ -42,16 +52,55 @@ function getClient(): OpenAI {
  * Prompt faylini /prompts papkadan yuklaydi va {{o'zgaruvchi}}larni almashtiradi.
  * Masalan: loadPrompt("personas/qimmatchi.md", { soha, mahsulot, level }).
  */
+const promptCache = new Map<string, string>();
+
 export async function loadPrompt(
   relativePath: string,
   vars: Record<string, string | number> = {},
 ): Promise<string> {
-  const full = path.join(process.cwd(), "prompts", relativePath);
-  let text = await fs.readFile(full, "utf8");
-  for (const [key, value] of Object.entries(vars)) {
-    text = text.replaceAll(`{{${key}}}`, String(value));
+  // Prodda fayllar o'zgarmaydi — har replikada diskdan o'qimaymiz (kritik yo'l).
+  // Dev'da promptni tahrirlab darrov sinash uchun keshlamaymiz.
+  const cacheable = process.env.NODE_ENV === "production";
+  let text = cacheable ? promptCache.get(relativePath) : undefined;
+  if (text === undefined) {
+    const full = path.join(process.cwd(), "prompts", relativePath);
+    text = await fs.readFile(full, "utf8");
+    if (cacheable) promptCache.set(relativePath, text);
   }
-  return text;
+  // Bitta o'tishda almashtiramiz: qiymat ichidagi "{{...}}" (masalan foydalanuvchi
+  // yozgan mahsulot tavsifi) ikkinchi marta o'zgaruvchi sifatida ochilmaydi.
+  return text.replace(/\{\{(\w+)\}\}/g, (whole, key: string) =>
+    Object.hasOwn(vars, key) ? String(vars[key]) : whole,
+  );
+}
+
+/** Token sarfi va tezlikni serverda loglash (xarajat va latency monitoringi). */
+function logUsage(
+  label: string,
+  model: string,
+  startedAt: number,
+  firstTokenAt: number | null,
+  usage:
+    | {
+        prompt_tokens?: number;
+        completion_tokens?: number;
+        prompt_tokens_details?: { cached_tokens?: number } | null;
+      }
+    | null
+    | undefined,
+): void {
+  const parts = [
+    `[llm] ${label}`,
+    `model=${model}`,
+    firstTokenAt !== null ? `first_token_ms=${firstTokenAt - startedAt}` : null,
+    `total_ms=${Date.now() - startedAt}`,
+    usage ? `in=${usage.prompt_tokens ?? "?"}` : null,
+    usage?.prompt_tokens_details?.cached_tokens
+      ? `cached=${usage.prompt_tokens_details.cached_tokens}`
+      : null,
+    usage ? `out=${usage.completion_tokens ?? "?"}` : null,
+  ];
+  console.info(parts.filter(Boolean).join(" "));
 }
 
 export interface ChatTurn {
@@ -66,7 +115,6 @@ export interface ChatTurn {
  * Foydalanish:
  *   for await (const chunk of streamPersona({ systemPrompt, history })) { ... }
  *
- * TODO(#1): sentence-splitter + TTS orqali oqim; latency o'lchash.
  */
 export async function* streamPersona(opts: {
   systemPrompt: string;
@@ -77,11 +125,18 @@ export async function* streamPersona(opts: {
   signal?: AbortSignal;
 }): AsyncGenerator<string, void, unknown> {
   const openai = getClient();
+  const model = opts.model ?? DEFAULT_MODEL;
+  const startedAt = Date.now();
   const stream = await openai.chat.completions.create(
     {
-      model: opts.model ?? DEFAULT_MODEL,
-      max_tokens: opts.maxTokens ?? 512,
+      model,
+      max_tokens: opts.maxTokens ?? PERSONA_MAX_TOKENS,
+      temperature: PERSONA_TEMPERATURE,
+      // Bir xil e'tirozni so'zma-so'z qaytarishni kamaytiradi.
+      presence_penalty: 0.3,
       stream: true,
+      // Oxirgi chunk'da token sarfi keladi — xarajatni kuzatish uchun.
+      stream_options: { include_usage: true },
       messages: [
         { role: "system", content: opts.systemPrompt },
         ...opts.history.map((t) => ({ role: t.role, content: t.content })),
@@ -92,9 +147,19 @@ export async function* streamPersona(opts: {
     { maxRetries: 0, signal: opts.signal },
   );
 
-  for await (const chunk of stream) {
-    const delta = chunk.choices[0]?.delta?.content;
-    if (delta) yield delta;
+  let firstTokenAt: number | null = null;
+  let usage: Parameters<typeof logUsage>[4] = null;
+  try {
+    for await (const chunk of stream) {
+      if (chunk.usage) usage = chunk.usage;
+      const delta = chunk.choices[0]?.delta?.content;
+      if (delta) {
+        if (firstTokenAt === null) firstTokenAt = Date.now();
+        yield delta;
+      }
+    }
+  } finally {
+    logUsage("persona", model, startedAt, firstTokenAt, usage);
   }
 }
 
@@ -144,14 +209,24 @@ export async function completeOnce(opts: {
   userContent: string;
   model?: string;
   maxTokens?: number;
+  /** JSON rejimi: model faqat yaroqli JSON obyekt qaytaradi (parse xatolari keskin kamayadi). */
+  json?: boolean;
+  temperature?: number;
+  label?: string;
 }): Promise<string> {
   const openai = getClient();
+  const model = opts.model ?? DEFAULT_MODEL;
+  const startedAt = Date.now();
   const res = await withRetry(
     () =>
       openai.chat.completions.create(
       {
-        model: opts.model ?? DEFAULT_MODEL,
+        model,
         max_tokens: opts.maxTokens ?? 1024,
+        ...(opts.temperature !== undefined
+          ? { temperature: opts.temperature }
+          : {}),
+        ...(opts.json ? { response_format: { type: "json_object" as const } } : {}),
         messages: [
           { role: "system", content: opts.systemPrompt },
           { role: "user", content: opts.userContent },
@@ -163,5 +238,6 @@ export async function completeOnce(opts: {
       { maxRetries: 0, timeout: COMPLETE_TIMEOUT_MS }),
     "completeOnce",
   );
+  logUsage(opts.label ?? "complete", model, startedAt, null, res.usage);
   return res.choices[0]?.message?.content ?? "";
 }

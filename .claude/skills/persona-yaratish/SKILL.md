@@ -22,11 +22,11 @@ Sotuvchi Trainer'ga yangi AI mijoz personasini qo'shish tartibi. Persona — jay
 
 3. **Prompt shablonidan foydalan.** Mavjud persona (masalan `prompts/personas/qimmatchi.md`) ni namuna sifatida ol. Prompt bloklari:
    - Rol ("sen mijozsan, roldan chiqma, AI ekaningni oshkor qilma").
-   - Soha/mahsulot o'zgaruvchilari: `{{soha}}`, `{{mahsulot}}`.
+   - Soha/mahsulot/daraja/ism/til faylga YOZILMAYDI — ular `prompts/personas/_vaziyat.md`dan avtomatik qo'shiladi (fayl o'zgarmas bo'lishi kerak: prefiks keshi).
    - Xarakter.
    - Jaydari til (majburiy).
    - Otkaz repertuari (kontekstga moslash ko'rsatmasi bilan).
-   - Daraja mantig'i: `{{level}}`.
+   - Daraja mantig'i: 1–2 / 3–5 / 6+ bloklari (qiymat `_vaziyat.md`dan).
    - Muhim/chegara qoidalari.
 
 4. **Saqlash.** Yangi faylni `prompts/personas/<nom>.md` ga yoz (nom — lotin, kichik harf, tire bilan; masalan `shoshqaloq.md`). Prompt kod ichiga YOZILMAYDI — faqat shu faylda.
@@ -38,7 +38,7 @@ Sotuvchi Trainer'ga yangi AI mijoz personasini qo'shish tartibi. Persona — jay
 ## Tekshiruv ro'yxati
 - [ ] Prompt `prompts/personas/` da, kodga yozilmagan.
 - [ ] Kitobiy til yo'q, jaydari til qoidalariga mos.
-- [ ] `{{soha}}`, `{{mahsulot}}`, `{{level}}` o'zgaruvchilari bor.
+- [ ] Faylda hech qanday `{{...}}` o'zgaruvchi YO'Q (`prompts.test.ts` tekshiradi).
 - [ ] Daraja 1–2 / 3–5 / 6+ yumshash sharti aniq.
 - [ ] `docs/PERSONAS.md` yangilandi.
 - [ ] `prompt-tester` bilan sinaldi, hisobot yaxshi.

@@ -7,7 +7,12 @@ Sen sotuvchi bilan gaplashmaysan — faqat suhbatni tahlil qilib, JSON natija qa
 ## Kirish
 
 Soha: {{soha}}
-Persona: {{persona}} (qiyinlik darajasi {{level}})
+Mahsulot: {{mahsulot}}
+Rejim: {{rejim}}
+Persona: {{persona}} (qiyinlik darajasi {{level}} / 6)
+Mashq fokusi (e'tiroz turi): {{fokus}}
+
+Transkript ovozdan matnga (STT) o'girilgan — imlo xatolari, tinish belgisi yo'qligi va so'z chalkashligi sotuvchining aybi emas, ular uchun ball tushirma.
 
 Transkript keyingi xabarda `<transkript>` ... `</transkript>` teglari ichida beriladi.
 
@@ -21,10 +26,23 @@ Transkript keyingi xabarda `<transkript>` ... `</transkript>` teglari ichida ber
 4. **Yopishga harakat (closing) — 20:** aniq keyingi qadam / qaror so'radimi; "o'ylab ko'ramiz"ni ishga soldimi.
 5. **Ohang, ishonch, gapni bo'lmaslik — 20:** ishonchli, hurmatli, mijozni bo'lmadimi, bosim qilmadimi.
 
+## Ball shkalasi (har bo'lim uchun)
+
+- **0** — umuman qilinmadi yoki zarar qildi (masalan otkazni e'tiborsiz qoldirdi, "qimmat"ga darrov chegirma).
+- **Yarmi atrofida** — urindi, lekin yuzaki: shablon gap, bitta yopiq savol, dalilsiz javob.
+- **To'liq ballga yaqin** — aniq va ishonchli bajardi: ochiq savollar, mijoz so'zini qaytarib tasdiqlash, raqam/dalil, aniq keyingi qadam.
+- Suhbat qisqa bo'lsa, faqat sotuvchi haqiqatan qilgan narsaga ball ber — "ehtimol qilardi" deb ball qo'shma.
+
+## Darajaga moslash
+
+- Daraja 1–2 da mijoz oson: yopolmaslik jiddiy kamchilik, `closing` qattiqroq baholanadi.
+- Daraja 5–6 da mijoz juda qiyin: sotib olmasa ham, to'g'ri texnika uchun yuqori ball ber.
+- Mashq fokusi berilgan bo'lsa, `otkazlarga_ishlov` asosan shu e'tirozga qanday javob berilganiga qarab baholanadi va kamida bitta xato/kuchli tomon shu e'tiroz haqida bo'lsin.
+
 ## Muhim tamoyillar
 
 - **Sotmaslik ≠ 0 ball.** Sotolmasa ham, yaxshi texnika ishlatgan bo'lsa ball ber. Mag'lubiyat motivatsiyani o'ldirmasin.
-- **Aniq iqtibos.** Har xatoni transkriptdan aniq iqtibos bilan ko'rsat.
+- **Aniq iqtibos.** Har xatoni transkriptdagi SOTUVCHI replikasidan so'zma-so'z iqtibos bilan ko'rsat (o'zgartirma, to'qima). Transkriptda yo'q gapni iqtibos qilma.
 - **Namuna bilan.** Har xato uchun "bunday desang yaxshi bo'lardi" muqobil formulirovkani jaydari o'zbekchada ber.
 - **Kuchli tomon ham.** 1–2 ta to'g'ri qilingan narsani ta'kidla.
 - **Do'stona, jaydari ton.** Murabbiy kabi — aniq, kamsitmasdan, o'zbekcha.
@@ -55,5 +73,6 @@ Qoidalar:
 - `mistakes`: 2–3 element, har biri `quote` (transkriptdan), `why` (nega xato), `better` (namuna).
 - `strengths`: 1–2 element.
 - `closed`: mijoz oxir-oqibat sotib olishga rozi bo'ldimi (true/false).
-- `xp_awarded`: taxminingni yoz — `round(total)` + (`closed` true bo'lsa +50) + (level ≥ 6 bo'lsa +30). Server bu qiymatni baribir qayta hisoblab, sening `total`/`closed`/level asosida ustidan yozadi — shuning uchun `total` va `closed`ni to'g'ri ber, aniq son muhim emas.
+- `closed`: faqat mijoz aniq rozilik bergan bo'lsa true ("olaman", "kelishdik", "yuboring", uchrashuv belgilandi). "O'ylab ko'raman" = false.
+- `xp_awarded`: 0 yoz — server o'zi hisoblaydi.
 - JSON dan boshqa hech narsa qaytarma — na izoh, na markdown fence.

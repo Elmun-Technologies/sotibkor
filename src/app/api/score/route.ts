@@ -7,11 +7,18 @@
  */
 
 import { NextRequest } from "next/server";
-import { scoreSession, mockScore } from "@/lib/scoring";
+import {
+  scoreSession,
+  mockScore,
+  isTooShortToScore,
+  TranscriptTooShortError,
+} from "@/lib/scoring";
 import type { ChatTurn } from "@/lib/llm";
 import { hasOpenAI } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
-import { isPersonaKey, isSohaKey } from "@/lib/content";
+import { SOHALAR, isPersonaKey, isSohaKey } from "@/lib/content";
+import { OBJECTION_TYPES } from "@/lib/coach";
+import { buildOwnProduct, describeOwnProduct } from "@/lib/ownProduct";
 import { parseTurns, readJsonBody } from "@/lib/http";
 import { rememberScore } from "@/lib/scoreCache";
 
@@ -27,6 +34,9 @@ interface ScoreBody {
   transcript: ChatTurn[];
   /** Bo'lsa — natija shu sessiya uchun serverda eslab qolinadi (finish ishonadi). */
   sessionId?: string;
+  rejim?: string;
+  fokus?: string;
+  ownProduct?: unknown;
 }
 
 export async function POST(req: NextRequest) {
@@ -70,16 +80,29 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Bo'sh transkript." }, { status: 400 });
   }
 
+  // Juda qisqa suhbatni baholash ma'nosiz (va pul sarfi) — klient tushuntiradi.
+  if (isTooShortToScore(transcript)) {
+    return Response.json({ error: "transcript_too_short" }, { status: 422 });
+  }
+
   if (!live) {
     return Response.json({ ...mockScore(transcript), provider: "mock" });
   }
 
+  const own = buildOwnProduct(body.ownProduct);
   try {
     const result = await scoreSession({
       soha: body.soha,
       persona: body.persona,
       level: body.level,
       transcript,
+      mahsulot: own ? describeOwnProduct(own) : SOHALAR[body.soha].mahsulot,
+      fokus:
+        typeof body.fokus === "string" &&
+        (OBJECTION_TYPES as string[]).includes(body.fokus)
+          ? body.fokus
+          : null,
+      rejim: body.rejim === "yuzma_yuz" ? "yuzma_yuz" : "qongiroq",
     });
     if (
       auth.userId &&
@@ -90,6 +113,9 @@ export async function POST(req: NextRequest) {
     }
     return Response.json({ ...result, provider: "openai" });
   } catch (err) {
+    if (err instanceof TranscriptTooShortError) {
+      return Response.json({ error: "transcript_too_short" }, { status: 422 });
+    }
     // Xom xato matnini klientga chiqarmaymiz (info-leak) — faqat serverda loglaymiz.
     console.error(
       "[api/score] xato:",

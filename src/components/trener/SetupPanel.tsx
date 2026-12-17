@@ -35,6 +35,7 @@ const FIELD_ICON: Record<string, string> = {
   level: "📊",
   rejim: "📞",
   tilRejimi: "🌐",
+  mahsulot: "📦",
 };
 
 export interface SetupPanelProps {
@@ -56,6 +57,10 @@ export interface SetupPanelProps {
   /** Boshlashda xato (masalan sinov limiti tugagan) — xabar + ixtiyoriy havola. */
   errorHint?: string | null;
   errorCta?: { label: string; href: string } | null;
+  /** Profilda o'z mahsuloti bor — "Mening mahsulotim" tanlovi ko'rinadi. */
+  ownProductName?: string | null;
+  useOwnProduct?: boolean;
+  onUseOwnProduct?: (v: boolean) => void;
 }
 
 function Field({
@@ -99,6 +104,9 @@ export function SetupPanel({
   onRejim,
   onTilRejimi,
   onStart,
+  ownProductName,
+  useOwnProduct,
+  onUseOwnProduct,
   recommendedPersona,
   starting,
   errorHint,
@@ -109,6 +117,7 @@ export function SetupPanel({
   const levelId = useId();
   const rejimId = useId();
   const tilId = useId();
+  const productId = useId();
 
   return (
     <Reveal>
@@ -174,6 +183,29 @@ export function SetupPanel({
               ))}
             </div>
           </Field>
+
+          {ownProductName && onUseOwnProduct && (
+            <Field
+              id={productId}
+              label={t.trener.productSource}
+              icon={FIELD_ICON.mahsulot}
+            >
+              <div className="flex flex-wrap gap-2">
+                <Chip
+                  active={!!useOwnProduct}
+                  onClick={() => onUseOwnProduct(true)}
+                >
+                  {t.trener.productOwn}: {ownProductName}
+                </Chip>
+                <Chip
+                  active={!useOwnProduct}
+                  onClick={() => onUseOwnProduct(false)}
+                >
+                  {t.trener.productSample}
+                </Chip>
+              </div>
+            </Field>
+          )}
 
           <Field
             id={tilId}
