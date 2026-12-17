@@ -72,5 +72,9 @@
   "sttEmpty": "Ovoz eshitilmadi — tugmani bosib turib, aniqroq gapiring.",
   "sttFailed": "Ovozni matnga aylantirib bo'lmadi — qayta urinib ko'ring yoki matn yozing.",
   "micError": "Mikrofonni yoqib bo'lmadi — brauzer ruxsatini tekshiring yoki matn yozing.",
-  "callTooLong": "Suhbat juda uzun bo'ldi — baholash uchun oxirgi qismi olinadi. Yakunlashni tavsiya qilamiz."
+  "callTooLong": "Suhbat juda uzun bo'ldi — baholash uchun oxirgi qismi olinadi. Yakunlashni tavsiya qilamiz.",
+  "scoreTooShort": "Suhbat juda qisqa — baholash uchun kamida 2–3 gap ayting va mijoz e'tiroziga javob bering.",
+  "productSource": "Mahsulot",
+  "productSample": "Soha namunasi",
+  "productOwn": "Mening mahsulotim"
 }

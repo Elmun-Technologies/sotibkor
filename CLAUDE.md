@@ -37,6 +37,8 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **Env default'lari `||` bilan** — `.env.example`dan nusxalangan bo'sh qiymat `""` bo'ladi, `??` uni o'tkazib yuboradi.
 - **Kalit tekshiruvi `Object.hasOwn`** — `k in OBJ` prototip kalitlarini (`toString`, `__proto__`) ham qabul qiladi.
 - **`users` jadvali** — brauzer faqat profil ustunlarini yozadi (0006 migratsiya). `trial_used`, `xp`, `level` faqat server/RPC orqali.
+- **Persona fayllari o'zgarmas bo'lsin** — `prompts/personas/<nom>.md` ichida `{{...}}` yo'q; vaziyat (soha, mahsulot, daraja, ism, til) `_vaziyat.md`da va prompt oxirida turadi. Shunda OpenAI bir xil prefiksni keshlaydi (arzon + tez birinchi token). Tartib: persona → `_ovoz.md` → `_vaziyat.md` → `_mahsulot.md` → `_fokus.md`.
+- **Baholovchi JSON rejimida** — `normalizeScore` kichik og'ishlarni tuzatadi (total yig'indidan, to'qilgan iqtiboslar tashlanadi); qayta so'rov faqat buzuq JSON'da. Juda qisqa suhbat LLM'siz 422 `transcript_too_short`.
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura

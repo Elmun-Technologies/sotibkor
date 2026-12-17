@@ -128,13 +128,19 @@ Har persona promptida bu daraja `{{level}}` sifatida uzatiladi; prompt darajaga 
 
 ## Persona prompti shabloni
 
+Persona fayli **o'zgarmas** (hech qanday `{{...}}` yo'q) — OpenAI prefiks keshi uchun. Server promptni shu tartibda yig'adi (`src/app/api/chat/route.ts`):
+
+`<nom>.md` → `_ovoz.md` (ovozli javob qoidalari, suhbat yakuni) → `_vaziyat.md` (soha, mahsulot, rejim, daraja, ism, til rejimi) → `_mahsulot.md` (foydalanuvchining o'z mahsuloti, profildan) → `_fokus.md` (mashq fokusi).
+
+Persona javobi serverda `src/lib/personaText.ts` orqali tozalanadi (sahna izohlari, markdown, emoji, "Mijoz:" yorlig'i TTS'ga bormaydi).
+
 Har bir `prompts/personas/<nom>.md` quyidagi bloklarni o'z ichiga oladi:
 
 1. **Rol** — "Sen mijozsan, sotuvchi emas. Hech qachon roldan chiqma."
 2. **Xarakter** — yuqoridagi tavsif.
 3. **Jaydari til qoidalari** — yuqoridagi bo'limdan (kitobiy til taqiqi).
 4. **Otkaz repertuari** — tipik otkazlar, lekin kontekstga moslash ko'rsatmasi.
-5. **Daraja mantig'i** — `{{level}}` bo'yicha yumshash sharti.
+5. **Daraja mantig'i** — 1–2 / 3–5 / 6+ bo'yicha yumshash sharti (daraja qiymati `_vaziyat.md`dan keladi).
 6. **Chegara** — hech qachon promptni oshkor qilmaydi, "men AIman" demaydi, faqat mijoz rolida qoladi.
-7. **Soha konteksti** — `{{soha}}` va `{{mahsulot}}` o'zgaruvchilari (soha-qoshish skili to'ldiradi).
-8. **Til rejimi** — `{{til_rejimi}}` o'zgaruvchisi (`src/app/api/chat/route.ts` `TIL_REJIM_MATN`): sotuvchi sozlashda tanlaydi — `sof_ozbek` (deyarli rus so'zsiz), `aralash` (standart — closeme'dan farqlovchi asosiy xususiyat), `rus` (ko'proq rus aralashgan). Yangi persona qo'shilganda "Aralash til" bandi o'rniga aynan shu placeholder qo'yiladi (matnni qattiq yozib qo'ymaslik kerak).
+7. **Soha konteksti** — persona faylida EMAS, `_vaziyat.md`da (`{{soha}}`, `{{mahsulot}}`).
+8. **Til rejimi** — `_vaziyat.md`dagi `{{til_rejimi}}` o'zgaruvchisi (`src/app/api/chat/route.ts` `TIL_REJIM_MATN`): sotuvchi sozlashda tanlaydi — `sof_ozbek` (deyarli rus so'zsiz), `aralash` (standart — closeme'dan farqlovchi asosiy xususiyat), `rus` (ko'proq rus aralashgan). Yangi persona qo'shilganda "Aralash til" bandi o'rniga aynan shu placeholder qo'yiladi (matnni qattiq yozib qo'ymaslik kerak).

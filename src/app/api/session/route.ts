@@ -13,11 +13,11 @@ import {
   SessionCreateError,
 } from "@/lib/db/sessions";
 import { takeScore } from "@/lib/scoreCache";
-import { mockScore, scoreSession } from "@/lib/scoring";
+import { mockScore, scoreSession, TranscriptTooShortError } from "@/lib/scoring";
 import { getTrialStatus, getWeakObjection, saveWeakObjection } from "@/lib/db/users";
 import { TRIAL_LIMIT } from "@/lib/trial";
 import { recommend } from "@/lib/coach";
-import { isPersonaKey, isSohaKey } from "@/lib/content";
+import { SOHALAR, isPersonaKey, isSohaKey } from "@/lib/content";
 import { readJsonBody, parseTurns } from "@/lib/http";
 import { validateScoreResult } from "@/lib/scoring";
 import { xpForScore } from "@/lib/gamification";
@@ -171,9 +171,13 @@ export async function POST(req: NextRequest) {
                 persona: meta.persona,
                 level: meta.level,
                 transcript: parsedTurns.turns,
+                mahsulot: SOHALAR[meta.soha].mahsulot,
               })
             : mockScore(parsedTurns.turns);
       } catch (err) {
+        if (err instanceof TranscriptTooShortError) {
+          return Response.json({ error: "transcript_too_short" }, { status: 422 });
+        }
         console.error("[api/session] qayta baholash xato:", err instanceof Error ? err.message : err);
         return Response.json({ error: "session_finish_failed" }, { status: 503 });
       }

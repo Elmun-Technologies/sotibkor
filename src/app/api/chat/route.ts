@@ -29,6 +29,9 @@ import {
 } from "@/lib/content";
 import { parseTurns, readJsonBody } from "@/lib/http";
 import { OBJECTION_TYPES } from "@/lib/coach";
+import { cleanPersonaStream } from "@/lib/personaText";
+import { buildOwnProduct, type OwnProductInput } from "@/lib/ownProduct";
+import { getMessages } from "@/i18n";
 
 export const runtime = "nodejs";
 
@@ -41,7 +44,31 @@ interface ChatBody {
   mijozIsmi?: string;
   /** Mashq fokusi (e'tiroz turi) — dars/vazifa/e'tirozlar sahifasidan keladi. */
   fokus?: string;
+  /** Foydalanuvchining o'z mahsuloti (profil) — bo'lsa soha namunasi o'rniga ishlatiladi. */
+  ownProduct?: OwnProductInput;
   history: ChatTurn[];
+}
+
+/**
+ * LLM'ga yuboriladigan kontekst chegarasi: uzun qo'ng'iroqda har replika
+ * butun tarixni qayta yuborib xarajat va first-token latency o'sib boradi.
+ * Oxirgi replikalar persona uchun yetarli.
+ */
+const MAX_CONTEXT_CHARS = 9000;
+
+function trimHistory(history: ChatTurn[]): ChatTurn[] {
+  let total = 0;
+  let start = history.length;
+  while (start > 0) {
+    const len = history[start - 1].content.length;
+    if (total + len > MAX_CONTEXT_CHARS && start < history.length) break;
+    total += len;
+    start -= 1;
+  }
+  // Tarix mijoz replikasidan boshlanmasin (OpenAI uchun farqi yo'q, lekin
+  // persona birinchi replikani o'zi aytgandek "eslab" qolmasin).
+  while (start < history.length - 1 && history[start].role === "assistant") start += 1;
+  return history.slice(start);
 }
 
 const REJIM_MATN: Record<string, string> = {
@@ -130,30 +157,36 @@ export async function POST(req: NextRequest) {
         (typeof body.mijozIsmi === "string"
           ? body.mijozIsmi.trim().slice(0, 80)
           : "") || PERSONALAR[body.persona].defaultName;
-      const systemPrompt = await loadPrompt(
-        PERSONALAR[body.persona].promptFile,
-        {
-          soha: body.soha,
-          mahsulot: SOHALAR[body.soha].mahsulot,
-          level,
-          rejim: REJIM_MATN[rejim],
-          til_rejimi: TIL_REJIM_MATN[tilRejimi],
-          mijoz_ismi: mijozIsmi,
-        },
-      );
       const fokus =
         typeof body.fokus === "string" &&
         (OBJECTION_TYPES as string[]).includes(body.fokus)
           ? body.fokus
           : null;
-      const fullPrompt = fokus
-        ? `${systemPrompt}\n\n${await loadPrompt("personas/_fokus.md", { fokus })}`
-        : systemPrompt;
-      source = streamPersona({
-        systemPrompt: fullPrompt,
-        history,
-        signal: req.signal,
-      });
+      const own = buildOwnProduct(body.ownProduct);
+      // Tartib muhim: o'zgarmas qismlar (persona xarakteri + ovoz qoidalari)
+      // BOSHIDA turadi — OpenAI bir xil prefiksni keshlaydi (arzonroq va tezroq
+      // birinchi token). Har qo'ng'iroqda o'zgaradigan vaziyat oxirida.
+      const parts = await Promise.all([
+        loadPrompt(PERSONALAR[body.persona].promptFile),
+        loadPrompt("personas/_ovoz.md"),
+        loadPrompt("personas/_vaziyat.md", {
+          soha: getMessages().sohalar[body.soha] ?? body.soha,
+          mahsulot: own ? own.product : SOHALAR[body.soha].mahsulot,
+          level,
+          rejim: REJIM_MATN[rejim],
+          til_rejimi: TIL_REJIM_MATN[tilRejimi],
+          mijoz_ismi: mijozIsmi,
+        }),
+        own ? loadPrompt("personas/_mahsulot.md", own) : Promise.resolve(""),
+        fokus ? loadPrompt("personas/_fokus.md", { fokus }) : Promise.resolve(""),
+      ]);
+      source = cleanPersonaStream(
+        streamPersona({
+          systemPrompt: parts.filter(Boolean).join("\n\n"),
+          history: trimHistory(history),
+          signal: req.signal,
+        }),
+      );
     } else {
       const assistantTurns = history.filter(
         (t) => t.role === "assistant",
