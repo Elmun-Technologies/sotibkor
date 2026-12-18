@@ -15,7 +15,11 @@ import {
   type ChatTurn,
 } from "@/lib/llm";
 import { hasOpenAI } from "@/lib/config";
-import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
+import {
+  rateLimitResponse,
+  rejectCrossOrigin,
+  requireAuthenticatedUser,
+} from "@/lib/apiSecurity";
 import {
   PERSONALAR,
   SOHALAR,
@@ -24,6 +28,7 @@ import {
   isTilRejimKey,
 } from "@/lib/content";
 import { parseTurns, readJsonBody } from "@/lib/http";
+import { OBJECTION_TYPES } from "@/lib/coach";
 
 export const runtime = "nodejs";
 
@@ -34,6 +39,8 @@ interface ChatBody {
   rejim?: string;
   tilRejimi?: string;
   mijozIsmi?: string;
+  /** Mashq fokusi (e'tiroz turi) — dars/vazifa/e'tirozlar sahifasidan keladi. */
+  fokus?: string;
   history: ChatTurn[];
 }
 
@@ -56,7 +63,9 @@ export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
   const live = hasOpenAI();
-  const auth = live ? await requireAuthenticatedUser() : { userId: null, response: null };
+  const auth = live
+    ? await requireAuthenticatedUser()
+    : { userId: null, response: null };
   if (auth.response) return auth.response;
   const limited = rateLimitResponse(
     req,
@@ -68,11 +77,17 @@ export async function POST(req: NextRequest) {
 
   const parsedBody = await readJsonBody<ChatBody>(req, 256 * 1024);
   if (!parsedBody.ok) {
-    return Response.json({ error: parsedBody.error }, { status: parsedBody.status });
+    return Response.json(
+      { error: parsedBody.error },
+      { status: parsedBody.status },
+    );
   }
   const body = parsedBody.data;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return Response.json({ error: "So'rov shakli noto'g'ri." }, { status: 400 });
+    return Response.json(
+      { error: "So'rov shakli noto'g'ri." },
+      { status: 400 },
+    );
   }
 
   if (!isSohaKey(body.soha) || !isPersonaKey(body.persona)) {
@@ -82,7 +97,10 @@ export async function POST(req: NextRequest) {
     );
   }
   if (!Number.isInteger(body.level) || body.level < 1 || body.level > 6) {
-    return Response.json({ error: "level 1..6 oralig'ida bo'lishi kerak." }, { status: 400 });
+    return Response.json(
+      { error: "level 1..6 oralig'ida bo'lishi kerak." },
+      { status: 400 },
+    );
   }
   const level = body.level;
   const parsed = parseTurns(body.history);
@@ -91,7 +109,10 @@ export async function POST(req: NextRequest) {
   }
   const history = parsed.turns;
   if (history.length === 0 || history[history.length - 1]?.role !== "user") {
-    return Response.json({ error: "Oxirgi replika sotuvchidan bo'lishi kerak." }, { status: 400 });
+    return Response.json(
+      { error: "Oxirgi replika sotuvchidan bo'lishi kerak." },
+      { status: 400 },
+    );
   }
 
   const encoder = new TextEncoder();
@@ -106,8 +127,9 @@ export async function POST(req: NextRequest) {
           ? body.tilRejimi
           : "aralash";
       const mijozIsmi =
-        (typeof body.mijozIsmi === "string" ? body.mijozIsmi.trim().slice(0, 80) : "") ||
-        PERSONALAR[body.persona].defaultName;
+        (typeof body.mijozIsmi === "string"
+          ? body.mijozIsmi.trim().slice(0, 80)
+          : "") || PERSONALAR[body.persona].defaultName;
       const systemPrompt = await loadPrompt(
         PERSONALAR[body.persona].promptFile,
         {
@@ -119,7 +141,19 @@ export async function POST(req: NextRequest) {
           mijoz_ismi: mijozIsmi,
         },
       );
-      source = streamPersona({ systemPrompt, history, signal: req.signal });
+      const fokus =
+        typeof body.fokus === "string" &&
+        (OBJECTION_TYPES as string[]).includes(body.fokus)
+          ? body.fokus
+          : null;
+      const fullPrompt = fokus
+        ? `${systemPrompt}\n\n${await loadPrompt("personas/_fokus.md", { fokus })}`
+        : systemPrompt;
+      source = streamPersona({
+        systemPrompt: fullPrompt,
+        history,
+        signal: req.signal,
+      });
     } else {
       const assistantTurns = history.filter(
         (t) => t.role === "assistant",
@@ -154,7 +188,8 @@ export async function POST(req: NextRequest) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        if (!first.done && first.value) controller.enqueue(encoder.encode(first.value));
+        if (!first.done && first.value)
+          controller.enqueue(encoder.encode(first.value));
         if (!first.done) {
           for await (const chunk of source) {
             if (closed) break;

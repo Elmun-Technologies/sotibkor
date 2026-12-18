@@ -21,15 +21,21 @@ import { vadConfig } from "@/lib/config";
 import { SentenceStreamer } from "@/lib/sentence";
 import {
   fetchWithTimeout,
-  firstTokenWatchdog,
   isTimeoutError,
   VOICE_TIMEOUTS,
 } from "@/lib/fetchDeadline";
+import {
+  audioExt,
+  MIN_AUDIO_BYTES,
+  pickRecorderMime,
+  recordedMime,
+} from "@/lib/recorder";
 import { uploadClip } from "@/lib/archiveClient";
 import { markFirstSessionDone, markPlanDayDone } from "@/lib/progress";
 import { recordChallengeScore } from "@/lib/challenge";
 import { addSession, weakestBreakdown } from "@/lib/localSessions";
 import {
+  OBJECTION_TYPES,
   interestScore,
   liveHint,
   type LiveHint,
@@ -58,6 +64,13 @@ const MicCheck = dynamic(
 const t = getMessages();
 
 type Turn = { role: "user" | "assistant"; content: string };
+
+/** Persona javobi uchun LLM'ga yuboriladigan oxirgi replikalar soni (server limiti 60). */
+const CHAT_CONTEXT_TURNS = 40;
+/** Baholash/saqlash uchun maksimal replikalar (server va RPC limiti). */
+const MAX_SCORED_TURNS = 60;
+/** Ketma-ket shuncha Aisha TTS xatosidan keyin brauzer ovoziga butunlay o'tamiz. */
+const TTS_FAILS_BEFORE_WEB = 2;
 type Stage = "setup" | "miccheck" | "chat" | "result";
 type Metrics = {
   /** Sotuvchi gapirib bo'lgach STT matni tayyor bo'lguncha (faqat ovoz kirishida). */
@@ -82,6 +95,9 @@ export default function TrenerPage() {
   // bo'lmasa persona standart ismiga (defaultName) tushamiz.
   const [clientName, setClientName] = useState<string | null>(null);
   const [clientLavozim, setClientLavozim] = useState<string | null>(null);
+  // "Shu e'tirozni mashq qilish" havolalaridan (?focus=narx) — persona shu
+  // e'tirozni asosiy to'siq qiladi (avval parametr e'tiborsiz qolardi).
+  const [focus, setFocus] = useState<ObjectionType | null>(null);
 
   const [turns, setTurns] = useState<Turn[]>([]);
   const [streaming, setStreaming] = useState("");
@@ -115,10 +131,27 @@ export default function TrenerPage() {
   const effectiveClientName = clientName ?? PERSONALAR[persona].defaultName;
 
   const ttsModeRef = useRef<"probe" | "aisha" | "web">("probe");
+  const ttsFailRef = useRef(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const micStartingRef = useRef(false);
   const chunksRef = useRef<Blob[]>([]);
-  const cancelRef = useRef(false); // barge-in: joriy nutqni bekor qilish
+  // Nutq "avlodi": har stopSpeaking() da oshadi. Eski drain/playSentence o'z
+  // avlodi eskirganini ko'rib to'xtaydi (oldingi boolean cancelRef yangi
+  // replika boshlanishi bilan qayta false bo'lib, eski javob ustma-ust o'ynardi).
+  const genRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Stale closure'dan qochish: onstop/async kod eng so'nggi qiymatlarni o'qiydi.
+  const turnsRef = useRef<Turn[]>([]);
+  const busyRef = useRef(false);
+  const inflightRef = useRef<Promise<void> | null>(null);
+  const chatAbortRef = useRef<AbortController | null>(null);
+  const callEndedRef = useRef(false);
+  const abandonedRef = useRef<string | null>(null);
+  const personaTouchedRef = useRef(false);
+  const commitTurns = useCallback((next: Turn[]) => {
+    turnsRef.current = next;
+    setTurns(next);
+  }, []);
 
   // Arxiv (Batch C): audio klip yuklash uchun — ref orqali o'qiladi (playSentence/
   // toggleMic'ning stabil identity'siga sessionId'ni dep sifatida qo'shmaslik uchun).
@@ -126,8 +159,8 @@ export default function TrenerPage() {
   useEffect(() => {
     sessionIdRef.current = sessionId;
   }, [sessionId]);
-  const mijozClipRef = useRef(0);
-  const sotuvchiClipRef = useRef(0);
+  // Ikkala tomon uchun umumiy hisoblagich — arxivda klipler suhbat tartibida.
+  const clipRef = useRef(0);
   // Haftalik challenge (10x-5): shu sessiya challenge bo'lsa, yakunda ball
   // lokal eng yaxshi challenge baliga yoziladi.
   const isChallengeRef = useRef(false);
@@ -154,6 +187,12 @@ export default function TrenerPage() {
     if (qn) setClientName(qn);
     const qlz = p.get("lavozim");
     if (qlz) setClientLavozim(qlz);
+    const qf = p.get("focus");
+    setFocus(
+      qf && (OBJECTION_TYPES as string[]).includes(qf)
+        ? (qf as ObjectionType)
+        : null,
+    );
     isChallengeRef.current = p.get("challenge") === "1";
     setStage("miccheck");
   }, [ready]);
@@ -171,7 +210,8 @@ export default function TrenerPage() {
         const rec = personaForObjection(data.weakObjection ?? null);
         if (rec) {
           setRecommendedPersona(rec);
-          setPersona(rec);
+          // Foydalanuvchi o'zi tanlab bo'lgan bo'lsa, kech kelgan javob uni bosmaydi.
+          if (!personaTouchedRef.current) setPersona(rec);
         }
       })
       .catch(() => {});
@@ -179,7 +219,7 @@ export default function TrenerPage() {
 
   /** Barge-in: mijoz gapirayotganda uni darrov to'xtatadi (realizm). */
   const stopSpeaking = useCallback(() => {
-    cancelRef.current = true;
+    genRef.current += 1;
     try {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -206,14 +246,28 @@ export default function TrenerPage() {
   useVoiceActivity({
     enabled: stage === "chat",
     listening: speaking && !recording,
-    onVoice: stopSpeaking,
+    // Barge-in: ovozni to'xtatamiz va LLM oqimini ham uzamiz — transkriptda
+    // faqat aytilib ulgurgan qism qoladi, OpenAI behuda generatsiya qilmaydi.
+    onVoice: () => {
+      chatAbortRef.current?.abort();
+      stopSpeaking();
+    },
     thresholdRms: vad.thresholdRms,
     sustainMs: vad.sustainMs,
   });
 
   const playSentence = useCallback(
-    async (text: string, onStart: () => void): Promise<void> => {
-      if (cancelRef.current) return;
+    async (text: string, gen: number, onStart: () => void): Promise<void> => {
+      const stale = () => genRef.current !== gen;
+      if (stale()) return;
+      const noteTtsFailure = (note: string, transient: boolean) => {
+        ttsFailRef.current += 1;
+        // Bitta 429/oniy xato butun qo'ng'iroqni brauzer ovoziga o'tkazmasin.
+        if (!transient && ttsFailRef.current >= TTS_FAILS_BEFORE_WEB) {
+          ttsModeRef.current = "web";
+        }
+        setFallbackNote(note);
+      };
       if (ttsModeRef.current !== "web") {
         try {
           const res = await fetchWithTimeout(
@@ -227,47 +281,64 @@ export default function TrenerPage() {
           );
           if (res.ok) {
             ttsModeRef.current = "aisha";
-            if (cancelRef.current) return;
+            ttsFailRef.current = 0;
+            if (stale()) return;
             const buf = await res.arrayBuffer();
-            const mimeType = res.headers.get("Content-Type") ?? "audio/mpeg";
+            // arrayBuffer() paytida barge-in bo'lgan bo'lishi mumkin.
+            if (stale()) return;
+            const mimeType = res.headers.get("Content-Type") || "audio/mpeg";
             // Arxiv (Batch C): mijoz ovozini fon rejimida saqlaymiz — kutmaymiz,
             // audio pleyer kritik yo'liga (STT→LLM→TTS) hech qanday ta'sir qilmaydi.
             if (sessionIdRef.current) {
               uploadClip(
                 sessionIdRef.current,
                 "mijoz",
-                mijozClipRef.current++,
+                clipRef.current++,
                 new Blob([buf], { type: mimeType }),
               );
             }
-            const url = URL.createObjectURL(new Blob([buf]));
+            const url = URL.createObjectURL(
+              new Blob([buf], { type: mimeType }),
+            );
             const audio = new Audio(url);
             audioRef.current = audio;
-            const done = (resolve: () => void) => {
-              URL.revokeObjectURL(url);
-              resolve();
-            };
-            return await new Promise<void>((resolve) => {
+            const outcome = await new Promise<"done" | "blocked">((resolve) => {
+              let settled = false;
+              const done = (r: "done" | "blocked") => {
+                if (settled) return;
+                settled = true;
+                URL.revokeObjectURL(url);
+                resolve(r);
+              };
               audio.onplay = onStart;
-              audio.onended = () => done(resolve);
-              audio.onerror = () => done(resolve);
-              void audio.play().catch(() => done(resolve));
+              audio.onended = () => done("done");
+              audio.onerror = () => done("done");
+              void audio.play().catch((err: unknown) =>
+                // iOS/Safari autoplay'ni bloklasa — shu gapni brauzer ovozida aytamiz.
+                done(
+                  err instanceof Error && err.name === "NotAllowedError"
+                    ? "blocked"
+                    : "done",
+                ),
+              );
             });
+            if (audioRef.current === audio) audioRef.current = null;
+            if (outcome === "done") return;
+          } else {
+            // Aisha xato qaytardi (501/502/429) — shu gap brauzer ovozida.
+            noteTtsFailure(t.trener.fallbackWeb, res.status === 429);
           }
-          // Aisha xato qaytardi (501/502) — brauzer ovoziga o'tamiz.
-          ttsModeRef.current = "web";
-          setFallbackNote(t.trener.fallbackWeb);
         } catch (err) {
           // Deadline oshdi yoki tarmoq uzildi (sekin ulanish/VPN) — dialog
-          // osilib qolmasligi uchun darrov brauzer ovoziga o'tamiz.
-          ttsModeRef.current = "web";
-          setFallbackNote(
+          // osilib qolmasligi uchun shu gapni brauzer ovozida aytamiz.
+          noteTtsFailure(
             isTimeoutError(err) ? t.trener.fallbackSlow : t.trener.fallbackWeb,
+            false,
           );
         }
       }
       if (
-        !cancelRef.current &&
+        !stale() &&
         typeof window !== "undefined" &&
         "speechSynthesis" in window
       ) {
@@ -275,9 +346,16 @@ export default function TrenerPage() {
           const u = new SpeechSynthesisUtterance(text);
           u.lang = "uz-UZ";
           u.rate = 1.02;
+          // Chrome ba'zan onend/onerror'ni umuman chaqirmaydi — drain abadiy
+          // "gapiryapti" holatida qolmasligi uchun xavfsizlik taymeri.
+          const safety = setTimeout(resolve, Math.max(4000, text.length * 120));
+          const finish = () => {
+            clearTimeout(safety);
+            resolve();
+          };
           u.onstart = onStart;
-          u.onend = () => resolve();
-          u.onerror = () => resolve();
+          u.onend = finish;
+          u.onerror = finish;
           window.speechSynthesis.speak(u);
           // `onstart` ba'zi muhitlarda (ovozsiz/headless) ishlamaydi — TTFB
           // o'lchovi yo'qolmasligi uchun boshlanishni shu yerda ham belgilaymiz
@@ -293,13 +371,27 @@ export default function TrenerPage() {
   const sendSeller = useCallback(
     async (text: string, loop?: { start: number; sttMs: number }) => {
       const clean = text.trim();
-      if (!clean || busy) return;
+      if (!clean || callEndedRef.current) return;
+      if (busyRef.current) {
+        // Oldingi javob hali oqyapti — uni uzib, yakunlanishini kutamiz.
+        // (Avval bu holatda yangi replika jimgina tashlab yuborilardi.)
+        chatAbortRef.current?.abort();
+        stopSpeaking();
+        await inflightRef.current?.catch(() => {});
+        if (callEndedRef.current) return;
+      }
       stopSpeaking();
-      cancelRef.current = false;
+      const gen = genRef.current;
+      busyRef.current = true;
+      let settleInflight: () => void = () => {};
+      inflightRef.current = new Promise<void>((r) => (settleInflight = r));
       setFallbackNote(null);
 
-      const history: Turn[] = [...turns, { role: "user", content: clean }];
-      setTurns(history);
+      const history: Turn[] = [
+        ...turnsRef.current,
+        { role: "user", content: clean },
+      ];
+      commitTurns(history);
       setInput("");
       setBusy(true);
       setStreaming("");
@@ -308,6 +400,9 @@ export default function TrenerPage() {
       // Jonli murabbiy (10x-2): sof evristika, LLM chaqiruvi yo'q — ovoz
       // aylanasiga kechikish qo'shmaydi (CLAUDE.md §4).
       setCoachHint(liveHint(history));
+      if (history.length >= MAX_SCORED_TURNS - 2) {
+        setSttHint(t.trener.callTooLong);
+      }
 
       const sendStart = performance.now();
       // TTFB'ni sotuvchi GAPIRIB BO'LGAN paytdan o'lchaymiz (ovoz kirishida
@@ -325,9 +420,9 @@ export default function TrenerPage() {
         if (draining) return;
         draining = true;
         setSpeaking(true);
-        while (queue.length && !cancelRef.current) {
+        while (queue.length && genRef.current === gen) {
           const s = queue.shift()!;
-          await playSentence(s, () => {
+          await playSentence(s, gen, () => {
             if (firstAudio == null) {
               firstAudio = performance.now();
               setMetrics({
@@ -346,15 +441,25 @@ export default function TrenerPage() {
           });
         }
         draining = false;
-        setSpeaking(false);
+        // Eski avlod yangi replikaning "gapiryapti" holatini o'chirmasin.
+        if (genRef.current === gen) setSpeaking(false);
       };
 
-      // Birinchi token watchdog: LLM oqimi belgilangan vaqtda birinchi baytni
-      // bermasa (osilgan ulanish/VPN), so'rovni uzamiz — dialog muzlab qolmaydi.
+      // Watchdog: birinchi token VA keyingi bo'laklar orasidagi sukut uchun.
+      // Oqim boshlangach osilib qolsa ham (avval faqat birinchi token
+      // kuzatilardi) so'rov uziladi — UI abadiy "busy" bo'lib qolmaydi.
       const chatController = new AbortController();
-      const watchdog = firstTokenWatchdog(VOICE_TIMEOUTS.llmFirstToken, () =>
-        chatController.abort(),
-      );
+      chatAbortRef.current = chatController;
+      let timedOut = false;
+      let idleTimer: ReturnType<typeof setTimeout> | null = null;
+      const arm = (ms: number) => {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          timedOut = true;
+          chatController.abort();
+        }, ms);
+      };
+      arm(VOICE_TIMEOUTS.llmFirstToken);
 
       let acc = "";
       try {
@@ -369,7 +474,10 @@ export default function TrenerPage() {
             rejim,
             tilRejimi,
             mijozIsmi: effectiveClientName,
-            history,
+            fokus: focus ?? undefined,
+            // Server 60 replikadan uzunini rad etadi — persona uchun oxirgi
+            // kontekst yetarli.
+            history: history.slice(-CHAT_CONTEXT_TURNS),
           }),
           signal: chatController.signal,
         });
@@ -381,11 +489,9 @@ export default function TrenerPage() {
           for (;;) {
             const { done, value } = await reader.read();
             if (done) break;
+            arm(VOICE_TIMEOUTS.llmIdle);
             const chunk = dec.decode(value, { stream: true });
-            if (firstToken == null) {
-              firstToken = performance.now();
-              watchdog.armed(); // birinchi token keldi — watchdog o'chadi
-            }
+            if (firstToken == null) firstToken = performance.now();
             acc += chunk;
             setStreaming(acc);
             for (const sentence of sp.push(chunk)) {
@@ -406,63 +512,91 @@ export default function TrenerPage() {
         // tushunarli signal beramiz (masalan stream boshlanib, darrov uzilsa).
         if (!acc.trim()) setSttHint(t.trener.chatError);
       } catch {
-        // Watchdog uzgan (osilish) yoki tarmoq xatosi — bir xil signal.
-        setSttHint(t.trener.chatError);
+        // Watchdog uzgan (osilish) yoki tarmoq xatosi — signal beramiz.
+        // Foydalanuvchi o'zi to'xtatgan bo'lsa (yangi replika, sahifadan
+        // chiqish) — jim.
+        if (timedOut || !chatController.signal.aborted) {
+          setSttHint(t.trener.chatError);
+        }
       } finally {
-        watchdog.clear();
-        const full: Turn[] = [
-          ...history,
-          { role: "assistant", content: acc.trim() || "..." },
-        ];
-        setTurns(full);
+        if (idleTimer) clearTimeout(idleTimer);
+        if (chatAbortRef.current === chatController)
+          chatAbortRef.current = null;
+        const reply = acc.trim();
+        // Xato bo'lganda soxta "..." mijoz replikasini qo'shmaymiz — u
+        // LLM kontekstiga, baholashga va arxivga tushib qolardi.
+        if (reply && !callEndedRef.current) {
+          commitTurns([...history, { role: "assistant", content: reply }]);
+        }
         setStreaming("");
+        busyRef.current = false;
         setBusy(false);
+        settleInflight();
       }
     },
     [
-      busy,
-      turns,
       soha,
       persona,
       level,
       rejim,
       tilRejimi,
       effectiveClientName,
+      focus,
       playSentence,
       stopSpeaking,
+      commitTurns,
     ],
   );
 
+  // onstop (MediaRecorder) yozib olish boshlangan paytdagi closure'ni ushlaydi —
+  // doim eng so'nggi sendSeller chaqirilishi uchun ref orqali.
+  const sendSellerRef = useRef(sendSeller);
+  useEffect(() => {
+    sendSellerRef.current = sendSeller;
+  }, [sendSeller]);
+
   const toggleMic = useCallback(async () => {
-    if (recording) {
-      recorderRef.current?.stop();
+    const active = recorderRef.current;
+    if (active && active.state === "recording") {
+      active.stop();
       return;
     }
+    // Tez ikki marta bosish ikki recorder ochib, birini "yetim" qoldirardi.
+    if (micStartingRef.current || callEndedRef.current) return;
+    micStartingRef.current = true;
     stopSpeaking();
+    let mediaStream: MediaStream | null = null;
     try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
+      mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: true,
       });
-      const rec = new MediaRecorder(mediaStream);
+      const stream = mediaStream;
+      const preferred = pickRecorderMime();
+      const rec = preferred
+        ? new MediaRecorder(stream, { mimeType: preferred })
+        : new MediaRecorder(stream);
       chunksRef.current = [];
       rec.ondataavailable = (e) =>
         e.data.size > 0 && chunksRef.current.push(e.data);
       rec.onstop = async () => {
-        mediaStream.getTracks().forEach((tr) => tr.stop());
+        stream.getTracks().forEach((tr) => tr.stop());
+        if (recorderRef.current === rec) recorderRef.current = null;
         setRecording(false);
+        if (callEndedRef.current) return;
+        // Brauzer haqiqatda yozgan format (Safari: audio/mp4, Firefox: audio/ogg).
+        const mime = recordedMime(rec.mimeType, chunksRef.current[0]?.type);
+        const blob = new Blob(chunksRef.current, { type: mime });
+        if (blob.size < MIN_AUDIO_BYTES) {
+          setSttHint(t.trener.sttEmpty);
+          return;
+        }
         setRecognizing(true); // STT javobini kutayapmiz — foydalanuvchiga feedback
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         // Arxiv (Batch C): sotuvchi ovozini fon rejimida saqlaymiz.
         if (sessionIdRef.current) {
-          uploadClip(
-            sessionIdRef.current,
-            "sotuvchi",
-            sotuvchiClipRef.current++,
-            blob,
-          );
+          uploadClip(sessionIdRef.current, "sotuvchi", clipRef.current++, blob);
         }
         const form = new FormData();
-        form.append("audio", blob, "rec.webm");
+        form.append("audio", blob, `rec.${audioExt(mime)}`);
         // To'liq aylana (TTFB) shu paytdan boshlanadi — sotuvchi gapirib bo'ldi.
         const micStop = performance.now();
         try {
@@ -474,17 +608,22 @@ export default function TrenerPage() {
           if (res.ok) {
             const data = (await res.json()) as { text?: string };
             const sttMs = performance.now() - micStop;
-            if (data.text)
-              await sendSeller(data.text, { start: micStop, sttMs });
-          } else {
+            const heard = data.text?.trim();
+            if (!heard) {
+              setSttHint(t.trener.sttEmpty);
+            } else {
+              setRecognizing(false);
+              await sendSellerRef.current(heard, { start: micStop, sttMs });
+            }
+          } else if (res.status === 501 || res.status === 503) {
             setSttHint(t.trener.sttUnavailable);
+          } else {
+            setSttHint(t.trener.sttFailed);
           }
         } catch (err) {
           // Deadline oshdi (sekin ulanish/VPN) yoki tarmoq xatosi — matn rejimiga.
           setSttHint(
-            isTimeoutError(err)
-              ? t.trener.fallbackStt
-              : t.trener.sttUnavailable,
+            isTimeoutError(err) ? t.trener.fallbackStt : t.trener.sttFailed,
           );
         } finally {
           setRecognizing(false);
@@ -495,14 +634,64 @@ export default function TrenerPage() {
       setRecording(true);
       setSttHint(null);
     } catch {
-      setSttHint(t.trener.sttUnavailable);
+      // Recorder ochilmasa mikrofon yoqilgancha qolmasin.
+      mediaStream?.getTracks().forEach((tr) => tr.stop());
+      recorderRef.current = null;
+      setRecording(false);
+      setSttHint(t.trener.micError);
+    } finally {
+      micStartingRef.current = false;
     }
-  }, [recording, sendSeller, stopSpeaking]);
+  }, [stopSpeaking]);
+
+  /** Faol qo'ng'iroqni to'xtatadi: mikrofon, ovoz, LLM oqimi. */
+  const stopEverything = useCallback(() => {
+    const rec = recorderRef.current;
+    if (rec && rec.state === "recording") rec.stop();
+    chatAbortRef.current?.abort();
+    stopSpeaking();
+  }, [stopSpeaking]);
+
+  /** Tugallanmagan sessiyani serverda "abandoned" qilib yopadi (sahifadan chiqish/qayta yuklash). */
+  const abandonSession = useCallback(() => {
+    const id = sessionIdRef.current;
+    if (!id || callEndedRef.current || abandonedRef.current === id) return;
+    if (typeof navigator === "undefined" || !navigator.sendBeacon) return;
+    abandonedRef.current = id;
+    navigator.sendBeacon(
+      "/api/session",
+      new Blob(
+        [
+          JSON.stringify({
+            action: "finish",
+            sessionId: id,
+            status: "abandoned",
+          }),
+        ],
+        { type: "application/json" },
+      ),
+    );
+  }, []);
+
+  // Sahifadan chiqilganda mikrofon/audio/oqim osilib qolmasin; tugallanmagan
+  // sessiya "abandoned" bo'ladi.
+  useEffect(() => {
+    window.addEventListener("pagehide", abandonSession);
+    return () => {
+      window.removeEventListener("pagehide", abandonSession);
+      abandonSession();
+      stopEverything();
+    };
+  }, [abandonSession, stopEverything]);
 
   const finish = useCallback(async () => {
-    if (turns.length === 0) return;
+    const all = turnsRef.current;
+    // Javob oqayotgan/yozilayotgan paytda yakunlash transkriptni chala
+    // qoldirardi va mikrofon yoqilgancha qolardi.
+    if (all.length === 0 || busyRef.current || recorderRef.current) return;
     stopSpeaking();
     setScoring(true);
+    const transcript = all.slice(-MAX_SCORED_TURNS);
     try {
       const res = await fetch("/api/score", {
         method: "POST",
@@ -512,7 +701,7 @@ export default function TrenerPage() {
           persona,
           level,
           rejim,
-          transcript: turns,
+          transcript,
         }),
       });
       // Xato javob (502/400) yoki noto'g'ri shakl bo'lsa — result ekraniga
@@ -522,6 +711,7 @@ export default function TrenerPage() {
         setSttHint(t.trener.scoreError);
         return;
       }
+      callEndedRef.current = true;
       setScore(data as ScoreResult);
       // Mahalliy tarix (mock rejimda ham "Mening qo'ng'iroqlarim" / reyting
       // haqiqiy ma'lumot ko'rsatishi uchun). Supabase sozlansa ham zarar
@@ -534,7 +724,9 @@ export default function TrenerPage() {
         level,
         total: data.total,
         weak: data.breakdown
-          ? weakestBreakdown(data.breakdown as unknown as Record<string, number>)
+          ? weakestBreakdown(
+              data.breakdown as unknown as Record<string, number>,
+            )
           : null,
       });
       setStage("result");
@@ -547,28 +739,30 @@ export default function TrenerPage() {
       markPlanDayDone((new Date().getDay() + 6) % 7);
       // Haftalik challenge (10x-5): challenge sessiyasi bo'lsa ballni yozamiz.
       if (isChallengeRef.current) recordChallengeScore(data.total);
-      // Sessiyani orqa fonda saqlaymiz — Supabase sozlanmagan bo'lsa
-      // route jimgina no-op qiladi, natija ekraniga bu bog'liq emas.
-      void fetch("/api/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "finish",
-          sessionId,
-          soha,
-          persona,
-          level,
-          transcript: turns,
-          score: data,
-          status: "finished",
-        }),
-      }).catch(() => {});
+      // Sessiyani orqa fonda saqlaymiz. Demo rejimda sessionId yo'q — so'rov
+      // baribir 400 qaytarardi, yubormaymiz.
+      if (sessionId) {
+        void fetch("/api/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "finish",
+            sessionId,
+            soha,
+            persona,
+            level,
+            transcript,
+            score: data,
+            status: "finished",
+          }),
+        }).catch(() => {});
+      }
     } catch {
       setSttHint(t.trener.scoreError);
     } finally {
       setScoring(false);
     }
-  }, [turns, soha, persona, level, rejim, sessionId, stopSpeaking]);
+  }, [soha, persona, level, rejim, sessionId, stopSpeaking]);
 
   /** Yangi suhbatni serverda ochadi — sinov limiti shu yerda bir marta tekshiriladi. */
   const startSession = useCallback(async () => {
@@ -590,6 +784,13 @@ export default function TrenerPage() {
         return;
       }
       const data = (await res.json()) as { sessionId?: string | null };
+      // Har yangi qo'ng'iroq toza holatdan boshlanadi.
+      callEndedRef.current = false;
+      abandonedRef.current = null;
+      clipRef.current = 0;
+      ttsFailRef.current = 0;
+      commitTurns([]);
+      sessionIdRef.current = data.sessionId ?? null;
       setSessionId(data.sessionId ?? null);
       setStage("chat");
     } catch {
@@ -598,12 +799,17 @@ export default function TrenerPage() {
     } finally {
       setStarting(false);
     }
-  }, [soha, persona, level]);
+  }, [soha, persona, level, commitTurns]);
 
   const reset = () => {
-    stopSpeaking();
+    stopEverything();
+    abandonSession();
     setStage("setup");
-    setTurns([]);
+    commitTurns([]);
+    setInput("");
+    setSttHint(null);
+    setTrialExhausted(false);
+    isChallengeRef.current = false;
     setStreaming("");
     setScore(null);
     setInterest(null);
@@ -611,11 +817,12 @@ export default function TrenerPage() {
     setSessionId(null);
     setClientName(null);
     setClientLavozim(null);
+    setFocus(null);
     setMetrics({ stt: null, llmFirst: null, ttsFirst: null, total: null });
     setFallbackNote(null);
     ttsModeRef.current = "probe";
-    mijozClipRef.current = 0;
-    sotuvchiClipRef.current = 0;
+    ttsFailRef.current = 0;
+    clipRef.current = 0;
   };
 
   // ---------- render ----------
@@ -631,7 +838,10 @@ export default function TrenerPage() {
           rejim={rejim}
           tilRejimi={tilRejimi}
           onSoha={setSoha}
-          onPersona={setPersona}
+          onPersona={(p) => {
+            personaTouchedRef.current = true;
+            setPersona(p);
+          }}
           onLevel={setLevel}
           onRejim={setRejim}
           onTilRejimi={setTilRejimi}

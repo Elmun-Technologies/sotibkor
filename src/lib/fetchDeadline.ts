@@ -19,6 +19,8 @@ export const VOICE_TIMEOUTS = {
   tts: 3500,
   /** LLM birinchi token — kelmasa oqim osilgan, uzamiz. */
   llmFirstToken: 4500,
+  /** LLM oqimi boshlangach bo'laklar orasidagi maksimal sukut — osilgan oqimni uzamiz. */
+  llmIdle: 8000,
 } as const;
 
 /** Deadline oshib ketganda tashlanadigan xato — chaqiruvchi buni fallback signali deb biladi. */
