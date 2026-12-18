@@ -166,9 +166,11 @@ export function personaForObjection(
   return PERSONA_KEYS.find((k) => PERSONALAR[k].primaryObjection === type);
 }
 
-export function isSohaKey(v: string): v is SohaKey {
-  return v in SOHALAR;
+// `in` prototip kalitlarini ham qabul qiladi ("constructor", "toString",
+// "__proto__") — shuning uchun faqat o'z kalitlarini tekshiramiz.
+export function isSohaKey(v: unknown): v is SohaKey {
+  return typeof v === "string" && Object.hasOwn(SOHALAR, v);
 }
-export function isPersonaKey(v: string): v is PersonaKey {
-  return v in PERSONALAR;
+export function isPersonaKey(v: unknown): v is PersonaKey {
+  return typeof v === "string" && Object.hasOwn(PERSONALAR, v);
 }

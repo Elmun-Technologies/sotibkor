@@ -32,12 +32,12 @@ function getBaseUrl(): string {
   }
   return url;
 }
-const STT_PATH = process.env.AISHA_STT_PATH ?? "/api/v1/stt";
-const TTS_PATH = process.env.AISHA_TTS_PATH ?? "/api/v1/tts";
+const STT_PATH = process.env.AISHA_STT_PATH || "/api/v1/stt";
+const TTS_PATH = process.env.AISHA_TTS_PATH || "/api/v1/tts";
 /** Auth sxemasi: "raw" (Authorization: <key>) yoki "bearer" (Authorization: Bearer <key>). */
-const AUTH_SCHEME = (process.env.AISHA_AUTH_SCHEME ?? "raw").toLowerCase();
+const AUTH_SCHEME = (process.env.AISHA_AUTH_SCHEME || "raw").toLowerCase();
 /** TTS uchun standart ovoz (agar akkauntda bir nechta ovoz bo'lsa). */
-const DEFAULT_VOICE = process.env.AISHA_TTS_VOICE ?? "";
+const DEFAULT_VOICE = process.env.AISHA_TTS_VOICE || "";
 
 // Server tomonidagi deadline'lar: sekin/osilgan ulanish (VPN) route'ni ushlab
 // qolmasin — belgilangan vaqtda javob kelmasa uzamiz, route 502 qaytaradi va
@@ -194,7 +194,7 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
     );
   }
 
-  const mimeType = res.headers.get("Content-Type") ?? "audio/mpeg";
+  const mimeType = res.headers.get("Content-Type") || "audio/mpeg";
 
   // Agar javob JSON bo'lsa (audio URL yoki base64), uni yuklab olamiz/dekodlaymiz.
   if (mimeType.includes("application/json")) {
@@ -211,10 +211,13 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
         TTS_TIMEOUT_MS,
         "TTS-audio",
       );
+      if (!audioRes.ok) {
+        throw new Error(`Aisha TTS audio yuklab bo'lmadi: ${audioRes.status}`);
+      }
       const buf = await audioRes.arrayBuffer();
       return {
         audio: buf,
-        mimeType: audioRes.headers.get("Content-Type") ?? "audio/mpeg",
+        mimeType: audioMime(audioRes.headers.get("Content-Type")),
         latencyMs: Date.now() - started,
       };
     }
@@ -235,5 +238,10 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
 
   // To'g'ridan-to'g'ri audio baytlari.
   const audio = await res.arrayBuffer();
-  return { audio, mimeType, latencyMs: Date.now() - started };
+  return { audio, mimeType: audioMime(mimeType), latencyMs: Date.now() - started };
+}
+
+/** Brauzerga faqat audio/* turini uzatamiz; boshqa (masalan text/html) — audio/mpeg. */
+function audioMime(raw: string | null): string {
+  return raw && raw.toLowerCase().startsWith("audio/") ? raw : "audio/mpeg";
 }

@@ -4,7 +4,7 @@ Sotuvchilar uchun ovozli AI trenajor: sotuvchi soha tanlaydi, AI mijoz rolini o'
 
 ## Stack
 
-- **Next.js 14** App Router + **TypeScript strict**
+- **Next.js 16** App Router (`output: "standalone"`) + React 19 + **TypeScript strict**
 - **Supabase** (Postgres + Auth)
 - **Aisha.ai** (`mo.aisha.group`) — o'zbek STT/TTS
 - **OpenAI API** (`gpt-4o-mini`, sifat kerak bo'lsa `gpt-4o`) — mijoz personasi + baholovchi
@@ -30,6 +30,14 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 6. **Jaydari til** — persona promptlari kitobiy adabiy til ishlatmaydi. Qoidalar: [docs/PERSONAS.md](docs/PERSONAS.md#jaydari-til-qoidalari).
 7. **Commit format** — `feat:` / `fix:` / `chore:` + qisqa tavsif (o'zbekcha yoki inglizcha).
 8. **ROADMAP** — har katta feature'dan keyin [docs/ROADMAP.md](docs/ROADMAP.md) yangilanadi (holat belgilanadi).
+
+## Ma'lum tuzoqlar (pitfalls)
+
+- **`request.url` standalone'da ishonchsiz** — Docker'da u `http://0.0.0.0:3000` bo'ladi. Brauzer origin'i kerak bo'lsa `src/lib/publicOrigin.ts` dan foydalaning (CSRF, OAuth redirect).
+- **Env default'lari `||` bilan** — `.env.example`dan nusxalangan bo'sh qiymat `""` bo'ladi, `??` uni o'tkazib yuboradi.
+- **Kalit tekshiruvi `Object.hasOwn`** — `k in OBJ` prototip kalitlarini (`toString`, `__proto__`) ham qabul qiladi.
+- **`users` jadvali** — brauzer faqat profil ustunlarini yozadi (0006 migratsiya). `trial_used`, `xp`, `level` faqat server/RPC orqali.
+- **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura
 

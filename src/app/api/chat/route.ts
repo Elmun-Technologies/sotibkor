@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
           mijoz_ismi: mijozIsmi,
         },
       );
-      source = streamPersona({ systemPrompt, history });
+      source = streamPersona({ systemPrompt, history, signal: req.signal });
     } else {
       const assistantTurns = history.filter(
         (t) => t.role === "assistant",
@@ -136,24 +136,57 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "chat_init_failed" }, { status: 502 });
   }
 
+  // Async generator tanasi faqat birinchi `next()` da ishlaydi — OpenAI 401/429,
+  // model nomi xatosi va h.k. shu yerda chiqadi. Birinchi bo'lakni header
+  // yuborilishidan OLDIN olamiz, aks holda xato "200 + bo'sh body" bo'lib ketadi.
+  let first: IteratorResult<string, void>;
+  try {
+    first = await source.next();
+  } catch (err) {
+    console.error(
+      "[api/chat] birinchi bo'lak xato:",
+      err instanceof Error ? err.message : err,
+    );
+    return Response.json({ error: "chat_upstream_failed" }, { status: 502 });
+  }
+
+  let closed = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        for await (const chunk of source) {
-          controller.enqueue(encoder.encode(chunk));
+        if (!first.done && first.value) controller.enqueue(encoder.encode(first.value));
+        if (!first.done) {
+          for await (const chunk of source) {
+            if (closed) break;
+            controller.enqueue(encoder.encode(chunk));
+          }
         }
       } catch (err) {
         // Oqim BOSHLANGANDAN keyingi xato — endi status kodini o'zgartirib
-        // bo'lmaydi. Xom xato matnini "mijoz repликаsi" sifatida yubormaymiz
+        // bo'lmaydi. Xom xato matnini "mijoz replikasi" sifatida yubormaymiz
         // (immersiyani buzadi) — faqat serverda loglaymiz va oqimni yopamiz;
         // klient bo'sh/qisman javobni t.trener.chatError bilan qoplaydi.
-        console.error(
-          "[api/chat] stream xato:",
-          err instanceof Error ? err.message : err,
-        );
+        if (!closed) {
+          console.error(
+            "[api/chat] stream xato:",
+            err instanceof Error ? err.message : err,
+          );
+        }
       } finally {
-        controller.close();
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            // klient allaqachon uzilgan
+          }
+        }
       }
+    },
+    cancel() {
+      // Klient abort qildi — generatorni yopamiz (OpenAI so'rovi req.signal bilan to'xtaydi).
+      closed = true;
+      void source.return?.(undefined);
     },
   });
 

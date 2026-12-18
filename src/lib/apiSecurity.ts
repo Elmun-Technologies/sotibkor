@@ -6,6 +6,7 @@
 
 import { hasSupabaseAuth } from "@/lib/config";
 import { currentUserId } from "@/lib/supabase/user";
+import { allowedOrigins } from "@/lib/publicOrigin";
 
 export type AuthResult =
   | { userId: string; response: null }
@@ -150,7 +151,7 @@ export function rejectCrossOrigin(request: Request): Response | null {
   const origin = request.headers.get("origin");
   if (!origin) return null;
   try {
-    if (new URL(origin).origin === new URL(request.url).origin) return null;
+    if (allowedOrigins(request).has(new URL(origin).origin)) return null;
   } catch {
     // Noto'g'ri Origin ham cross-origin kabi rad etiladi.
   }

@@ -17,7 +17,8 @@ import path from "node:path";
 import { PERSONALAR, type PersonaKey } from "./content";
 
 /** Latency byudjeti uchun kichik/tez model; sifat kerak bo'lsa OPENAI_MODEL=gpt-4o. */
-const DEFAULT_MODEL = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
+const DEFAULT_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
+const COMPLETE_TIMEOUT_MS = Number(process.env.OPENAI_SCORE_TIMEOUT_MS) || 45000;
 
 let client: OpenAI | null = null;
 
@@ -72,6 +73,8 @@ export async function* streamPersona(opts: {
   history: ChatTurn[];
   model?: string;
   maxTokens?: number;
+  /** Klient uzilsa (barge-in, sahifadan chiqish) OpenAI generatsiyasi ham to'xtaydi. */
+  signal?: AbortSignal;
 }): AsyncGenerator<string, void, unknown> {
   const openai = getClient();
   const stream = await openai.chat.completions.create(
@@ -86,7 +89,7 @@ export async function* streamPersona(opts: {
     },
     // Kritik yo'l: qayta-urinish latency qo'shadi — birinchi tokenni tez
     // olishimiz kerak. Xato bo'lsa klient darrov fallback'ga o'tadi.
-    { maxRetries: 0 },
+    { maxRetries: 0, signal: opts.signal },
   );
 
   for await (const chunk of stream) {
@@ -145,14 +148,19 @@ export async function completeOnce(opts: {
   const openai = getClient();
   const res = await withRetry(
     () =>
-      openai.chat.completions.create({
+      openai.chat.completions.create(
+      {
         model: opts.model ?? DEFAULT_MODEL,
         max_tokens: opts.maxTokens ?? 1024,
         messages: [
           { role: "system", content: opts.systemPrompt },
           { role: "user", content: opts.userContent },
         ],
-      }),
+      },
+      // Qayta urinishni withRetry boshqaradi; SDK'ning o'z 2 ta retry'i bilan
+      // birga baholash bir necha daqiqa osilib qolardi. Baholovchi uzun JSON
+      // yozadi — persona oqimidagi 15s timeout unga kam.
+      { maxRetries: 0, timeout: COMPLETE_TIMEOUT_MS }),
     "completeOnce",
   );
   return res.choices[0]?.message?.content ?? "";
