@@ -25,7 +25,7 @@ Sotuvchi Trainer'ga yangi sotuv sohasini qo'shish tartibi. Soha — mahsulot ma'
 3. **Skript-shpargalka tayyorla.** Sotuvchi uchun bu sohada ishlaydigan namunaviy javoblar/texnikalar (qiymat framing, dalil, closing namunalari). Bu baholovchi va o'quv materiali uchun ishlatiladi.
 
 4. **Seed data yoz.** Soha ma'lumotini strukturaviy formatda saqla:
-   - `prompts/personas/` promptlaridagi `{{soha}}`/`{{mahsulot}}` bilan mos.
+   - `prompts/personas/_vaziyat.md`dagi `{{soha}}`/`{{mahsulot}}` bilan mos (soha nomi `src/i18n/sohalar.json`dan).
    - Kelajakda Supabase seed (masalan `supabase/seed/<soha>.json` yoki DB migratsiya) — mahsulot, otkazlar, skript.
    - i18n: soha nomi va UI matnlari i18n faylida (hardcode YO'Q).
 

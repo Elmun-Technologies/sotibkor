@@ -119,8 +119,13 @@ const limiter =
 
 function requestAddress(request: Request): string {
   // Paid endpointlarda `userId` ishlatiladi; IP faqat kalitsiz demo rejimida.
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip") || "unknown";
+  // Birinchi XFF qiymatini klient o'zi yozishi mumkin (limitni aylanib o'tish).
+  // Traefik/Dokploy X-Real-Ip'ni o'zi qo'yadi; bo'lmasa XFF'ning oxirgi
+  // (proxy qo'shgan) qiymatini olamiz.
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const hops = request.headers.get("x-forwarded-for")?.split(",") ?? [];
+  return hops[hops.length - 1]?.trim() || "unknown";
 }
 
 /** Limit oshsa 429 response qaytaradi; aks holda null. */

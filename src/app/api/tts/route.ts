@@ -35,7 +35,8 @@ export async function POST(req: NextRequest) {
   const limited = rateLimitResponse(
     req,
     "tts",
-    { limit: 30, windowMs: 60_000 },
+    // Har gap alohida so'rov: tez suhbatda 30/daq yetmay, ovoz brauzerga o'tib ketardi.
+    { limit: 90, windowMs: 60_000 },
     auth.userId,
   );
   if (limited) return limited;

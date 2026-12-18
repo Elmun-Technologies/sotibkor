@@ -256,7 +256,7 @@ export default function HomePage() {
               <Link
                 key={d.dayIndex}
                 href={planHref(d)}
-                className="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-center transition hover:border-foreground/30"
+                className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl border p-1 text-center transition hover:border-foreground/30 sm:p-2"
                 style={{
                   borderColor: isToday
                     ? "color-mix(in srgb, var(--accent) 55%, transparent)"
@@ -270,7 +270,11 @@ export default function HomePage() {
                   {t.home.weekdays[d.dayIndex]}
                 </span>
                 <span className="relative">
-                  <PersonaAvatar persona={d.persona} size={30} />
+                  <PersonaAvatar
+                    persona={d.persona}
+                    size={24}
+                    className="sm:h-[30px] sm:w-[30px]"
+                  />
                   {done && (
                     <span
                       aria-hidden
@@ -281,7 +285,7 @@ export default function HomePage() {
                     </span>
                   )}
                 </span>
-                <span className="text-[10px] leading-tight text-foreground">
+                <span className="w-full truncate text-[10px] leading-tight text-foreground">
                   {t.etirozlar.types[d.objection]}
                 </span>
               </Link>
