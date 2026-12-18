@@ -46,7 +46,10 @@ export async function uploadTurnAudio(
 ): Promise<boolean> {
   const db = getSupabase();
   if (!db) return false;
-  if (!(await sessionBelongsToUser(input.sessionId, input.userId))) return false;
+  // Faqat FAOL sessiyaga yozish mumkin — yakunlangan sessiyaga cheksiz audio
+  // yuklab, storage'ni to'ldirib bo'lmasin.
+  if (!(await sessionBelongsToUser(input.sessionId, input.userId, true)))
+    return false;
 
   const path = `${input.sessionId}/${input.speaker}-${input.clipIndex}.${extFromMime(input.mimeType)}`;
 
@@ -107,21 +110,30 @@ export async function getSessionAudioClips(
       .order("clip_index", { ascending: true });
     if (error || !data) return [];
 
-    const clips: SessionAudioClip[] = [];
-    for (const row of data as {
+    const rows = data as {
       clip_index: number;
       speaker: Speaker;
       storage_path: string;
-    }[]) {
-      const { data: signed, error: signErr } = await db.storage
-        .from(BUCKET)
-        .createSignedUrl(row.storage_path, 60 * 60);
-      if (signErr || !signed) continue;
-      clips.push({
-        clipIndex: row.clip_index,
-        speaker: row.speaker,
-        url: signed.signedUrl,
-      });
+    }[];
+    if (rows.length === 0) return [];
+    // Bitta so'rovda barcha URL'lar (avval har klip uchun alohida round-trip).
+    const { data: signed, error: signErr } = await db.storage
+      .from(BUCKET)
+      .createSignedUrls(
+        rows.map((r) => r.storage_path),
+        60 * 60,
+      );
+    if (signErr || !signed) return [];
+    const urlByPath = new Map(
+      signed
+        .filter((s) => !s.error && s.signedUrl && s.path)
+        .map((s) => [s.path as string, s.signedUrl]),
+    );
+    const clips: SessionAudioClip[] = [];
+    for (const row of rows) {
+      const url = urlByPath.get(row.storage_path);
+      if (url)
+        clips.push({ clipIndex: row.clip_index, speaker: row.speaker, url });
     }
     return clips;
   } catch (err) {

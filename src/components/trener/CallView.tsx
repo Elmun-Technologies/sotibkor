@@ -224,7 +224,7 @@ export function CallView(p: CallViewProps) {
             p.recording ||
             p.recognizing
           }
-          className="rounded-full border border-[color:var(--bad)]/50 px-4 py-2 text-sm font-medium text-[color:var(--bad)] transition hover:bg-[color:var(--bad)]/10 disabled:opacity-40"
+          className="rounded-full border border-bad/50 px-4 py-2 text-sm font-medium text-[color:var(--bad)] transition hover:bg-bad/10 disabled:opacity-40"
         >
           {p.scoring ? t.natija.evaluating : t.trener.finish}
         </button>

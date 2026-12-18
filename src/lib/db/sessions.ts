@@ -105,6 +105,36 @@ export async function sessionBelongsToUser(
   }
 }
 
+/** Faol sessiyaning server tomonda saqlangan sozlamalari (klientga ishonmaslik uchun). */
+export async function getActiveSessionMeta(
+  sessionId: string,
+  userId: string,
+): Promise<{ soha: string; persona: string; level: number } | null> {
+  const db = getSupabase();
+  if (!db) return null;
+  try {
+    const { data, error } = await db
+      .from("sessions")
+      .select("soha, persona, level")
+      .eq("id", sessionId)
+      .eq("user_id", userId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (error || !data) return null;
+    return {
+      soha: String(data.soha),
+      persona: String(data.persona),
+      level: Number(data.level) || 1,
+    };
+  } catch (err) {
+    console.error(
+      "[db] getActiveSessionMeta istisno:",
+      err instanceof Error ? err.message : err,
+    );
+    return null;
+  }
+}
+
 /** /arxiv ro'yxati uchun bitta suhbatning qisqacha ma'lumoti. */
 export interface SessionSummary {
   id: string;

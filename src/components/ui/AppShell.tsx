@@ -284,7 +284,7 @@ function SidebarInner({
       </nav>
 
       {/* Bepul suhbatlar karta */}
-      <div className="rounded-2xl border border-[color:var(--good)]/30 bg-[color:var(--good)]/[.06] p-4">
+      <div className="rounded-2xl border border-good/30 bg-good/[.06] p-4">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--good)]">
             {t.nav.free}

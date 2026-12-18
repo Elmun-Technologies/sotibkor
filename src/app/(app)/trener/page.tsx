@@ -34,6 +34,7 @@ import { uploadClip } from "@/lib/archiveClient";
 import { markFirstSessionDone, markPlanDayDone } from "@/lib/progress";
 import { recordChallengeScore } from "@/lib/challenge";
 import { addSession, weakestBreakdown } from "@/lib/localSessions";
+import { findLesson, recordLessonResult } from "@/lib/curriculum";
 import {
   OBJECTION_TYPES,
   interestScore,
@@ -42,6 +43,9 @@ import {
   type ObjectionType,
 } from "@/lib/coach";
 import type { ScoreResult } from "@/lib/scoring";
+import { getProfile } from "@/lib/auth";
+
+type OwnProductPayload = { product: string; usp?: string; audience?: string };
 import { PageShell, AppLoading } from "@/components/ui";
 import { SetupPanel } from "@/components/trener";
 
@@ -91,6 +95,18 @@ export default function TrenerPage() {
   const [level, setLevel] = useState(2);
   const [rejim, setRejim] = useState<RejimKey>("qongiroq");
   const [tilRejimi, setTilRejimi] = useState<TilRejimKey>("aralash");
+  // Profildagi o'z mahsuloti (onboarding). Bo'lsa — AI mijoz shu mahsulot
+  // bo'yicha e'tiroz qiladi (sozlamada "Soha namunasi"ga qaytarish mumkin).
+  const [ownProduct, setOwnProduct] = useState<OwnProductPayload | null>(null);
+  const [useOwnProduct, setUseOwnProduct] = useState(false);
+  useEffect(() => {
+    const p = getProfile();
+    if (p?.product?.trim()) {
+      setOwnProduct({ product: p.product, usp: p.usp, audience: p.audience });
+      setUseOwnProduct(true);
+    }
+  }, []);
+  const activeOwnProduct = useOwnProduct ? ownProduct : null;
   // Ssenariy presetidan kelgan mijoz ismi/lavozimi (masalan /qongiroq'dan) —
   // bo'lmasa persona standart ismiga (defaultName) tushamiz.
   const [clientName, setClientName] = useState<string | null>(null);
@@ -98,6 +114,9 @@ export default function TrenerPage() {
   // "Shu e'tirozni mashq qilish" havolalaridan (?focus=narx) — persona shu
   // e'tirozni asosiy to'siq qiladi (avval parametr e'tiborsiz qolardi).
   const [focus, setFocus] = useState<ObjectionType | null>(null);
+  // Dars sahifasidan kelgan bo'lsa (?lesson=id) — natija dars progressiga yoziladi.
+  const lessonRef = useRef<string | null>(null);
+  const callStartRef = useRef<number>(0);
 
   const [turns, setTurns] = useState<Turn[]>([]);
   const [streaming, setStreaming] = useState("");
@@ -187,6 +206,8 @@ export default function TrenerPage() {
     if (qn) setClientName(qn);
     const qlz = p.get("lavozim");
     if (qlz) setClientLavozim(qlz);
+    const ql2 = p.get("lesson");
+    lessonRef.current = ql2 && findLesson(ql2) ? ql2 : null;
     const qf = p.get("focus");
     setFocus(
       qf && (OBJECTION_TYPES as string[]).includes(qf)
@@ -256,8 +277,28 @@ export default function TrenerPage() {
     sustainMs: vad.sustainMs,
   });
 
+  /** Aisha TTS so'rovi (navbatdagi gapni oldindan yuklash uchun ham). */
+  const requestTts = useCallback(
+    (text: string): Promise<Response> =>
+      fetchWithTimeout(
+        "/api/tts",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        },
+        VOICE_TIMEOUTS.tts,
+      ),
+    [],
+  );
+
   const playSentence = useCallback(
-    async (text: string, gen: number, onStart: () => void): Promise<void> => {
+    async (
+      text: string,
+      gen: number,
+      onStart: () => void,
+      prefetched?: Promise<Response>,
+    ): Promise<void> => {
       const stale = () => genRef.current !== gen;
       if (stale()) return;
       const noteTtsFailure = (note: string, transient: boolean) => {
@@ -270,15 +311,7 @@ export default function TrenerPage() {
       };
       if (ttsModeRef.current !== "web") {
         try {
-          const res = await fetchWithTimeout(
-            "/api/tts",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ text }),
-            },
-            VOICE_TIMEOUTS.tts,
-          );
+          const res = await (prefetched ?? requestTts(text));
           if (res.ok) {
             ttsModeRef.current = "aisha";
             ttsFailRef.current = 0;
@@ -365,7 +398,7 @@ export default function TrenerPage() {
       }
       onStart();
     },
-    [],
+    [requestTts],
   );
 
   const sendSeller = useCallback(
@@ -420,8 +453,18 @@ export default function TrenerPage() {
         if (draining) return;
         draining = true;
         setSpeaking(true);
+        // Navbatdagi gap TTS'ini joriy gap o'ynayotganda oldindan so'raymiz —
+        // gaplar orasidagi pauza (har biri to'liq TTS round-trip) yo'qoladi.
+        let ahead: { text: string; res: Promise<Response> } | null = null;
         while (queue.length && genRef.current === gen) {
           const s = queue.shift()!;
+          const pre = ahead && ahead.text === s ? ahead.res : undefined;
+          ahead = null;
+          if (queue.length && ttsModeRef.current === "aisha") {
+            const res = requestTts(queue[0]);
+            res.catch(() => {}); // ishlatilmasa ham unhandled rejection bo'lmasin
+            ahead = { text: queue[0], res };
+          }
           await playSentence(s, gen, () => {
             if (firstAudio == null) {
               firstAudio = performance.now();
@@ -438,7 +481,7 @@ export default function TrenerPage() {
                 total: Math.round(firstAudio - loopStart),
               });
             }
-          });
+          }, pre);
         }
         draining = false;
         // Eski avlod yangi replikaning "gapiryapti" holatini o'chirmasin.
@@ -475,6 +518,7 @@ export default function TrenerPage() {
             tilRejimi,
             mijozIsmi: effectiveClientName,
             fokus: focus ?? undefined,
+            ownProduct: activeOwnProduct ?? undefined,
             // Server 60 replikadan uzunini rad etadi — persona uchun oxirgi
             // kontekst yetarli.
             history: history.slice(-CHAT_CONTEXT_TURNS),
@@ -535,6 +579,7 @@ export default function TrenerPage() {
       }
     },
     [
+      activeOwnProduct,
       soha,
       persona,
       level,
@@ -543,6 +588,7 @@ export default function TrenerPage() {
       effectiveClientName,
       focus,
       playSentence,
+      requestTts,
       stopSpeaking,
       commitTurns,
     ],
@@ -701,9 +747,16 @@ export default function TrenerPage() {
           persona,
           level,
           rejim,
+          fokus: focus ?? undefined,
+          ownProduct: activeOwnProduct ?? undefined,
           transcript,
+          sessionId: sessionId ?? undefined,
         }),
       });
+      if (res.status === 422) {
+        setSttHint(t.trener.scoreTooShort);
+        return;
+      }
       // Xato javob (502/400) yoki noto'g'ri shakl bo'lsa — result ekraniga
       // o'tmaymiz (aks holda ResultView undefined breakdown'da qulaydi).
       const data = res.ok ? ((await res.json()) as Partial<ScoreResult>) : null;
@@ -739,6 +792,14 @@ export default function TrenerPage() {
       markPlanDayDone((new Date().getDay() + 6) % 7);
       // Haftalik challenge (10x-5): challenge sessiyasi bo'lsa ballni yozamiz.
       if (isChallengeRef.current) recordChallengeScore(data.total);
+      // Dars progressi: avval hech narsa yozilmasdi va 5–9 darslar abadiy yopiq edi.
+      if (lessonRef.current) {
+        recordLessonResult(
+          lessonRef.current,
+          data.total,
+          (Date.now() - callStartRef.current) / 1000,
+        );
+      }
       // Sessiyani orqa fonda saqlaymiz. Demo rejimda sessionId yo'q — so'rov
       // baribir 400 qaytarardi, yubormaymiz.
       if (sessionId) {
@@ -752,7 +813,6 @@ export default function TrenerPage() {
             persona,
             level,
             transcript,
-            score: data,
             status: "finished",
           }),
         }).catch(() => {});
@@ -762,7 +822,16 @@ export default function TrenerPage() {
     } finally {
       setScoring(false);
     }
-  }, [soha, persona, level, rejim, sessionId, stopSpeaking]);
+  }, [
+    soha,
+    persona,
+    level,
+    rejim,
+    focus,
+    activeOwnProduct,
+    sessionId,
+    stopSpeaking,
+  ]);
 
   /** Yangi suhbatni serverda ochadi — sinov limiti shu yerda bir marta tekshiriladi. */
   const startSession = useCallback(async () => {
@@ -787,6 +856,7 @@ export default function TrenerPage() {
       // Har yangi qo'ng'iroq toza holatdan boshlanadi.
       callEndedRef.current = false;
       abandonedRef.current = null;
+      callStartRef.current = Date.now();
       clipRef.current = 0;
       ttsFailRef.current = 0;
       commitTurns([]);
@@ -810,6 +880,7 @@ export default function TrenerPage() {
     setSttHint(null);
     setTrialExhausted(false);
     isChallengeRef.current = false;
+    lessonRef.current = null;
     setStreaming("");
     setScore(null);
     setInterest(null);
@@ -846,6 +917,15 @@ export default function TrenerPage() {
           onRejim={setRejim}
           onTilRejimi={setTilRejimi}
           onStart={() => setStage("miccheck")}
+          ownProductName={
+            ownProduct
+              ? ownProduct.product.length > 32
+                ? `${ownProduct.product.slice(0, 31)}…`
+                : ownProduct.product
+              : null
+          }
+          useOwnProduct={useOwnProduct}
+          onUseOwnProduct={setUseOwnProduct}
           recommendedPersona={recommendedPersona}
           starting={starting}
           errorHint={trialExhausted ? t.trener.trialExhausted : null}

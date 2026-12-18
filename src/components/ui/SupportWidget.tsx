@@ -33,7 +33,7 @@ function ContactRow({
   };
   return (
     <div className="flex items-center gap-3 rounded-lg2 border border-border bg-surface2 px-4 py-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--good)]/10 text-[color:var(--good)]">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-good/10 text-[color:var(--good)]">
         {icon}
       </span>
       <div className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ export function SupportWidget() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-[color:var(--good)]/30 bg-surface px-4 py-3 text-sm font-medium text-foreground shadow-[var(--shadow-card)] transition-all duration-150 hover:bg-[color:var(--good)]/[.08] active:scale-[0.96]"
+        className="fixed bottom-5 left-5 z-40 lg:left-[284px] inline-flex items-center gap-2 rounded-full border border-good/30 bg-surface px-4 py-3 text-sm font-medium text-foreground shadow-[var(--shadow-card)] transition-all duration-150 hover:bg-good/[.08] active:scale-[0.96]"
       >
         <span aria-hidden className="text-[color:var(--good)]">
           <svg
@@ -170,7 +170,7 @@ export function SupportWidget() {
               >
                 ✕
               </button>
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[color:var(--good)]/10 text-[color:var(--good)]">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-good/10 text-[color:var(--good)]">
                 <svg
                   width="20"
                   height="20"

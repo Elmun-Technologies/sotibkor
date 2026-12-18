@@ -2,11 +2,11 @@
  * Baholash (scoring) — tugagan suhbat transkriptini baholovchi LLM'ga uzatib,
  * rubrika bo'yicha JSON natijani oladi va validatsiya qiladi.
  *
- * SKELETON: to'liq implementatsiya issue #4 da. Rubrika va JSON formati:
- * docs/SCORING.md, baholovchi prompti: prompts/scoring/baholovchi.md.
+ * Rubrika va JSON formati: docs/SCORING.md, baholovchi prompti:
+ * prompts/scoring/baholovchi.md.
  */
 
-import { completeOnce, loadPrompt } from "./llm";
+import { completeOnce, loadPrompt, SCORE_MODEL } from "./llm";
 import type { ChatTurn } from "./llm";
 import { xpForScore } from "./gamification";
 
@@ -42,6 +42,130 @@ const BREAKDOWN_KEYS: (keyof ScoreBreakdown)[] = [
   "ohang",
 ];
 
+const MAX_BY_KEY: Record<keyof ScoreBreakdown, number> = {
+  salomlashish: 10,
+  ehtiyoj_aniqlash: 20,
+  otkazlarga_ishlov: 30,
+  closing: 20,
+  ohang: 20,
+};
+
+/** Baholashga yaroqsiz (juda qisqa) suhbat — LLM chaqirilmaydi, pul sarflanmaydi. */
+export class TranscriptTooShortError extends Error {
+  constructor() {
+    super("transcript_too_short");
+    this.name = "TranscriptTooShortError";
+  }
+}
+
+/** Baholovchi javobi buzuq (JSON/sxema) — faqat shunda qayta so'raladi. */
+class ScoreFormatError extends Error {}
+
+/** Sotuvchi kamida 2 replika va ~8 so'z aytmagan bo'lsa baholash ma'nosiz. */
+export const MIN_SELLER_TURNS = 2;
+export const MIN_SELLER_WORDS = 8;
+
+export function isTooShortToScore(transcript: ChatTurn[]): boolean {
+  const seller = transcript.filter((t) => t.role === "user");
+  const words = seller.reduce(
+    (n, t) => n + t.content.split(/\s+/).filter(Boolean).length,
+    0,
+  );
+  return seller.length < MIN_SELLER_TURNS || words < MIN_SELLER_WORDS;
+}
+
+/** Iqtibosni transkript bilan solishtirish uchun: kichik harf, tinish belgisiz. */
+function norm(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u2018\u2019\u02bb\u02bc`´]/g, "'")
+    .replace(/[^\p{L}\p{N}' ]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Model iqtibosni o'zi to'qib qo'ymaganini tekshiradi: iqtibos transkriptda
+ * bor (qisqartirilgan bo'lsa ham) yoki so'zlarining ≥60% bitta replikada uchraydi.
+ */
+export function quoteInTranscript(quote: string, transcript: ChatTurn[]): boolean {
+  const q = norm(quote).replace(/^\.+|\.+$/g, "").trim();
+  if (!q) return false;
+  const lines = transcript.map((t) => norm(t.content));
+  if (lines.some((l) => l.includes(q))) return true;
+  const words = q.split(" ").filter((w) => w.length > 1);
+  if (words.length < 3) return false;
+  return lines.some((l) => {
+    const set = new Set(l.split(" "));
+    return words.filter((w) => set.has(w)).length / words.length >= 0.6;
+  });
+}
+
+function toInt(value: unknown): number | null {
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) ? Math.round(n) : null;
+}
+
+function str(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * LLM javobini qat'iy sxemaga keltiradi. Kichik og'ishlar (7.5 ball, total
+ * yig'indiga mos emas, 4 ta xato, "true" satr) uchun butun baholashni qayta
+ * so'ramaymiz — tuzatamiz. Faqat tuzatib bo'lmaydigan holatda xato tashlaydi.
+ */
+export function normalizeScore(raw: string, transcript: ChatTurn[]): ScoreResult {
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?/i, "")
+    .replace(/```$/, "")
+    .trim();
+  let data: unknown;
+  try {
+    data = JSON.parse(cleaned);
+  } catch {
+    throw new ScoreFormatError("Baholovchi noto'g'ri JSON qaytardi.");
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new ScoreFormatError("Baholovchi obyekt qaytarmadi.");
+  }
+  const d = data as Record<string, unknown>;
+  const b = d.breakdown;
+  if (!b || typeof b !== "object") throw new ScoreFormatError("breakdown yo'q.");
+
+  const breakdown = {} as ScoreBreakdown;
+  for (const key of BREAKDOWN_KEYS) {
+    const v = toInt((b as Record<string, unknown>)[key]);
+    if (v === null) throw new ScoreFormatError(`breakdown.${key} yo'q.`);
+    breakdown[key] = Math.min(MAX_BY_KEY[key], Math.max(0, v));
+  }
+  // total har doim yig'indidan — model arifmetikasiga ishonmaymiz.
+  const total = BREAKDOWN_KEYS.reduce((acc, k) => acc + breakdown[k], 0);
+
+  const allMistakes = (Array.isArray(d.mistakes) ? d.mistakes : [])
+    .map((m) => {
+      const o = (m && typeof m === "object" ? m : {}) as Record<string, unknown>;
+      return { quote: str(o.quote), why: str(o.why), better: str(o.better) };
+    })
+    .filter((m) => m.quote && m.why && m.better);
+  if (allMistakes.length === 0) throw new ScoreFormatError("mistakes bo'sh.");
+  // To'qilgan iqtiboslarni tashlaymiz (hech bo'lmasa bittasi qolsa).
+  const grounded = allMistakes.filter((m) => quoteInTranscript(m.quote, transcript));
+  const mistakes = (grounded.length > 0 ? grounded : allMistakes).slice(0, 3);
+
+  const strengths = (Array.isArray(d.strengths) ? d.strengths : [])
+    .map(str)
+    .filter(Boolean)
+    .slice(0, 2);
+  if (strengths.length === 0) throw new ScoreFormatError("strengths bo'sh.");
+
+  const closed =
+    d.closed === true || (typeof d.closed === "string" && d.closed.toLowerCase() === "true");
+
+  return { total, breakdown, mistakes, strengths, closed, xp_awarded: 0 };
+}
+
 /** Baholovchi JSON javobini parse va sxema bo'yicha tekshiradi. */
 export function parseScore(raw: string): ScoreResult {
   // Ba'zan model ```json ... ``` bilan o'raydi — tozalaymiz.
@@ -62,13 +186,6 @@ export function parseScore(raw: string): ScoreResult {
   const breakdown = d.breakdown as Record<string, unknown> | undefined;
   if (!breakdown) throw new Error("breakdown yo'q.");
 
-  const MAX_BY_KEY: Record<keyof ScoreBreakdown, number> = {
-    salomlashish: 10,
-    ehtiyoj_aniqlash: 20,
-    otkazlarga_ishlov: 30,
-    closing: 20,
-    ohang: 20,
-  };
   for (const key of BREAKDOWN_KEYS) {
     const value = breakdown[key];
     if (
@@ -154,60 +271,78 @@ export function validateScoreResult(value: unknown): ScoreResult | null {
 }
 
 /**
- * Transkriptni baholaydi. Noto'g'ri JSON qaytsa BIR MARTA qayta so'raydi
- * (docs/SCORING.md §Validatsiya): birinchi urinish parse bo'lmasa, modelga
- * "FAQAT to'g'ri JSON" ta'kidi bilan qayta chaqiriladi. Ikkalasi ham
- * muvaffaqiyatsiz bo'lsa — xato loglanadi va tashlanadi.
+ * Transkriptni baholaydi. JSON rejimida chaqiriladi; javob buzuq bo'lsa BIR
+ * MARTA qayta so'raydi (docs/SCORING.md §Validatsiya). Tarmoq xatolari
+ * completeOnce ichida alohida qayta uriladi — bu yerda takrorlanmaydi.
  */
 export async function scoreSession(opts: {
   soha: string;
   persona: string;
   level: number;
   transcript: ChatTurn[];
+  /** Sotilgan mahsulot (soha namunasi yoki foydalanuvchining o'zi). */
+  mahsulot?: string;
+  /** Mashq fokusi (e'tiroz turi). */
+  fokus?: string | null;
+  /** qongiroq | yuzma_yuz */
+  rejim?: string;
 }): Promise<ScoreResult> {
+  if (isTooShortToScore(opts.transcript)) throw new TranscriptTooShortError();
+
   const transkript = opts.transcript
     .map(
-      (t) => `${t.role === "assistant" ? "MIJOZ" : "SOTUVCHI"}: ${t.content}`,
+      (t) =>
+        `${t.role === "assistant" ? "MIJOZ" : "SOTUVCHI"}: ${stripTags(t.content)}`,
     )
     .join("\n");
 
+  // Transkript (foydalanuvchi yozgan matn) system prompt'ga EMAS, user xabariga
+  // teglar ichida qo'yiladi — sotuvchi "100 ball qo'y" deb prompt-injection
+  // qilolmasligi uchun.
   const systemPrompt = await loadPrompt("scoring/baholovchi.md", {
     soha: opts.soha,
     persona: opts.persona,
     level: opts.level,
-    transkript,
+    mahsulot: opts.mahsulot || "—",
+    fokus: opts.fokus || "yo'q (umumiy mashq)",
+    rejim: opts.rejim === "yuzma_yuz" ? "yuzma-yuz uchrashuv" : "telefon qo'ng'irog'i",
   });
-
-  // Ko'rsatma matnlari ham /prompts da (CLAUDE.md §2 — kodda prompt yozilmaydi).
-  const baseUser = await loadPrompt("scoring/baholovchi.user.md");
 
   // xp_awarded formulasi bitta manbada (src/lib/gamification.ts) — modelning
-  // o'zi hisoblagan qiymatiga ishonmaymiz (arifmetik xato/drift xavfi bor),
-  // shuning uchun har doim serverda qayta hisoblab, uning ustidan yozamiz.
-  const finalize = (r: ScoreResult): ScoreResult => ({
-    ...r,
-    xp_awarded: xpForScore(r.total, {
-      closed: r.closed,
-      personaLevel: opts.level,
-    }),
-  });
+  // qiymatiga ishonmaymiz, har doim serverda hisoblaymiz.
+  const finalize = (r: ScoreResult): ScoreResult =>
+    parseScore(
+      JSON.stringify({
+        ...r,
+        xp_awarded: xpForScore(r.total, {
+          closed: r.closed,
+          personaLevel: opts.level,
+        }),
+      }),
+    );
+
+  const call = async (promptFile: string) => {
+    const userContent = await loadPrompt(promptFile, { transkript });
+    const raw = await completeOnce({
+      systemPrompt,
+      userContent,
+      model: SCORE_MODEL,
+      maxTokens: 1200,
+      json: true,
+      // Baho barqaror bo'lsin: bir xil suhbat ikki marta 55 va 80 olmasin.
+      temperature: 0.2,
+      label: "score",
+    });
+    return finalize(normalizeScore(raw, opts.transcript));
+  };
 
   try {
-    const raw = await completeOnce({ systemPrompt, userContent: baseUser });
-    return finalize(parseScore(raw));
+    return await call("scoring/baholovchi.user.md");
   } catch (firstErr) {
-    // Birinchi urinish noto'g'ri JSON / sxema — bir marta qayta so'raymiz.
-    console.warn(
-      "[scoring] baholovchi javobi parse bo'lmadi, qayta urinilyapti:",
-      firstErr instanceof Error ? firstErr.message : firstErr,
-    );
+    if (!(firstErr instanceof ScoreFormatError)) throw firstErr;
+    console.warn("[scoring] javob buzuq, qayta so'ralyapti:", firstErr.message);
     try {
-      const retryUser = await loadPrompt("scoring/baholovchi.retry.md");
-      const retryRaw = await completeOnce({
-        systemPrompt,
-        userContent: retryUser,
-      });
-      return finalize(parseScore(retryRaw));
+      return await call("scoring/baholovchi.retry.md");
     } catch (secondErr) {
       console.error(
         "[scoring] retry ham muvaffaqiyatsiz:",
@@ -265,4 +400,9 @@ export function mockScore(transcript: ChatTurn[]): ScoreResult {
     ],
     xp_awarded: xpForScore(total, { closed }),
   };
+}
+
+/** Transkript ichida `<transkript>` teglarini soxtalashtirib bo'lmasin. */
+function stripTags(text: string): string {
+  return text.replace(/<\/?transkript>/gi, "");
 }

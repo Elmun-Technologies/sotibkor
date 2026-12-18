@@ -116,7 +116,8 @@ export function PersonaAvatar({
   size = 48,
   className,
 }: PersonaAvatarProps) {
-  const [from, to] = GRADIENT[persona];
+  // Eski/noma'lum persona kaliti (masalan localStorage'dagi tarixdan) sahifani qulatmasin.
+  const [from, to] = GRADIENT[persona] ?? Object.values(GRADIENT)[0];
   const gradId = `pa-${persona}`;
   return (
     <svg

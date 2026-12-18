@@ -1,7 +1,7 @@
 {
   "title": "Arxiv",
   "subtitle": "O'tgan suhbatlaringiz — to'liq transkript va audio yozuvlar bilan.",
-  "mockNote": "Suhbat tarixi Supabase ulanganda saqlanadi va shu yerda ko'rinadi (hozir demo rejim — hech narsa saqlanmaydi).",
+  "mockNote": "Demo rejim: faqat shu qurilmadagi suhbatlar ro'yxati ko'rinadi (transkript va audio Supabase ulanganda saqlanadi).",
   "empty": "Hali yakunlangan suhbat yo'q. Birinchi mashqingizni tugatgach, shu yerda ko'rinadi.",
   "emptyTitle": "Arxiv bo'sh",
   "emptyCta": "Birinchi suhbatni boshlash",
