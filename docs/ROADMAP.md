@@ -97,6 +97,8 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 
 8. 🟡 **Arzon model va xarajat hisobi** — persona uchun standart Claude Haiku 5.5 (`LLM_PROVIDER=anthropic`), fikrlash o'chiq (tez birinchi token); har AI so'rovi narxi `ai_usage`da, admin'da yalpi marja. Real kalit bilan sifat va tezlikni sinash kerak.
 
+7. 🟡 **Ish beruvchi paneli** — `/rop`da haqiqiy kompaniya: yaratish, taklif havolasi (`/taklif/<kod>`, rozilik sahifasi bilan), jamoalar, xodimni jamoaga o'tkazish, egasi menejer tayinlaydi, xodimni chiqarish. Har xodim bo'yicha davr (7/30/90 kun) natijalari: tugatilgan suhbat, o'rtacha va eng yaxshi ball, voronka bosqichlari, oxirgi faollik, mashq qilmayotganlar, ochiq portfolio havolasi. Ish beruvchi suhbat matnlarini ko'rmaydi. Huquq `users.org_role`da (foydalanuvchi o'zgartira olmaydi). Migratsiya 0011, `/api/org/*`. Baza ulanmagan bo'lsa demo qoladi.
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).
