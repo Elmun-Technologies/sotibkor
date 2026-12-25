@@ -93,6 +93,8 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 4. ✅ **Sotuvchi portfoliosi** — `/portfolio` (tahrirlash) va `/p/<slug>` (ochiq, noindex). Tasdiqlangan: server suhbatlari va ballari. Sotuvchi ma'lumoti (belgi bilan): real savdo, kurs darajalari. Standart yopiq, havolani qayta yaratib bekor qilish mumkin, telefon/email avtomatik olib tashlanadi. Migratsiya 0007.
 5. 🟡 **UI/animatsiya** — brendbuk qo'llandi: nom "Sotibkor", "Dialog" belgisi (nav, favicon, ilova ikonkalari, OG rasm), Inter + Onest + IBM Plex Mono, brend tokenlari (`--accent` #2EE27F, matnda `--accent-text`), dars/daraja o'tilganda animatsiya. Keyingi: ekranlarni vizual ko'rib sayqallash (brauzerda tekshirish kerak).
 
+7. 🟡 **Jonli suhbat** — tugmasiz gaplashish: Aisha realtime STT (WebSocket) o'z proksimiz orqali (`realtime/stt-proxy.mjs`, kalit brauzerga chiqmaydi), 16 kHz PCM AudioWorklet, qisman matn ekranda, segment tugaganda AI javob beradi. Persona gapirayotganda audio yuborilmaydi; sotuvchi gapira boshlasa persona darrov to'xtaydi (barge-in) va gapning boshi yo'qolmaydi (300 ms pre-roll). Real Aisha kaliti bilan sinov kutilmoqda.
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).

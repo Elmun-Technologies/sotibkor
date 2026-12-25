@@ -55,6 +55,24 @@ OpenAI, Aisha va Supabase qiymatlari yetishmasa tegishli funksiya live rejimga o
 
 **Muhim:** `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY` build-arg sifatida berilmasa, keyinchalik faqat runtime env qo'shib qayta ishga tushirish YETARLI EMAS — build vaqtida qayta build qilinishi kerak (Dokploy'da "Rebuild").
 
+## Jonli suhbat (real vaqt STT)
+
+Konteyner ichida ikkita jarayon ishlaydi (`scripts/start.mjs`): Next.js (3000) va
+jonli STT proksisi `realtime/stt-proxy.mjs` (3001). Proksi Aisha realtime
+WebSocket'iga server kaliti bilan ulanadi; brauzer faqat 60 soniyalik bir martalik
+token oladi (`/api/stt/realtime-token`, faol mashq sessiyasi talab qilinadi).
+
+Yoqish uchun:
+1. Runtime env: `REALTIME_STT_SECRET` (kamida 32 belgi, `openssl rand -hex 32`) va `AISHA_API_KEY`.
+2. Build-arg: `NEXT_PUBLIC_REALTIME_STT_URL=wss://app.sizningdomen.uz`.
+3. Dokploy → Domains: shu domen uchun ikkinchi yo'nalish — path `/ws/stt`, port `3001`
+   (Traefik WebSocket'ni o'zi o'tkazadi).
+4. Tekshiruv: konteyner ichida `wget -qO- localhost:3001/health` → `{"ok":true}`.
+
+Kalitlar bo'lmasa proksi jim o'chadi, ilova eski "tugmani bosib gapirish" rejimida ishlayveradi.
+Narx: jonli rejimda audio butun qo'ng'iroq davomida emas, faqat persona gapirmayotganda
+yuboriladi; baribir Aisha balansini push-to-talk'dan ko'proq sarflaydi.
+
 ## Google OAuth — Supabase tomonda sozlash
 
 Loyiha o'zi self-hosted bo'lsa ham, Google Auth **Supabase'ning bulutli Auth xizmati** orqali ishlaydi (frontend/server qayerda joylashganidan mustaqil — faqat Contabo serveridan Supabase API'ga tarmoq ulanishi kerak). To'liq qadamlar: [`supabase/README.md`](../supabase/README.md#google-oauth-sozlash).

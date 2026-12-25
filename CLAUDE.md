@@ -41,6 +41,7 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **Baholovchi JSON rejimida** — `normalizeScore` kichik og'ishlarni tuzatadi (total yig'indidan, to'qilgan iqtiboslar tashlanadi); qayta so'rov faqat buzuq JSON'da. Juda qisqa suhbat LLM'siz 422 `transcript_too_short`.
 - **O'zbek imlosi** — LLM/STT matni `src/lib/uzText.ts` orqali o'tadi (h/x, apostrof, kirill). Yangi so'z qo'shganda to'g'ri x-so'zlarni (xarid, xamir, xavotir, zaxira, taxminan) buzmasligini test bilan tekshiring.
 - **Aisha v1 STT webm qabul qilmaydi** — Chrome yozuvi klientda `src/lib/wav.ts` bilan 16 kHz wav'ga o'giriladi.
+- **Jonli STT tokeni ikki joyda** — `src/lib/realtimeToken.ts` (imzo) va `realtime/stt-proxy.mjs` (tekshiruv) bir xil formatda; birini o'zgartirsangiz ikkinchisini ham o'zgartiring (`realtime.test.ts` tekshiradi). Proksi Next'dan import qilinmaydi, shuning uchun Dockerfile `ws`ni aniq nusxalaydi.
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura
@@ -55,7 +56,8 @@ src/app/               — Next.js sahifalar (App Router)
 src/lib/               — aisha.ts (STT/TTS), llm.ts (OpenAI streaming), llmAnthropic.ts (Claude persona), uzText.ts (o'zbek imlo/TTS), scenario.ts (ssenariy konstruktori), scoring.ts
 src/data/niches.json   — tayyor nishalar kutubxonasi (yangi soha = bitta yozuv, kod emas)
 .github/workflows/     — CI
-Dockerfile              — Dokploy/Docker production build
+Dockerfile              — Dokploy/Docker production build (scripts/start.mjs: Next + jonli STT proksisi)
+realtime/stt-proxy.mjs  — Aisha realtime STT WebSocket proksisi (3001)
 ```
 
 ## Hujjatlar

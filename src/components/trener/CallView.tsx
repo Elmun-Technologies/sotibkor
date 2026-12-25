@@ -49,6 +49,8 @@ export interface CallViewProps {
   onMic: () => void;
   onType: () => void;
   onFinish: () => void;
+  /** Jonli suhbat (real vaqt STT): bo'lsa, tugmasiz gaplashish rejimi. */
+  live?: { on: boolean; connecting: boolean; partial: string; onToggle: () => void } | null;
 }
 
 function toneVar(v: number | null): string {
@@ -454,6 +456,27 @@ export function CallView(p: CallViewProps) {
 
       {/* Boshqaruv: katta mikrofon + ikkilamchi matn */}
       <div className="flex flex-col items-center gap-3">
+        {p.live && (
+          <button
+            type="button"
+            onClick={p.live.onToggle}
+            aria-pressed={p.live.on}
+            disabled={p.live.connecting || p.scoring}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition ${
+              p.live.on ? "border-transparent bg-[color:var(--accent)] text-[#0b0b0d]" : "border-border text-muted hover:text-foreground"
+            }`}
+          >
+            <span aria-hidden className={`h-2 w-2 rounded-full ${p.live.on ? "animate-pulse bg-[#0b0b0d]" : "bg-[color:var(--accent)]"}`} />
+            {p.live.connecting ? t.trener.liveConnecting : p.live.on ? t.trener.liveOn : t.trener.liveOff}
+          </button>
+        )}
+        {p.live?.on ? (
+          <div className="flex min-h-[64px] w-full flex-col items-center justify-center gap-1 text-center" aria-live="polite">
+            <span className="text-xs text-muted">{t.trener.liveListening}</span>
+            {p.live.partial && <span className="max-w-full truncate text-sm italic">{p.live.partial}</span>}
+          </div>
+        ) : (
+        <>
         <button
           type="button"
           onClick={p.onMic}
@@ -493,6 +516,8 @@ export function CallView(p: CallViewProps) {
               ? t.trener.callRecognizing
               : t.trener.callTalk}
         </span>
+        </>
+        )}
 
         <div className="mt-1 flex w-full items-center gap-2">
           <input

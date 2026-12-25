@@ -2,6 +2,7 @@
 
 import { pickWebVoice } from "@/lib/webSpeech";
 import { needsWav, toWav16k } from "@/lib/wav";
+import { realtimeSttAvailable, startRealtimeStt, type RealtimeSession } from "@/lib/realtimeStt";
 import { getScenario, type Scenario } from "@/lib/scenario";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -172,6 +173,13 @@ export default function TrenerPage() {
   const busyRef = useRef(false);
   const inflightRef = useRef<Promise<void> | null>(null);
   const chatAbortRef = useRef<AbortController | null>(null);
+  // Jonli suhbat (real vaqt STT): tugmasiz gaplashish.
+  const liveRef = useRef<RealtimeSession | null>(null);
+  const speakingRef = useRef(false);
+  const [liveOn, setLiveOn] = useState(false);
+  const [liveConnecting, setLiveConnecting] = useState(false);
+  const [livePartial, setLivePartial] = useState("");
+  const [liveAvailable, setLiveAvailable] = useState(false);
   const callEndedRef = useRef(false);
   const abandonedRef = useRef<string | null>(null);
   const personaTouchedRef = useRef(false);
@@ -717,8 +725,72 @@ export default function TrenerPage() {
     }
   }, [stopSpeaking]);
 
+  // Persona gapirayotganda jonli STT'ga audio yubormaymiz (echo va pul tejash);
+  // sotuvchi gapira boshlasa onSpeechStart uni bo'lib, qayta ochadi.
+  useEffect(() => {
+    speakingRef.current = speaking;
+    liveRef.current?.setMuted(speaking);
+  }, [speaking]);
+
+  useEffect(() => {
+    setLiveAvailable(realtimeSttAvailable());
+  }, []);
+
+  const stopLive = useCallback(() => {
+    liveRef.current?.stop();
+    liveRef.current = null;
+    setLiveOn(false);
+    setLivePartial("");
+  }, []);
+
+  const toggleLive = useCallback(async () => {
+    if (liveRef.current) {
+      stopLive();
+      return;
+    }
+    const sid = sessionIdRef.current;
+    if (!sid || callEndedRef.current) {
+      setSttHint(t.trener.liveFailed);
+      return;
+    }
+    const rec = recorderRef.current;
+    if (rec && rec.state === "recording") rec.stop();
+    setLiveConnecting(true);
+    try {
+      liveRef.current = await startRealtimeStt(sid, {
+        onPartial: (text) => setLivePartial(text),
+        onFinal: (text) => {
+          setLivePartial("");
+          void sendSellerRef.current(text, { start: performance.now(), sttMs: 0 });
+        },
+        onSpeechStart: () => {
+          if (speakingRef.current) {
+            chatAbortRef.current?.abort();
+            stopSpeaking();
+            liveRef.current?.setMuted(false);
+          }
+        },
+        onError: () => {
+          setSttHint(t.trener.liveFailed);
+          stopLive();
+        },
+        onClose: () => stopLive(),
+      });
+      liveRef.current.setMuted(speakingRef.current);
+      setLiveOn(true);
+      setSttHint(null);
+    } catch {
+      setSttHint(t.trener.liveFailed);
+      stopLive();
+    } finally {
+      setLiveConnecting(false);
+    }
+  }, [stopLive, stopSpeaking]);
+
   /** Faol qo'ng'iroqni to'xtatadi: mikrofon, ovoz, LLM oqimi. */
   const stopEverything = useCallback(() => {
+    liveRef.current?.stop();
+    liveRef.current = null;
     const rec = recorderRef.current;
     if (rec && rec.state === "recording") rec.stop();
     chatAbortRef.current?.abort();
@@ -1048,7 +1120,15 @@ export default function TrenerPage() {
           onType={() => {
             if (speaking) stopSpeaking();
           }}
-          onFinish={finish}
+          onFinish={() => {
+            stopLive();
+            finish();
+          }}
+          live={
+            liveAvailable && sessionId
+              ? { on: liveOn, connecting: liveConnecting, partial: livePartial, onToggle: () => void toggleLive() }
+              : null
+          }
         />
         {sttHint && (
           <p
