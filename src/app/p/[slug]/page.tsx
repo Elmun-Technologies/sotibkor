@@ -39,7 +39,9 @@ export default async function PublicPortfolioPage({ params }: { params: Promise<
   if (!p) notFound();
   const v = p.verified;
   const dash = P.noData;
-  const levels = CURRICULUM.filter((u) => p.courseLevels.includes(u.id));
+  const verifiedUnits = new Set(v.verifiedUnits ?? []);
+  const levels = CURRICULUM.filter((u) => p.courseLevels.includes(u.id) || verifiedUnits.has(u.id));
+  const att = p.salesAttestation;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
@@ -79,21 +81,34 @@ export default async function PublicPortfolioPage({ params }: { params: Promise<
       {levels.length > 0 && (
         <section className="card mt-6 p-6">
           <h2 className="text-xl font-semibold">{P.courseTitle}</h2>
-          <p className="mt-1 text-xs text-muted">{P.selfReported}</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {levels.map((u) => (
-              <li key={u.id} className="rounded-full border border-border px-3 py-1 text-sm">
-                ✓ {UNITS[u.id]?.title ?? u.id}
-              </li>
-            ))}
+          <ul className="mt-3 flex flex-col gap-2">
+            {levels.map((u) => {
+              const ok = verifiedUnits.has(u.id);
+              return (
+                <li key={u.id} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className={`rounded-full px-3 py-1 ${ok ? "bg-[var(--accent-soft,#DDF9E9)] font-medium" : "border border-border"}`}>
+                    {ok ? "✓ " : ""}
+                    {UNITS[u.id]?.title ?? u.id}
+                  </span>
+                  <span className="text-xs text-muted">{ok ? P.unitVerified : P.unitSelf}</span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
 
       {(p.sales.deals !== null || p.sales.customers !== null || p.sales.products) && (
         <section className="card mt-6 p-6">
-          <h2 className="text-xl font-semibold">{P.salesTitle}</h2>
-          <p className="mt-1 text-xs text-muted">{P.selfReported}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-semibold">{P.salesTitle}</h2>
+            {att && (
+              <span className="rounded-full bg-[var(--accent-soft,#DDF9E9)] px-3 py-1 text-xs font-semibold">
+                ✓ {P.attestedBy.replace("{org}", att.orgName).replace("{date}", att.attestedAt.slice(0, 10))}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-muted">{att ? P.attestedHint : P.selfReported}</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Stat label={P.deals} value={p.sales.deals ?? dash} />
             <Stat label={P.customers} value={p.sales.customers ?? dash} />

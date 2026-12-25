@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { getMessages } from "@/i18n";
 import { SupabaseSessionSync } from "@/components/auth/SupabaseSessionSync";
+import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 
 // FOUC yo'q: paint'dan oldin localStorage 'theme' -> <html data-theme>.
 // Tanlov bo'lmasa data-theme qo'yilmaydi — CSS system afzalligini ishlatadi.
@@ -84,6 +85,7 @@ export default function RootLayout({
         className={`${fontText.variable} ${fontDisplay.variable} ${fontData.variable} antialiased`}
       >
         <SupabaseSessionSync />
+        <AnalyticsTracker />
         {children}
       </body>
     </html>

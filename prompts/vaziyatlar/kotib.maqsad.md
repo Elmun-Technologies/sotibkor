@@ -1,0 +1,1 @@
+Dars vaziyati: mijoz tomonda kotib (darvozabon) gapirdi. Sotuvchining maqsadi mahsulotni sotish emas, qaror qiluvchiga yetish: ulanish, yoki rahbarning ismi va qo'ng'iroq vaqtini olish. Shu natijaga erishgan bo'lsa "closed" true. Kotibni hurmat qilgani, aniq sabab aytgani va bosim o'tkazmagani yuqori baholanadi; kotibga uzun taqdimot qilish xato.

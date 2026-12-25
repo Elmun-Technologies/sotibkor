@@ -39,6 +39,7 @@ describe("prompt fayllari", () => {
       level: 2,
       mahsulot: "karta",
       fokus: "narx",
+      vaziyat: "oddiy savdo suhbati",
       rejim: "telefon",
     });
     expect(score).not.toMatch(/\{\{/);

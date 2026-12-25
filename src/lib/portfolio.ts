@@ -6,7 +6,8 @@
  *  - selfReported: sotuvchining o'zi kiritgan real savdo raqamlari va kurs darajalari.
  */
 
-import { CURRICULUM } from "./curriculum";
+import { CURRICULUM, LESSON_PASS_SCORE } from "./curriculum";
+import { stripContacts } from "./privacy";
 
 export interface SalesStats {
   /** Yopilgan bitimlar soni. */
@@ -38,6 +39,29 @@ export interface VerifiedStats {
   maxLevel: number | null;
   last30Days: number;
   topStrengths: string[];
+  /** Imtihoni platformada o'tilgan bo'limlar (shu soha + mijoz + daraja, 75+ ball). */
+  verifiedUnits: string[];
+}
+
+/** Ish beruvchi tasdig'i (faqat raqamlar o'zgarmagan bo'lsa ko'rsatiladi). */
+export interface SalesAttestation {
+  orgName: string;
+  attestedAt: string;
+}
+
+export interface AttestationRow {
+  org_name: string;
+  deals: number | null;
+  customers: number | null;
+  period: string;
+  attested_at: string;
+}
+
+/** Tasdiq hozirgi raqamlarga mosmi (sotuvchi keyin o'zgartirsa — yo'q). */
+export function currentAttestation(row: AttestationRow | null, sales: SalesStats): SalesAttestation | null {
+  if (!row) return null;
+  const same = row.deals === sales.deals && row.customers === sales.customers && (row.period ?? "") === sales.period;
+  return same ? { orgName: row.org_name, attestedAt: row.attested_at } : null;
 }
 
 export interface PublicPortfolio {
@@ -48,20 +72,13 @@ export interface PublicPortfolio {
   courseLevels: string[];
   sales: SalesStats;
   verified: VerifiedStats;
+  salesAttestation?: SalesAttestation | null;
   updatedAt: string;
 }
 
 const UNIT_IDS = new Set(CURRICULUM.map((u) => u.id));
 
-/** Matndan telefon raqami va emailni olib tashlaydi (ochiq sahifaga chiqmasin). */
-export function stripContacts(text: string): string {
-  return text
-    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "")
-    // Telefon: kamida 9 ta raqam (yil oralig'i "2025-2026" kabi qisqa sonlarga tegmaydi).
-    .replace(/\+?\d[\d\s()-]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 9 ? "" : m))
-    .replace(/\s{2,}/g, " ")
-    .trim();
-}
+export { stripContacts };
 
 function clean(v: unknown, max: number): string {
   if (typeof v !== "string") return "";
@@ -101,6 +118,7 @@ export interface SessionRow {
   level: number | null;
   status: string;
   started_at: string;
+  persona?: string | null;
   scores: { total: number | null; strengths: unknown } | { total: number | null; strengths: unknown }[] | null;
 }
 
@@ -122,6 +140,23 @@ export function computeVerifiedStats(rows: SessionRow[], now = Date.now()): Veri
     }
   }
   const levels = finished.map((r) => r.level).filter((l): l is number => typeof l === "number");
+  const verifiedUnits = CURRICULUM.filter((u) =>
+    u.lessons.some(
+      (l) =>
+        l.kind === "exam" &&
+        finished.some((r) => {
+          const s = Array.isArray(r.scores) ? r.scores[0] : r.scores;
+          return (
+            r.soha === l.soha &&
+            r.persona === l.persona &&
+            typeof r.level === "number" &&
+            r.level >= l.level &&
+            typeof s?.total === "number" &&
+            s.total >= LESSON_PASS_SCORE
+          );
+        }),
+    ),
+  ).map((u) => u.id);
   const month = 30 * 86_400_000;
   return {
     sessions: finished.length,
@@ -135,6 +170,7 @@ export function computeVerifiedStats(rows: SessionRow[], now = Date.now()): Veri
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map(([k]) => k),
+    verifiedUnits,
   };
 }
 

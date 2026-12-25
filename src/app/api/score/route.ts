@@ -18,6 +18,7 @@ import { hasOpenAI } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { SOHALAR, isPersonaKey, isSohaKey } from "@/lib/content";
 import { OBJECTION_TYPES } from "@/lib/coach";
+import { lessonSituation } from "@/lib/curriculum";
 import { buildOwnProduct, describeOwnProduct } from "@/lib/ownProduct";
 import { buildScenario, describeScenario } from "@/lib/scenario";
 import { parseTurns, readJsonBody } from "@/lib/http";
@@ -39,6 +40,7 @@ interface ScoreBody {
   fokus?: string;
   ownProduct?: unknown;
   scenario?: unknown;
+  lesson?: string;
 }
 
 export async function POST(req: NextRequest) {
@@ -110,6 +112,11 @@ export async function POST(req: NextRequest) {
           ? body.fokus
           : null,
       rejim: body.rejim === "yuzma_yuz" ? "yuzma_yuz" : "qongiroq",
+      usage: {
+        userId: auth.userId,
+        sessionId: typeof body.sessionId === "string" && UUID_RE.test(body.sessionId) ? body.sessionId : null,
+      },
+      situation: lessonSituation(body.lesson),
     });
     if (
       auth.userId &&

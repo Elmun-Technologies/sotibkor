@@ -30,6 +30,7 @@ import {
 } from "@/lib/content";
 import { parseTurns, readJsonBody } from "@/lib/http";
 import { OBJECTION_TYPES } from "@/lib/coach";
+import { lessonSituation } from "@/lib/curriculum";
 import { cleanPersonaStream } from "@/lib/personaText";
 import { buildOwnProduct, type OwnProductInput } from "@/lib/ownProduct";
 import { buildScenario, scenarioPromptVars } from "@/lib/scenario";
@@ -50,6 +51,8 @@ interface ChatBody {
   ownProduct?: OwnProductInput;
   /** Foydalanuvchi sozlagan ssenariy (istalgan soha) — bo'lsa mahsulot o'rniga ishlatiladi. */
   scenario?: unknown;
+  /** Dars id'si — vaziyat (kotib, norozi mijoz...) faqat curriculum orqali olinadi. */
+  lesson?: string;
   history: ChatTurn[];
 }
 
@@ -169,6 +172,7 @@ export async function POST(req: NextRequest) {
           : null;
       const scenario = buildScenario(body.scenario);
       const own = scenario ? null : buildOwnProduct(body.ownProduct);
+      const situation = lessonSituation(body.lesson);
       // Tartib muhim: o'zgarmas qismlar (persona xarakteri + ovoz qoidalari)
       // BOSHIDA turadi — OpenAI bir xil prefiksni keshlaydi (arzonroq va tezroq
       // birinchi token). Har qo'ng'iroqda o'zgaradigan vaziyat oxirida.
@@ -191,6 +195,7 @@ export async function POST(req: NextRequest) {
             ? loadPrompt("personas/_mahsulot.md", own)
             : Promise.resolve(""),
         fokus ? loadPrompt("personas/_fokus.md", { fokus }) : Promise.resolve(""),
+        situation ? loadPrompt(`vaziyatlar/${situation}.md`) : Promise.resolve(""),
       ]);
       // Birinchi uchtasi (persona, ovoz, til) o'zgarmas — kesh prefiksi.
       const stable = parts.slice(0, 3).join("\n\n");
@@ -202,11 +207,13 @@ export async function POST(req: NextRequest) {
               dynamic,
               history: trimHistory(history),
               signal: req.signal,
+              usage: { userId: auth.userId },
             })
           : streamPersona({
               systemPrompt: [stable, dynamic].filter(Boolean).join("\n\n"),
               history: trimHistory(history),
               signal: req.signal,
+              usage: { userId: auth.userId },
             }),
       );
     } else {

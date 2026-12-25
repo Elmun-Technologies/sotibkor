@@ -12,9 +12,19 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { ChatTurn } from "./llm";
+import { tokenCostMicros } from "./aiCost";
+import { recordAiUsage, type AiUsageMeta } from "./db/aiUsage";
 
-/** Standart model; ovoz aylanasi tezligi uchun boshqasini env'da tanlash mumkin. */
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-6";
+/**
+ * Standart model — Claude Haiku 5.5: qisqa og'zaki replikalar uchun eng tez va
+ * eng arzon ($0.10 / $0.50 har 1 mln token). Sifat kerak bo'lsa env'da
+ * ANTHROPIC_MODEL=claude-sonnet-5-6 yoki claude-opus-5-6.
+ */
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+/** Server tomoni zaxira (fallbacks) faqat shu oilalarda bor; Haiku'da yo'q. */
+const SUPPORTS_FALLBACK = /^claude-(opus|sonnet|fable)-5/.test(MODEL);
+/** Haiku'da fikrlashni o'chiramiz: persona javobi qisqa, birinchi token tezroq keladi. */
+const DISABLE_THINKING = MODEL.startsWith("claude-haiku") && process.env.ANTHROPIC_THINKING !== "on";
 /** Qisqa replikalar uchun past "effort" — birinchi token tezroq keladi. */
 const EFFORT = (process.env.ANTHROPIC_EFFORT || "low") as "low" | "medium" | "high";
 /**
@@ -49,6 +59,7 @@ export async function* streamPersonaClaude(opts: {
   dynamic: string;
   history: ChatTurn[];
   signal?: AbortSignal;
+  usage?: AiUsageMeta;
 }): AsyncGenerator<string, void, unknown> {
   const anthropic = getClient();
   const startedAt = Date.now();
@@ -59,10 +70,10 @@ export async function* streamPersonaClaude(opts: {
       model: MODEL,
       max_tokens: MAX_TOKENS,
       output_config: { effort: EFFORT },
+      ...(DISABLE_THINKING ? { thinking: { type: "disabled" as const } } : {}),
       // Model biror sababga ko'ra rad etsa, server shu so'rovni zaxira modelda
-      // qayta ishlaydi — suhbat uzilib qolmaydi.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // qayta ishlaydi — suhbat uzilib qolmaydi (Haiku'da bu imkoniyat yo'q).
+      ...(SUPPORTS_FALLBACK ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       system: [
         { type: "text", text: opts.stable, cache_control: { type: "ephemeral" } },
         ...(opts.dynamic ? [{ type: "text" as const, text: opts.dynamic }] : []),
@@ -82,6 +93,21 @@ export async function* streamPersonaClaude(opts: {
   } finally {
     const final = await stream.finalMessage().catch(() => null);
     const u = final?.usage;
+    if (u && opts.usage) {
+      const cached = u.cache_read_input_tokens ?? 0;
+      const input = (u.input_tokens ?? 0) + cached + (u.cache_creation_input_tokens ?? 0);
+      recordAiUsage({
+        ...opts.usage,
+        kind: "persona",
+        provider: "anthropic",
+        model: MODEL,
+        inputTokens: input,
+        cachedTokens: cached,
+        outputTokens: u.output_tokens ?? 0,
+        costMicros: tokenCostMicros(MODEL, { input, cached, output: u.output_tokens ?? 0 }),
+        latencyMs: Date.now() - startedAt,
+      });
+    }
     console.info(
       [
         "[llm] persona",

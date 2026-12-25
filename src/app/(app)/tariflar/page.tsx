@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { useEffect, useState } from "react";
 import { getMessages } from "@/i18n";
 import { PageShell, Card, Button, Eyebrow, AppLoading, Reveal } from "@/components/ui";
@@ -21,6 +22,7 @@ export default function TariflarPage() {
 
   useEffect(() => {
     if (!ready) return;
+    track("pricing_viewed");
     fetch("/api/session")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { trialUsed?: number; trialLimit?: number } | null) => {
@@ -132,7 +134,10 @@ export default function TariflarPage() {
                 variant={isCurrent ? "ghost" : "primary"}
                 disabled={isCurrent}
                 className="w-full justify-center"
-                onClick={() => setNotice(true)}
+                onClick={() => {
+                  track("plan_selected", { plan: key });
+                  setNotice(true);
+                }}
               >
                 {isCurrent
                   ? t.tariflar.currentBtn

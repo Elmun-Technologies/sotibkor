@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
+import { pushDelete, pushScenario, syncScenarios } from "@/lib/scenarioSync";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getMessages } from "@/i18n";
@@ -13,6 +15,7 @@ import {
   getScenarios,
   newScenarioId,
   saveScenario,
+  NICHES,
   scenarioFromNiche,
   searchNiches,
   type Scenario,
@@ -165,7 +168,9 @@ export default function SsenariyPage() {
   const [category, setCategory] = useState<string>("");
 
   useEffect(() => {
-    if (ready) setList(getScenarios());
+    if (!ready) return;
+    setList(getScenarios());
+    void syncScenarios().then(setList);
   }, [ready]);
 
   const niches = useMemo(() => searchNiches(query, category || undefined), [query, category]);
@@ -181,6 +186,8 @@ export default function SsenariyPage() {
           initial={editing}
           onCancel={() => setEditing(null)}
           onSaved={(s, go) => {
+            track("scenario_created", { niche: s.nicheKey ?? "custom", category: NICHES.find((n) => n.key === s.nicheKey)?.category });
+            pushScenario(s);
             setList(getScenarios());
             setEditing(null);
             setTab("mine");
@@ -244,6 +251,7 @@ export default function SsenariyPage() {
                       onClick={() => {
                         if (window.confirm(t.ssenariy.deleteConfirm)) {
                           deleteScenario(s.id);
+                          pushDelete(s.id);
                           setList(getScenarios());
                         }
                       }}
@@ -292,7 +300,13 @@ export default function SsenariyPage() {
                   <p className="text-sm text-muted">{n.product}</p>
                   <p className="text-sm">{n.customer}</p>
                   <div className="mt-auto pt-3">
-                    <Button variant="ghost" onClick={() => setEditing(scenarioFromNiche(n, newScenarioId()))}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        track("niche_selected", { niche: n.key, category: n.category });
+                        setEditing(scenarioFromNiche(n, newScenarioId()));
+                      }}
+                    >
                       {t.ssenariy.useTemplate}
                     </Button>
                   </div>

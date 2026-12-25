@@ -1,0 +1,1 @@
+Dars vaziyati: mijoz asosiy xaridga rozi, sotuvchi qo'shimcha mahsulot yoki yuqoriroq paket taklif qiladi. Sotuvchidan kutiladi: asosiy xaridni tasdiqlab olish, mijoz ehtiyojiga bog'langan bitta-ikkita mos taklif, foydani raqam yoki misol bilan aytish va mijozning tanlovini hurmat qilish. Ko'p narsa tiqishtirish xato. Mijoz qo'shimchani olsa "closed" true.

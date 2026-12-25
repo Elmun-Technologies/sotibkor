@@ -1,14 +1,17 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { getMessages } from "@/i18n";
 import { PageShell, Card, Button, AppLoading, ProgressBar, Reveal, UnlockCelebration } from "@/components/ui";
 import { useAuthGate } from "@/lib/useAuthGate";
+import { getTrackNiche, type Niche } from "@/lib/scenario";
 import {
   LESSON_PASS_SCORE,
   QUIZ_PASS,
+  unitOf,
   findLesson,
   isLessonUnlocked,
   lessonProgress,
@@ -117,11 +120,14 @@ export default function LessonPage() {
   const lesson = findLesson(id);
   const [progress, setProgress] = useState<LessonProgress | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  const [trackNiche, setTrackNicheState] = useState<Niche | null>(null);
 
   useEffect(() => {
     if (!ready || !lesson) return;
     setProgress(lessonProgress(lesson.id));
     setUnlocked(isLessonUnlocked(lesson.id));
+    setTrackNicheState(getTrackNiche());
+    track("lesson_opened", { lesson: lesson.id, unit: unitOf(lesson.id)?.id, niche: getTrackNiche()?.key });
   }, [ready, lesson]);
 
   if (!ready) return <AppLoading />;
@@ -212,6 +218,7 @@ export default function LessonPage() {
                 items={text.quiz}
                 onDone={(c) => {
                   recordQuizResult(lesson.id, c);
+                  if (c >= QUIZ_PASS) track("quiz_passed", { lesson: lesson.id, correct: c });
                   setProgress(lessonProgress(lesson.id));
                 }}
               />
@@ -228,7 +235,14 @@ export default function LessonPage() {
                 : `${t.dars.practiceNeed} (${LESSON_PASS_SCORE})`}
             </p>
             {quizOk ? (
-              <Button href={lessonTrainerHref(lesson)}>{t.dars.practiceStart}</Button>
+              <>
+                {trackNiche && (
+                  <p className="text-xs text-muted">
+                    {t.dars.trackActive.replace("{niche}", trackNiche.title)}. {t.dars.trackHint}
+                  </p>
+                )}
+                <Button href={lessonTrainerHref(lesson, trackNiche?.key)}>{t.dars.practiceStart}</Button>
+              </>
             ) : (
               <p className="text-sm">{t.dars.quizNeed}</p>
             )}

@@ -1,9 +1,11 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { pickWebVoice } from "@/lib/webSpeech";
 import { needsWav, toWav16k } from "@/lib/wav";
 import { realtimeSttAvailable, startRealtimeStt, type RealtimeSession } from "@/lib/realtimeStt";
 import { getScenario, type Scenario } from "@/lib/scenario";
+import { syncScenarios } from "@/lib/scenarioSync";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { getMessages } from "@/i18n";
@@ -38,7 +40,7 @@ import { uploadClip } from "@/lib/archiveClient";
 import { markFirstSessionDone, markPlanDayDone } from "@/lib/progress";
 import { recordChallengeScore } from "@/lib/challenge";
 import { addSession, weakestBreakdown } from "@/lib/localSessions";
-import { findLesson, recordLessonResult } from "@/lib/curriculum";
+import { findLesson, isLessonPassed, recordLessonResult, unitOf } from "@/lib/curriculum";
 import {
   OBJECTION_TYPES,
   interestScore,
@@ -208,6 +210,12 @@ export default function TrenerPage() {
     if (!ready) return;
     const p = new URLSearchParams(window.location.search);
     const sid = p.get("ssenariy");
+    if (sid && !getScenario(sid)) {
+      // Boshqa qurilmada yaratilgan bo'lishi mumkin — serverdan olib, qayta ochamiz.
+      void syncScenarios().then((list) => {
+        if (list.some((s) => s.id === sid)) window.location.reload();
+      });
+    }
     if (sid) {
       const sc = getScenario(sid);
       if (sc) {
@@ -216,12 +224,18 @@ export default function TrenerPage() {
         setPersona(sc.persona);
         personaTouchedRef.current = true;
       }
-      return; // daraja va rejimni sotuvchi sozlash ekranida tanlaydi
+      // Dars yo'li (soha bo'yicha): darsning daraja/rejim/fokus presetini ham qo'llaymiz.
+      const lessonParam = p.get("lesson");
+      if (!sc || !lessonParam || !findLesson(lessonParam)) {
+        return; // daraja va rejimni sotuvchi sozlash ekranida tanlaydi
+      }
     }
     const qs = p.get("soha");
     const qp = p.get("persona");
     if (!qs || !qp || !isSohaKey(qs) || !isPersonaKey(qp)) return;
-    setSoha(qs);
+    // Ssenariy bo'lsa soha va mahsulot shu ssenariydan; mijoz xarakteri esa
+    // darsning maqsadidan (masalan "bilag'on mijoz" darsi) — ko'nikma shu.
+    if (!sid) setSoha(qs);
     setPersona(qp);
     const ql = Number(p.get("level"));
     if (Number.isFinite(ql) && ql >= 1 && ql <= 6) setLevel(Math.floor(ql));
@@ -551,6 +565,7 @@ export default function TrenerPage() {
             fokus: focus ?? undefined,
             ownProduct: activeOwnProduct ?? undefined,
             scenario: scenario ?? undefined,
+            lesson: lessonRef.current ?? undefined,
             // Server 60 replikadan uzunini rad etadi — persona uchun oxirgi
             // kontekst yetarli.
             history: history.slice(-CHAT_CONTEXT_TURNS),
@@ -849,6 +864,7 @@ export default function TrenerPage() {
           fokus: focus ?? undefined,
           ownProduct: activeOwnProduct ?? undefined,
             scenario: scenario ?? undefined,
+          lesson: lessonRef.current ?? undefined,
           transcript,
           sessionId: sessionId ?? undefined,
         }),
@@ -894,11 +910,15 @@ export default function TrenerPage() {
       if (isChallengeRef.current) recordChallengeScore(data.total);
       // Dars progressi: avval hech narsa yozilmasdi va 5–9 darslar abadiy yopiq edi.
       if (lessonRef.current) {
+        const wasPassed = isLessonPassed(lessonRef.current);
         recordLessonResult(
           lessonRef.current,
           data.total,
           (Date.now() - callStartRef.current) / 1000,
         );
+        if (!wasPassed && isLessonPassed(lessonRef.current)) {
+          track("lesson_passed", { lesson: lessonRef.current, unit: unitOf(lessonRef.current)?.id, score: data.total });
+        }
       }
       // Sessiyani orqa fonda saqlaymiz. Demo rejimda sessionId yo'q — so'rov
       // baribir 400 qaytarardi, yubormaymiz.
@@ -943,7 +963,14 @@ export default function TrenerPage() {
       const res = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "create", soha, persona, level }),
+        body: JSON.stringify({
+          action: "create",
+          soha,
+          persona,
+          level,
+          niche: scenario ? scenario.nicheKey ?? "custom" : undefined,
+          lesson: lessonRef.current ?? undefined,
+        }),
       });
       if (res.status === 402) {
         setTrialExhausted(true);
@@ -970,7 +997,7 @@ export default function TrenerPage() {
     } finally {
       setStarting(false);
     }
-  }, [soha, persona, level, commitTurns]);
+  }, [soha, persona, level, commitTurns, scenario]);
 
   const reset = () => {
     stopEverything();

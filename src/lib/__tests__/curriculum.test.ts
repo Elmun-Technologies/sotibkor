@@ -24,8 +24,8 @@ describe("findLesson", () => {
 });
 
 describe("kurs tuzilmasi", () => {
-  it("4 daraja, har biri imtihon bilan tugaydi", () => {
-    expect(CURRICULUM.length).toBe(4);
+  it("7 daraja, har biri imtihon bilan tugaydi", () => {
+    expect(CURRICULUM.length).toBe(7);
     for (const u of CURRICULUM) {
       expect(u.lessons[u.lessons.length - 1].kind, u.id).toBe("exam");
     }
@@ -111,5 +111,34 @@ describe("daraja va keyingi dars", () => {
     const { earned, total } = curriculumStars(STORE);
     expect(total).toBe(ALL_LESSONS.length * 3);
     expect(earned).toBe(2); // 82 → 1, 80 → 1, 40 → 0
+  });
+});
+
+describe("dars vaziyatlari", () => {
+  it("har vaziyatning persona va baholovchi prompti bor", async () => {
+    const fs = await import("node:fs");
+    const { SITUATIONS } = await import("@/lib/curriculum");
+    for (const key of SITUATIONS) {
+      expect(fs.existsSync(`prompts/vaziyatlar/${key}.md`), key).toBe(true);
+      expect(fs.existsSync(`prompts/vaziyatlar/${key}.maqsad.md`), key).toBe(true);
+    }
+    const used = new Set(ALL_LESSONS.map((l) => l.situation).filter(Boolean));
+    expect([...used].sort()).toEqual([...SITUATIONS].sort());
+  });
+
+  it("vaziyat faqat curriculum orqali olinadi", async () => {
+    const { lessonSituation } = await import("@/lib/curriculum");
+    expect(lessonSituation("kotibdan_otish")).toBe("kotib");
+    expect(lessonSituation("ochilish")).toBeNull();
+    expect(lessonSituation("../../etc/passwd")).toBeNull();
+    expect(lessonSituation(42)).toBeNull();
+  });
+
+  it("yangi bo'lim qo'shilsa ham o'tilgan dars ochiq qoladi", async () => {
+    const { isLessonUnlocked } = await import("@/lib/curriculum");
+    const store = { narx_etirozi: { best: 90, last: 90, quiz: 3 } } as never;
+    expect(isLessonUnlocked("narx_etirozi", store)).toBe(true);
+    expect(isLessonUnlocked("ishonch_etirozi", store)).toBe(true);
+    expect(isLessonUnlocked("savol_bilan_taqdimot", store)).toBe(false);
   });
 });

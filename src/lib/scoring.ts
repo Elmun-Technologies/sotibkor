@@ -7,6 +7,7 @@
  */
 
 import { completeOnce, loadPrompt, SCORE_MODEL } from "./llm";
+import type { AiUsageMeta } from "./db/aiUsage";
 import type { ChatTurn } from "./llm";
 import { xpForScore } from "./gamification";
 
@@ -286,6 +287,10 @@ export async function scoreSession(opts: {
   fokus?: string | null;
   /** qongiroq | yuzma_yuz */
   rejim?: string;
+  /** Xarajatni kimga yozish (ai_usage). */
+  usage?: AiUsageMeta;
+  /** Dars vaziyati (curriculum SITUATIONS) — baholash mezoni shunga moslashadi. */
+  situation?: string | null;
 }): Promise<ScoreResult> {
   if (isTooShortToScore(opts.transcript)) throw new TranscriptTooShortError();
 
@@ -299,7 +304,11 @@ export async function scoreSession(opts: {
   // Transkript (foydalanuvchi yozgan matn) system prompt'ga EMAS, user xabariga
   // teglar ichida qo'yiladi — sotuvchi "100 ball qo'y" deb prompt-injection
   // qilolmasligi uchun.
+  const vaziyat = opts.situation
+    ? (await loadPrompt(`vaziyatlar/${opts.situation}.maqsad.md`)).trim()
+    : "oddiy savdo suhbati";
   const systemPrompt = await loadPrompt("scoring/baholovchi.md", {
+    vaziyat,
     soha: opts.soha,
     persona: opts.persona,
     level: opts.level,
@@ -332,6 +341,7 @@ export async function scoreSession(opts: {
       // Baho barqaror bo'lsin: bir xil suhbat ikki marta 55 va 80 olmasin.
       temperature: 0.2,
       label: "score",
+      usage: opts.usage,
     });
     return finalize(normalizeScore(raw, opts.transcript));
   };
