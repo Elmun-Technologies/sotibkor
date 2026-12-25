@@ -5,6 +5,8 @@
 
 import { getSupabase } from "./client";
 import {
+  currentAttestation,
+  type AttestationRow,
   computeVerifiedStats,
   newPortfolioSlug,
   type PortfolioInput,
@@ -35,7 +37,7 @@ async function verifiedFor(userId: string): Promise<VerifiedStats> {
   if (!db) return empty;
   const { data, error } = await db
     .from("sessions")
-    .select("soha, level, status, started_at, scores(total, strengths)")
+    .select("soha, persona, level, status, started_at, scores(total, strengths)")
     .eq("user_id", userId)
     .eq("status", "finished")
     .order("started_at", { ascending: false })
@@ -44,21 +46,35 @@ async function verifiedFor(userId: string): Promise<VerifiedStats> {
   return computeVerifiedStats(data as unknown as SessionRow[]);
 }
 
-function toPublic(row: PortfolioRow, verified: VerifiedStats): PublicPortfolio {
+async function attestationFor(userId: string): Promise<AttestationRow | null> {
+  const db = getSupabase();
+  if (!db) return null;
+  const { data, error } = await db
+    .from("portfolio_attestations")
+    .select("org_name, deals, customers, period, attested_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) return null; // 0012 hali qo'llanmagan bo'lsa ham sahifa ishlaydi
+  return (data as AttestationRow | null) ?? null;
+}
+
+function toPublic(row: PortfolioRow, verified: VerifiedStats, att: AttestationRow | null = null): PublicPortfolio {
   const s = row.sales_stats ?? {};
+  const sales = {
+    deals: typeof s.deals === "number" ? s.deals : null,
+    customers: typeof s.customers === "number" ? s.customers : null,
+    period: typeof s.period === "string" ? s.period : "",
+    products: typeof s.products === "string" ? s.products : "",
+  };
   return {
     slug: row.slug,
     displayName: row.display_name ?? "",
     headline: row.headline ?? "",
     city: row.city ?? "",
     courseLevels: row.course_levels ?? [],
-    sales: {
-      deals: typeof s.deals === "number" ? s.deals : null,
-      customers: typeof s.customers === "number" ? s.customers : null,
-      period: typeof s.period === "string" ? s.period : "",
-      products: typeof s.products === "string" ? s.products : "",
-    },
+    sales,
     verified,
+    salesAttestation: currentAttestation(att, sales),
     updatedAt: row.updated_at,
   };
 }
@@ -82,7 +98,7 @@ export async function getOwnPortfolio(userId: string): Promise<OwnPortfolio | nu
     };
   }
   const row = data as PortfolioRow;
-  return { ...toPublic(row, verified), isPublic: row.is_public };
+  return { ...toPublic(row, verified, await attestationFor(userId)), isPublic: row.is_public };
 }
 
 export async function saveOwnPortfolio(
@@ -121,5 +137,6 @@ export async function getPublicPortfolio(slug: string): Promise<PublicPortfolio 
     .maybeSingle();
   if (!data) return null;
   const row = data as PortfolioRow;
-  return toPublic(row, await verifiedFor(row.user_id));
+  const [verified, att] = await Promise.all([verifiedFor(row.user_id), attestationFor(row.user_id)]);
+  return toPublic(row, verified, att);
 }
