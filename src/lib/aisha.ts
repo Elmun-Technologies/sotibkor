@@ -1,19 +1,17 @@
 /**
  * Aisha.ai STT/TTS klienti — o'zbek tili uchun.
  *
- * ⚠️ MUHIM — BASE_URL SIZDAN KELADI, HECH QANDAY TAXMIN QILINMAYDI:
- * Rasmiy Aisha hujjatiga (space.aisha.group) bu muhitdan kirib bo'lmadi
- * (tarmoq siyosati darajasida 403). Shu sabab bu klient hech qanday
- * server manzilini o'zi TAXMIN QILMAYDI — AISHA_BASE_URL majburiy env
- * o'zgaruvchisi, bo'lmasa aniq xato tashlanadi (pastga qarang). Bu API
- * kalitingiz va foydalanuvchi audiosi tasdiqlanmagan xostga jo'natilib
- * qolmasligi uchun ataylab shunday qilingan.
- *
- * So'rov/javob shakli (multipart STT, JSON TTS, auth header) UzbekVoice/
- * Mohir AI'ning OMMAVIY API pattern'iga asoslangan taxmin — real
- * AISHA_API_KEY va tasdiqlangan AISHA_BASE_URL bilan sinab ko'rish va
- * kerak bo'lsa moslashtirish kerak (pastdagi ENV o'zgaruvchilari orqali
- * kodni o'zgartirmasdan).
+ * Format Aisha'ning rasmiy API hujjatiga moslangan (aisha.group/llms-api.txt,
+ * api-documentation/{speech-to-text,text-to-speech}, 2026-12 holati):
+ *  - Base URL: https://back.aisha.group (AISHA_BASE_URL — owner tasdiqlaydi)
+ *  - Auth: `X-Api-Key: <key>` sarlavhasi
+ *  - STT: POST /api/v1/stt/post/ multipart { audio, language } → { transcript }
+ *    (v1 sinxron; formatlar: mp3, wav, ogg, m4a — Chrome webm'i klientda wav'ga o'giriladi)
+ *  - TTS: POST /api/v1/tts/post/ multipart { transcript, language, model, mood, speed }
+ *    → 201 { audio_path } (.wav); voice_id (son) bo'lsa model/mood yuborilmaydi.
+ *    Matn chegarasi: 1000 belgi.
+ * Eski taxminiy shakllar (Authorization, JSON TTS, `file` maydoni) env orqali
+ * hali ham tanlanadi, lekin standart — hujjatdagi shakl.
  *
  * Qat'iy qoidalar (CLAUDE.md):
  *  - AISHA_API_KEY faqat process.env dan (server-only, NEXT_PUBLIC_ EMAS).
@@ -32,12 +30,21 @@ function getBaseUrl(): string {
   }
   return url;
 }
-const STT_PATH = process.env.AISHA_STT_PATH || "/api/v1/stt";
-const TTS_PATH = process.env.AISHA_TTS_PATH || "/api/v1/tts";
-/** Auth sxemasi: "raw" (Authorization: <key>) yoki "bearer" (Authorization: Bearer <key>). */
-const AUTH_SCHEME = (process.env.AISHA_AUTH_SCHEME || "raw").toLowerCase();
-/** TTS uchun standart ovoz (agar akkauntda bir nechta ovoz bo'lsa). */
-const DEFAULT_VOICE = process.env.AISHA_TTS_VOICE || "";
+const STT_PATH = process.env.AISHA_STT_PATH || "/api/v1/stt/post/";
+const TTS_PATH = process.env.AISHA_TTS_PATH || "/api/v1/tts/post/";
+/**
+ * Auth sxemasi: "x-api-key" (standart, hujjatdagi), "raw" (Authorization: <key>)
+ * yoki "bearer" (Authorization: Bearer <key>).
+ */
+const AUTH_SCHEME = (process.env.AISHA_AUTH_SCHEME || "x-api-key").toLowerCase();
+/** TTS ovozi: o'rnatilgan model nomi ("Gulnoza") yoki o'z ovozingiz voice_id (son). */
+const DEFAULT_VOICE = process.env.AISHA_TTS_VOICE || "Gulnoza";
+/** Gulnoza kayfiyati: Neutral | Cheerful | Happy | Sad. */
+const TTS_MOOD = process.env.AISHA_TTS_MOOD || "Neutral";
+/** Tezlik 0.5–2.0; bo'sh/0 — standart. */
+const TTS_SPEED = process.env.AISHA_TTS_SPEED || "";
+/** Aisha TTS bir so'rovda 1000 belgidan ko'p qabul qilmaydi. */
+const TTS_MAX_CHARS = 1000;
 
 // Server tomonidagi deadline'lar: sekin/osilgan ulanish (VPN) route'ni ushlab
 // qolmasin — belgilangan vaqtda javob kelmasa uzamiz, route 502 qaytaradi va
@@ -100,7 +107,9 @@ function getApiKey(): string {
 
 function authHeader(): Record<string, string> {
   const key = getApiKey();
-  return { Authorization: AUTH_SCHEME === "bearer" ? `Bearer ${key}` : key };
+  if (AUTH_SCHEME === "bearer") return { Authorization: `Bearer ${key}` };
+  if (AUTH_SCHEME === "raw") return { Authorization: key };
+  return { "X-Api-Key": key, "Accept-Language": "uz" };
 }
 
 /** MIME turidan fayl kengaytmasini taxminlaydi (STT multipart uchun). */
@@ -115,8 +124,7 @@ function extFor(mime: string): string {
 
 /**
  * Nutqni matnga (STT). O'zbek tili.
- * Taxmin qilingan shakl: POST {AISHA_BASE_URL}{STT_PATH}, multipart `file`,
- * `blocking=true` bilan sinxron javob { result: { text } }.
+ * POST {base}/api/v1/stt/post/ (multipart `audio`, `language`) → { transcript }.
  */
 export async function speechToText(req: SttRequest): Promise<SttResult> {
   const started = Date.now();
@@ -126,11 +134,10 @@ export async function speechToText(req: SttRequest): Promise<SttResult> {
       : new Blob([req.audio], { type: req.mimeType });
 
   const form = new FormData();
-  form.append("file", blob, `audio.${extFor(req.mimeType)}`);
-  form.append("blocking", "true"); // sinxron — voice loop javobni darrov kutadi
-  form.append("return_offsets", "false");
-  form.append("run_diarization", "false");
-  if (req.language) form.append("language", req.language);
+  form.append(process.env.AISHA_STT_FIELD || "audio", blob, `audio.${extFor(req.mimeType)}`);
+  form.append("language", req.language || "uz");
+  form.append("has_diarization", "false");
+  form.append("has_offset", "false");
 
   const res = await fetchDeadline(
     `${getBaseUrl()}${STT_PATH}`,
@@ -151,11 +158,12 @@ export async function speechToText(req: SttRequest): Promise<SttResult> {
   }
 
   const data = (await res.json()) as {
+    transcript?: string;
     result?: { text?: string; conf?: number };
     text?: string;
   };
-  // Ikkala mumkin bo'lgan shakl: { result: { text } } yoki { text }.
-  const text = data.result?.text ?? data.text ?? "";
+  // Hujjatdagi shakl: { transcript }. Eski taxminiy shakllar ham qabul qilinadi.
+  const text = data.transcript ?? data.result?.text ?? data.text ?? "";
   return {
     text,
     confidence: data.result?.conf,
@@ -165,9 +173,7 @@ export async function speechToText(req: SttRequest): Promise<SttResult> {
 
 /**
  * Matnni nutqqa (TTS). Streaming pipeline'da bir gap/bo'lak uzatiladi.
- * Taxmin qilingan shakl: POST {AISHA_BASE_URL}{TTS_PATH} JSON { text, voice? }
- * -> audio baytlari. (Agar sizning API job-asosli URL qaytarsa — bu
- * funksiyani moslashtiramiz.)
+ * POST {base}/api/v1/tts/post/ (multipart) → { audio_path } → .wav yuklab olinadi.
  */
 export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
   const started = Date.now();
@@ -177,11 +183,8 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
     `${getBaseUrl()}${TTS_PATH}`,
     {
       method: "POST",
-      headers: { ...authHeader(), "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: req.text,
-        ...(voice ? { voice } : {}),
-      }),
+      headers: authHeader(), // multipart Content-Type'ni fetch o'zi qo'yadi
+      body: buildTtsForm(clampTts(req.text), voice),
     },
     TTS_TIMEOUT_MS,
     "TTS",
@@ -199,15 +202,17 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
   // Agar javob JSON bo'lsa (audio URL yoki base64), uni yuklab olamiz/dekodlaymiz.
   if (mimeType.includes("application/json")) {
     const data = (await res.json()) as {
+      audio_path?: string;
       url?: string;
       audio?: string; // base64 bo'lishi mumkin
       result?: { url?: string; audio?: string };
     };
-    const url = data.url ?? data.result?.url;
-    if (url) {
+    const rawUrl = data.audio_path ?? data.url ?? data.result?.url;
+    if (rawUrl) {
+      const url = resolveMediaUrl(rawUrl);
       const audioRes = await fetchDeadline(
         url,
-        {},
+        { headers: authHeader() },
         TTS_TIMEOUT_MS,
         "TTS-audio",
       );
@@ -217,7 +222,7 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
       const buf = await audioRes.arrayBuffer();
       return {
         audio: buf,
-        mimeType: audioMime(audioRes.headers.get("Content-Type")),
+        mimeType: audioMime(audioRes.headers.get("Content-Type"), url),
         latencyMs: Date.now() - started,
       };
     }
@@ -242,6 +247,54 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
 }
 
 /** Brauzerga faqat audio/* turini uzatamiz; boshqa (masalan text/html) — audio/mpeg. */
-function audioMime(raw: string | null): string {
-  return raw && raw.toLowerCase().startsWith("audio/") ? raw : "audio/mpeg";
+function audioMime(raw: string | null, url = ""): string {
+  if (raw && raw.toLowerCase().startsWith("audio/")) return raw;
+  // Aisha .wav qaytaradi; server ba'zan application/octet-stream deydi.
+  if (/\.wav(\?|$)/i.test(url)) return "audio/wav";
+  return "audio/mpeg";
+}
+
+/** Aisha TTS form: o'rnatilgan model (Gulnoza + mood) yoki o'z ovozi (voice_id). */
+export function buildTtsForm(text: string, voice: string): FormData {
+  const form = new FormData();
+  form.append("transcript", text);
+  form.append("language", "uz");
+  if (/^\d+$/.test(voice)) {
+    form.append("voice_id", voice);
+  } else {
+    form.append("model", voice || "Gulnoza");
+    form.append("mood", TTS_MOOD);
+  }
+  if (TTS_SPEED) form.append("speed", TTS_SPEED);
+  return form;
+}
+
+/** 1000 belgidan uzun matnni oxirgi bo'shliqda kesadi (gap-gap yuborilgani uchun kamdan-kam). */
+export function clampTts(text: string): string {
+  if (text.length <= TTS_MAX_CHARS) return text;
+  const cut = text.slice(0, TTS_MAX_CHARS);
+  const space = cut.lastIndexOf(" ");
+  return space > TTS_MAX_CHARS * 0.6 ? cut.slice(0, space) : cut;
+}
+
+/**
+ * `audio_path` (masalan "/media/tts_audios/x.wav") ni to'liq URL'ga aylantiradi.
+ * SSRF himoyasi: faqat Aisha xostidan (yoki AISHA_MEDIA_HOSTS ro'yxatidan) yuklaymiz —
+ * javobdagi begona manzilga server so'rov yubormaydi.
+ */
+export function resolveMediaUrl(path: string, base = getBaseUrl()): string {
+  const baseUrl = new URL(base);
+  const url = new URL(path, baseUrl);
+  const allowed = new Set(
+    [baseUrl.host, ...(process.env.AISHA_MEDIA_HOSTS || "").split(",")]
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  if (url.protocol !== "https:" && url.protocol !== baseUrl.protocol) {
+    throw new Error("Aisha TTS: audio manzili xavfsiz emas.");
+  }
+  if (!allowed.has(url.host.toLowerCase())) {
+    throw new Error("Aisha TTS: audio boshqa xostda — AISHA_MEDIA_HOSTS'ga qo'shing.");
+  }
+  return url.toString();
 }

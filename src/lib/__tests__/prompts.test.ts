@@ -10,6 +10,10 @@ describe("prompt fayllari", () => {
       expect(text, key).toMatch(/Yumshash mantig'i/);
     }
     expect(await loadPrompt("personas/_ovoz.md")).not.toMatch(/\{\{/);
+    const til = await loadPrompt("personas/_til.md");
+    expect(til).not.toMatch(/\{\{/);
+    // h/x qoidasi promptda bo'lishi shart (TTS "xozir" deb o'qimasin).
+    expect(til).toMatch(/\*\*h\*\* va \*\*x\*\*/);
   });
 
   it("vaziyat, mahsulot va baholovchi promptlarida o'zgaruvchi qolmaydi", async () => {

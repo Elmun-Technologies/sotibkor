@@ -6,6 +6,8 @@
  * yorliqni aniqlash uchun bir necha belgi ushlab turiladi.
  */
 
+import { createUzbekStreamNormalizer } from "./uzText";
+
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
 const MARKUP = /[`#_~>|]/g;
 /** Javob boshidagi "Mijoz:", "MIJOZ —", "Client:" kabi yorliq. */
@@ -85,17 +87,22 @@ export function createPersonaCleaner(): {
   return { push, flush };
 }
 
-/** Async generator o'rami: har bo'lakni tozalab beradi, bo'sh bo'laklarni tashlaydi. */
+/**
+ * Async generator o'rami: har bo'lakni tozalab beradi, bo'sh bo'laklarni tashlaydi.
+ * Ikkinchi bosqich — o'zbek imlosi (h/x, apostrof, kirill): ekranda ham, ovozda
+ * ham "xozir" emas "hozir" chiqadi.
+ */
 export async function* cleanPersonaStream(
   source: AsyncGenerator<string, void, unknown>,
 ): AsyncGenerator<string, void, unknown> {
   const cleaner = createPersonaCleaner();
+  const uz = createUzbekStreamNormalizer();
   try {
     for await (const chunk of source) {
-      const out = cleaner.push(chunk);
+      const out = uz.push(cleaner.push(chunk));
       if (out) yield out;
     }
-    const tail = cleaner.flush();
+    const tail = uz.push(cleaner.flush()) + uz.flush();
     if (tail) yield tail;
   } finally {
     await source.return?.(undefined);

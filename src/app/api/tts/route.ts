@@ -8,6 +8,7 @@
 
 import { NextRequest } from "next/server";
 import { textToSpeech } from "@/lib/aisha";
+import { prepareForTts } from "@/lib/uzText";
 import { hasAisha } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readJsonBody } from "@/lib/http";
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await textToSpeech({ text: body.text, voice: body.voice as string | undefined });
+    const result = await textToSpeech({ text: prepareForTts(body.text), voice: body.voice as string | undefined });
     return new Response(result.audio, {
       headers: { "Content-Type": result.mimeType, "Cache-Control": "no-store" },
     });

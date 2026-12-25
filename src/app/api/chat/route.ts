@@ -14,7 +14,8 @@ import {
   loadPrompt,
   type ChatTurn,
 } from "@/lib/llm";
-import { hasOpenAI } from "@/lib/config";
+import { personaProvider } from "@/lib/config";
+import { streamPersonaClaude } from "@/lib/llmAnthropic";
 import {
   rateLimitResponse,
   rejectCrossOrigin,
@@ -89,7 +90,8 @@ const TIL_REJIM_MATN: Record<string, string> = {
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  const live = hasOpenAI();
+  const provider = personaProvider();
+  const live = provider !== "mock";
   const auth = live
     ? await requireAuthenticatedUser()
     : { userId: null, response: null };
@@ -146,13 +148,13 @@ export async function POST(req: NextRequest) {
 
   let source: AsyncGenerator<string, void, unknown>;
   try {
-    if (hasOpenAI()) {
+    if (live) {
       const rejim =
         body.rejim && REJIM_MATN[body.rejim] ? body.rejim : "qongiroq";
       const tilRejimi =
         body.tilRejimi && isTilRejimKey(body.tilRejimi)
           ? body.tilRejimi
-          : "aralash";
+          : "sof_ozbek";
       const mijozIsmi =
         (typeof body.mijozIsmi === "string"
           ? body.mijozIsmi.trim().slice(0, 80)
@@ -169,6 +171,8 @@ export async function POST(req: NextRequest) {
       const parts = await Promise.all([
         loadPrompt(PERSONALAR[body.persona].promptFile),
         loadPrompt("personas/_ovoz.md"),
+        // Tirik nutq + imlo qoidalari (h/x, kalka taqiqi) — o'zgarmas, keshlanadi.
+        loadPrompt("personas/_til.md"),
         loadPrompt("personas/_vaziyat.md", {
           soha: getMessages().sohalar[body.soha] ?? body.soha,
           mahsulot: own ? own.product : SOHALAR[body.soha].mahsulot,
@@ -180,12 +184,22 @@ export async function POST(req: NextRequest) {
         own ? loadPrompt("personas/_mahsulot.md", own) : Promise.resolve(""),
         fokus ? loadPrompt("personas/_fokus.md", { fokus }) : Promise.resolve(""),
       ]);
+      // Birinchi uchtasi (persona, ovoz, til) o'zgarmas — kesh prefiksi.
+      const stable = parts.slice(0, 3).join("\n\n");
+      const dynamic = parts.slice(3).filter(Boolean).join("\n\n");
       source = cleanPersonaStream(
-        streamPersona({
-          systemPrompt: parts.filter(Boolean).join("\n\n"),
-          history: trimHistory(history),
-          signal: req.signal,
-        }),
+        provider === "anthropic"
+          ? streamPersonaClaude({
+              stable,
+              dynamic,
+              history: trimHistory(history),
+              signal: req.signal,
+            })
+          : streamPersona({
+              systemPrompt: [stable, dynamic].filter(Boolean).join("\n\n"),
+              history: trimHistory(history),
+              signal: req.signal,
+            }),
       );
     } else {
       const assistantTurns = history.filter(
@@ -262,7 +276,7 @@ export async function POST(req: NextRequest) {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
-      "X-Provider": hasOpenAI() ? "openai" : "mock",
+      "X-Provider": provider,
     },
   });
 }

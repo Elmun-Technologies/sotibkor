@@ -460,7 +460,7 @@ function ScenarioCard({
 }) {
   const level = override.level ?? s.level;
   const rejim: RejimKey = override.rejim ?? s.rejim;
-  const til = (override.tilRejimi as TilRejimKey | undefined) ?? "aralash";
+  const til = (override.tilRejimi as TilRejimKey | undefined) ?? "sof_ozbek";
 
   return (
     <Card interactive className="flex flex-col gap-4">

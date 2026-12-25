@@ -85,6 +85,14 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 
 ---
 
+## v2 — "sotuv desa Sotibkor" (2026-12-25)
+
+1. ✅ **Odamdek o'zbekcha AI** — `_til.md` (tirik nutq, AI iboralari taqiqi, kalka misollari, h/x imlosi), `uzText.ts` (oqimda h/x, apostrof, kirill tuzatish; TTS uchun raqam → so'z), standart til rejimi `sof_ozbek`, brauzer ovozi zaxirasida turk ovozi. Claude provider (`LLM_PROVIDER=anthropic`) — persona uchun A/B. Real kalit bilan sinov kutilmoqda.
+2. ⬜ **O'z trenajyorini sozlash** — istalgan soha/mahsulot/e'tiroz/mijoz uchun ssenariy konstruktori + tayyor nishalar kutubxonasi.
+3. ⬜ **Bosqichma-bosqich kurs** (typing.com kabi) — darajalar, darslar, testlar, ochilishlar.
+4. ⬜ **Sotuvchi portfoliosi** — ish beruvchi ko'radigan ochiq profil (opt-in), natijalar va tasdiqlangan savdo statistikasi.
+5. ⬜ **UI/animatsiya** — brendbuk (logo "Dialog", tokenlar, motion) asosida.
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).
