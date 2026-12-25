@@ -190,6 +190,40 @@ export interface PaymentRow {
   note: string | null;
 }
 
+export interface AiCostsReport {
+  totalMicros: number;
+  requests: number;
+  users: number;
+  trainings: number;
+  byKind: { key: string; micros: number; requests: number; input_tokens: number; output_tokens: number; audio_seconds: number; chars: number }[];
+  byModel: { key: string; micros: number; requests: number; avg_latency_ms: number | null }[];
+  daily: { day: string; micros: number }[];
+}
+
+/** Mikro-dollar → so'm (kurs env'dan, standart taxminiy). */
+export function microsToUzs(micros: number, rate: number): number {
+  return Math.round((micros / 1e6) * rate);
+}
+
+export interface MarginSummary {
+  costUzs: number;
+  costPerTrainingUzs: number | null;
+  costPerUserUzs: number | null;
+  grossMarginUzs: number;
+  grossMarginRate: number | null;
+}
+
+export function marginSummary(revenueUzs: number, costs: AiCostsReport, usdRate: number): MarginSummary {
+  const costUzs = microsToUzs(costs.totalMicros, usdRate);
+  return {
+    costUzs,
+    costPerTrainingUzs: costs.trainings ? Math.round(costUzs / costs.trainings) : null,
+    costPerUserUzs: costs.users ? Math.round(costUzs / costs.users) : null,
+    grossMarginUzs: revenueUzs - costUzs,
+    grossMarginRate: revenueUzs ? rate(revenueUzs - costUzs, revenueUzs) : null,
+  };
+}
+
 // ── Davr ────────────────────────────────────────────────────────────
 
 export const RANGE_PRESETS = ["7d", "30d", "90d", "365d"] as const;

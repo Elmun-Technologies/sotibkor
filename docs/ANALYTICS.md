@@ -60,6 +60,16 @@ qo'lda kiritadi (B2B hisob-faktura, bank o'tkazma). MRR har to'lov davrini
 oylarga teng bo'lib hisoblanadi. Webhook ulanganda shu jadvalga
 `provider = payme|click`, `external_id` bilan yoziladi.
 
+## AI xarajati va yalpi marja
+
+Har AI so'rovi `ai_usage` jadvaliga yoziladi (migratsiya 0009): AI mijoz va
+baholash — token soni va model narxi (`src/lib/aiCost.ts`), STT — audio
+soniyalari, TTS — belgilar soni. Admin → Daromad: jami xarajat, 1 mashq va
+1 faol foydalanuvchi narxi, yalpi marja (tushum − AI xarajati), kunlik grafik,
+tur va model kesimi. So'mga `USD_UZS_RATE` bilan o'giriladi. Aisha narxi
+ochiq emas: `AISHA_STT_USD_PER_MIN`, `AISHA_TTS_USD_PER_1K_CHARS` kiritilmaguncha
+STT/TTS 0 deb hisoblanadi (soniya va belgilar baribir yoziladi).
+
 ## Maxfiylik
 
 - IP saqlanmaydi; to'liq User-Agent saqlanmaydi (faqat qurilma, brauzer, OS).

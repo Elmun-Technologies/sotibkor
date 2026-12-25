@@ -178,6 +178,7 @@ export async function POST(req: NextRequest) {
                 soha: meta.soha,
                 persona: meta.persona,
                 level: meta.level,
+                usage: { userId, sessionId: body.sessionId },
                 transcript: parsedTurns.turns,
                 mahsulot: SOHALAR[meta.soha].mahsulot,
               })

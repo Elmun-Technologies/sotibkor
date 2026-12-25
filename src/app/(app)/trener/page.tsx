@@ -4,6 +4,7 @@ import { track } from "@/lib/analytics/client";
 import { pickWebVoice } from "@/lib/webSpeech";
 import { needsWav, toWav16k } from "@/lib/wav";
 import { getScenario, type Scenario } from "@/lib/scenario";
+import { syncScenarios } from "@/lib/scenarioSync";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { getMessages } from "@/i18n";
@@ -201,6 +202,12 @@ export default function TrenerPage() {
     if (!ready) return;
     const p = new URLSearchParams(window.location.search);
     const sid = p.get("ssenariy");
+    if (sid && !getScenario(sid)) {
+      // Boshqa qurilmada yaratilgan bo'lishi mumkin — serverdan olib, qayta ochamiz.
+      void syncScenarios().then((list) => {
+        if (list.some((s) => s.id === sid)) window.location.reload();
+      });
+    }
     if (sid) {
       const sc = getScenario(sid);
       if (sc) {
@@ -209,12 +216,18 @@ export default function TrenerPage() {
         setPersona(sc.persona);
         personaTouchedRef.current = true;
       }
-      return; // daraja va rejimni sotuvchi sozlash ekranida tanlaydi
+      // Dars yo'li (soha bo'yicha): darsning daraja/rejim/fokus presetini ham qo'llaymiz.
+      const lessonParam = p.get("lesson");
+      if (!sc || !lessonParam || !findLesson(lessonParam)) {
+        return; // daraja va rejimni sotuvchi sozlash ekranida tanlaydi
+      }
     }
     const qs = p.get("soha");
     const qp = p.get("persona");
     if (!qs || !qp || !isSohaKey(qs) || !isPersonaKey(qp)) return;
-    setSoha(qs);
+    // Ssenariy bo'lsa soha va mahsulot shu ssenariydan; mijoz xarakteri esa
+    // darsning maqsadidan (masalan "bilag'on mijoz" darsi) — ko'nikma shu.
+    if (!sid) setSoha(qs);
     setPersona(qp);
     const ql = Number(p.get("level"));
     if (Number.isFinite(ql) && ql >= 1 && ql <= 6) setLevel(Math.floor(ql));

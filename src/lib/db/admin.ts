@@ -3,6 +3,7 @@
 import { getSupabase } from "./client";
 import type {
   AdminUsersPage,
+  AiCostsReport,
   AnalyticsReport,
   AttributionModel,
   CompaniesReport,
@@ -20,6 +21,14 @@ export async function getAnalyticsReport(from: Date, to: Date, model: Attributio
   });
   if (error) throw new Error(error.message);
   return data as AnalyticsReport;
+}
+
+export async function getAiCosts(from: Date, to: Date): Promise<AiCostsReport | null> {
+  const db = getSupabase();
+  if (!db) return null;
+  const { data, error } = await db.rpc("admin_ai_costs", { p_from: from.toISOString(), p_to: to.toISOString() });
+  if (error) throw new Error(error.message);
+  return data as AiCostsReport;
 }
 
 export async function getAdminUsers(search: string, limit: number, offset: number): Promise<AdminUsersPage | null> {

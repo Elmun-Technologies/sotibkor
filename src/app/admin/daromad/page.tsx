@@ -6,12 +6,15 @@ import {
   PAYMENT_PROVIDERS,
   PAYMENT_STATUSES,
   formatPercent,
+  marginSummary,
+  microsToUzs,
   revenueSummary,
+  type AiCostsReport,
   type PaymentRow,
 } from "@/lib/analytics/report";
 import { AdminGate, PageHeader, adminFetch, useAdmin } from "@/components/admin/AdminShell";
-import { BarList, DataTable, KpiCard, MonthBars, Panel, type Column } from "@/components/admin/charts";
-import { money, nicheLabel, planLabel, shortDate } from "@/components/admin/labels";
+import { AreaChart, BarList, DataTable, KpiCard, MonthBars, Panel, type Column } from "@/components/admin/charts";
+import { fill, money, nicheLabel, planLabel, shortDate } from "@/components/admin/labels";
 
 const t = getMessages().admin;
 const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
@@ -124,8 +127,19 @@ function PaymentForm({ onSaved }: { onSaved: () => void }) {
 }
 
 export default function AdminRevenuePage() {
-  const { report, state, reload } = useAdmin();
+  const { report, state, reload, range } = useAdmin();
   const [payments, setPayments] = useState<PaymentRow[] | null>(null);
+  const [costs, setCosts] = useState<{ costs: AiCostsReport; usdRate: number } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    adminFetch<{ costs: AiCostsReport; usdRate: number }>(`/api/admin/costs?range=${range}`).then((r) => {
+      if (alive && r.data?.costs) setCosts(r.data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [range]);
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
@@ -139,6 +153,12 @@ export default function AdminRevenuePage() {
   }, [nonce]);
 
   const summary = useMemo(() => (report ? revenueSummary(report) : null), [report]);
+  const margin = useMemo(
+    () => (report && costs ? marginSummary(report.totals.revenue, costs.costs, costs.usdRate) : null),
+    [report, costs],
+  );
+  const kindLabel = (k: string) => (t.revenue.costs.kinds as Record<string, string>)[k] ?? k;
+  const usd = (micros: number) => `$${(micros / 1e6).toFixed(2)}`;
 
   const payCols: Column<PaymentRow>[] = [
     { key: "date", label: t.revenue.col.date, render: (p) => shortDate(p.paidAt), sort: (p) => p.paidAt },
@@ -211,6 +231,57 @@ export default function AdminRevenuePage() {
                 <BarList format={money} empty={t.state.empty} items={report.revenue.byCompany.map((r) => ({ key: r.key, label: r.key, value: r.revenue, meta: `${r.payments}×` }))} />
               </Panel>
             </div>
+
+            {costs && margin && (
+              <Panel title={t.revenue.costs.title} lead={t.revenue.costs.lead}>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <KpiCard label={t.revenue.costs.cost} value={money(margin.costUzs)} sub={usd(costs.costs.totalMicros)} />
+                  <KpiCard label={t.revenue.costs.perTraining} value={money(margin.costPerTrainingUzs)} />
+                  <KpiCard label={t.revenue.costs.perUser} value={money(margin.costPerUserUzs)} />
+                  <KpiCard
+                    label={t.revenue.costs.margin}
+                    value={money(margin.grossMarginUzs)}
+                    sub={`${formatPercent(margin.grossMarginRate)} · ${t.revenue.costs.marginHint}`}
+                    tone={margin.grossMarginUzs < 0 ? "bad" : "good"}
+                  />
+                </div>
+                <div className="mt-5 grid gap-5 lg:grid-cols-3">
+                  <div className="lg:col-span-3">
+                    <div className="mb-2 text-sm font-medium">{t.revenue.costs.daily}</div>
+                    <AreaChart
+                      height={160}
+                      labels={costs.costs.daily.map((d) => d.day)}
+                      values={costs.costs.daily.map((d) => microsToUzs(d.micros, costs.usdRate))}
+                      format={money}
+                    />
+                  </div>
+                  <div className="lg:col-span-1">
+                    <div className="mb-2 text-sm font-medium">{t.revenue.costs.byKind}</div>
+                    <BarList
+                      format={money}
+                      empty={t.state.empty}
+                      items={costs.costs.byKind.map((k) => ({ key: k.key, label: kindLabel(k.key), value: microsToUzs(k.micros, costs.usdRate), meta: `${k.requests}×` }))}
+                    />
+                  </div>
+                  <div className="lg:col-span-2">
+                    <div className="mb-2 text-sm font-medium">{t.revenue.costs.byModel}</div>
+                    <BarList
+                      format={money}
+                      empty={t.state.empty}
+                      items={costs.costs.byModel.map((m) => ({
+                        key: m.key,
+                        label: <span className="font-mono text-xs">{m.key}</span>,
+                        value: microsToUzs(m.micros, costs.usdRate),
+                        meta: m.avg_latency_ms ? `${m.avg_latency_ms} ${t.revenue.costs.ms}` : undefined,
+                      }))}
+                    />
+                  </div>
+                </div>
+                <p className="mt-4 text-xs text-muted">
+                  {fill(t.revenue.costs.rate, { rate: costs.usdRate })}. {t.revenue.costs.aishaNote}
+                </p>
+              </Panel>
+            )}
 
             <Panel title={t.revenue.add} lead={t.revenue.addLead}>
               <PaymentForm onSaved={() => { setNonce((n) => n + 1); reload(); }} />
