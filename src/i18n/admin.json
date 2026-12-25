@@ -38,7 +38,13 @@
     "empty": "Bu davrda ma'lumot yo'q.",
     "retry": "Qayta urinish"
   },
-  "units": { "mln": "mln", "ming": "ming", "mlrd": "mlrd", "som": "so'm", "people": "kishi" },
+  "units": {
+    "mln": "mln",
+    "ming": "ming",
+    "mlrd": "mlrd",
+    "som": "so'm",
+    "people": "kishi"
+  },
   "kpi": {
     "visitors": "Tashrifchilar",
     "visitorsHint": "Davrda birinchi marta kelganlar",
@@ -71,7 +77,12 @@
     "topNiches": "Eng ko'p mashq qilingan sohalar",
     "seeAll": "Batafsil"
   },
-  "series": { "visitors": "Tashrifchi", "signups": "Ro'yxat", "trainings": "Mashq", "revenue": "Tushum" },
+  "series": {
+    "visitors": "Tashrifchi",
+    "signups": "Ro'yxat",
+    "trainings": "Mashq",
+    "revenue": "Tushum"
+  },
   "funnel": {
     "visitors": "Tashrif",
     "signedUp": "Ro'yxatdan o'tdi",
@@ -85,7 +96,13 @@
   "traffic": {
     "title": "Trafik va UTM",
     "lead": "Har bir manba, kanal, kampaniya, kreativ va kalit so'z: necha kishi keldi, ro'yxatdan o'tdi, to'ladi va qancha pul keltirdi.",
-    "levels": { "source": "Manba / kanal", "medium": "Kanal turi", "campaign": "Kampaniya", "content": "Kreativ (content)", "term": "Kalit so'z (term)" },
+    "levels": {
+      "source": "Manba / kanal",
+      "medium": "Kanal turi",
+      "campaign": "Kampaniya",
+      "content": "Kreativ (content)",
+      "term": "Kalit so'z (term)"
+    },
     "filtered": "Filtr",
     "clear": "Tozalash",
     "drill": "Bosib ichiga kiring",
@@ -175,7 +192,12 @@
       "created": "Ro'yxat",
       "active": "Oxirgi faollik"
     },
-    "roles": { "menejer": "Sotuvchi", "rop": "ROP", "sotuvchi": "Sotuvchi", "boshliq": "Rahbar" }
+    "roles": {
+      "menejer": "Sotuvchi",
+      "rop": "ROP",
+      "sotuvchi": "Sotuvchi",
+      "boshliq": "Rahbar"
+    }
   },
   "companies": {
     "title": "Kompaniyalar va jamoalar",
@@ -222,8 +244,18 @@
       "company": "yoki kompaniya",
       "note": "Izoh"
     },
-    "providers": { "manual": "Qo'lda", "payme": "Payme", "click": "Click", "bank": "Bank o'tkazma" },
-    "statuses": { "paid": "To'langan", "refunded": "Qaytarilgan", "failed": "Xato", "pending": "Kutilmoqda" },
+    "providers": {
+      "manual": "Qo'lda",
+      "payme": "Payme",
+      "click": "Click",
+      "bank": "Bank o'tkazma"
+    },
+    "statuses": {
+      "paid": "To'langan",
+      "refunded": "Qaytarilgan",
+      "failed": "Xato",
+      "pending": "Kutilmoqda"
+    },
     "errors": {
       "invalid_plan": "Tarif nomini kiriting (lotin harflari).",
       "invalid_amount": "Summa noto'g'ri.",
@@ -234,7 +266,37 @@
       "sample_mode": "Namuna rejimida saqlab bo'lmaydi.",
       "default": "Saqlab bo'lmadi."
     },
-    "col": { "date": "Sana", "payer": "Kim", "plan": "Tarif", "amount": "Summa", "provider": "Usul", "status": "Holat", "period": "Davr" }
+    "col": {
+      "date": "Sana",
+      "payer": "Kim",
+      "plan": "Tarif",
+      "amount": "Summa",
+      "provider": "Usul",
+      "status": "Holat",
+      "period": "Davr"
+    },
+    "costs": {
+      "title": "AI xarajati va yalpi marja",
+      "lead": "Har so'rov narxi serverda hisoblanadi: AI mijoz, baholash, nutqni matnga o'girish (STT) va ovoz (TTS).",
+      "cost": "AI xarajati",
+      "perTraining": "1 mashq narxi",
+      "perUser": "1 faol foydalanuvchiga",
+      "margin": "Yalpi marja",
+      "marginHint": "tushum − AI xarajati",
+      "daily": "Kunlik AI xarajati",
+      "byKind": "Turlar bo'yicha",
+      "byModel": "Model va xizmatlar",
+      "rate": "Kurs: 1 $ = {rate} so'm (USD_UZS_RATE)",
+      "aishaNote": "Aisha narxi ochiq emas: AISHA_STT_USD_PER_MIN va AISHA_TTS_USD_PER_1K_CHARS kiritilmaguncha STT/TTS 0 deb hisoblanadi.",
+      "kinds": {
+        "persona": "AI mijoz",
+        "score": "Baholash",
+        "stt": "Nutq → matn",
+        "tts": "Ovoz",
+        "complete": "Boshqa"
+      },
+      "ms": "ms"
+    }
   },
   "data": {
     "title": "Ma'lumotlar qanday yig'iladi",
@@ -250,13 +312,41 @@
       "onboarded": "Onboarding tugagan"
     },
     "entities": [
-      { "name": "Tashrifchi", "how": "Saytga birinchi kirganda brauzerga anonim id (cookie sk_aid) beriladi. UTM, referrer, kirish sahifasi, qurilma va brauzer turi yoziladi.", "fields": "anonim id, birinchi va oxirgi manba (source, medium, campaign, content, term), referrer, kirish sahifasi, qurilma, brauzer, OS, til" },
-      { "name": "Foydalanuvchi", "how": "Google orqali kirganda va onboardingda o'zi kiritadi. Ro'yxatdan o'tgan paytdagi manba alohida suratga olinadi.", "fields": "ism, email, rol, kompaniya, jamoa, mahsulot, USP, auditoriya, sohalar, daraja, XP" },
-      { "name": "Kompaniya", "how": "Foydalanuvchi ro'yxatda kompaniya nomini yozadi; bir xil nomlar bitta kompaniyaga yig'iladi. Ish beruvchi paneli kelgach rasmiy kompaniya profili bo'ladi.", "fields": "nomi, xodimlar soni, ROP'lar, jamoalar, faollik, tushum, birinchi manba" },
-      { "name": "Jamoa", "how": "ROP ro'yxatda jamoa nomini yozadi; xodimlar shu jamoaga bog'lanadi.", "fields": "kompaniya, jamoa nomi, xodimlar, mashqlar, o'rtacha ball" },
-      { "name": "Mashq", "how": "Har bir AI suhbat serverda yoziladi: soha, mijoz turi, transkript, ball.", "fields": "soha, persona, daraja, davomiylik, transkript, ball, xatolar" },
-      { "name": "Hodisa", "how": "Muhim harakatlar (ro'yxat, dars, ssenariy, tarif) ruxsat ro'yxati bo'yicha yoziladi; matndan email va telefon kesiladi.", "fields": "nomi, sahifa, vaqt, manba, cheklangan parametrlar" },
-      { "name": "To'lov", "how": "Hozircha admin qo'lda kiritadi. Payme/Click ulanganda avtomatik yoziladi.", "fields": "tarif, summa, usul, holat, davr, foydalanuvchi yoki kompaniya" }
+      {
+        "name": "Tashrifchi",
+        "how": "Saytga birinchi kirganda brauzerga anonim id (cookie sk_aid) beriladi. UTM, referrer, kirish sahifasi, qurilma va brauzer turi yoziladi.",
+        "fields": "anonim id, birinchi va oxirgi manba (source, medium, campaign, content, term), referrer, kirish sahifasi, qurilma, brauzer, OS, til"
+      },
+      {
+        "name": "Foydalanuvchi",
+        "how": "Google orqali kirganda va onboardingda o'zi kiritadi. Ro'yxatdan o'tgan paytdagi manba alohida suratga olinadi.",
+        "fields": "ism, email, rol, kompaniya, jamoa, mahsulot, USP, auditoriya, sohalar, daraja, XP"
+      },
+      {
+        "name": "Kompaniya",
+        "how": "Foydalanuvchi ro'yxatda kompaniya nomini yozadi; bir xil nomlar bitta kompaniyaga yig'iladi. Ish beruvchi paneli kelgach rasmiy kompaniya profili bo'ladi.",
+        "fields": "nomi, xodimlar soni, ROP'lar, jamoalar, faollik, tushum, birinchi manba"
+      },
+      {
+        "name": "Jamoa",
+        "how": "ROP ro'yxatda jamoa nomini yozadi; xodimlar shu jamoaga bog'lanadi.",
+        "fields": "kompaniya, jamoa nomi, xodimlar, mashqlar, o'rtacha ball"
+      },
+      {
+        "name": "Mashq",
+        "how": "Har bir AI suhbat serverda yoziladi: soha, mijoz turi, transkript, ball.",
+        "fields": "soha, persona, daraja, davomiylik, transkript, ball, xatolar"
+      },
+      {
+        "name": "Hodisa",
+        "how": "Muhim harakatlar (ro'yxat, dars, ssenariy, tarif) ruxsat ro'yxati bo'yicha yoziladi; matndan email va telefon kesiladi.",
+        "fields": "nomi, sahifa, vaqt, manba, cheklangan parametrlar"
+      },
+      {
+        "name": "To'lov",
+        "how": "Hozircha admin qo'lda kiritadi. Payme/Click ulanganda avtomatik yoziladi.",
+        "fields": "tarif, summa, usul, holat, davr, foydalanuvchi yoki kompaniya"
+      }
     ],
     "privacy": "Maxfiylik",
     "privacyItems": [

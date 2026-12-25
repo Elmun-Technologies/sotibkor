@@ -6,6 +6,7 @@
 
 import type {
   AdminUsersPage,
+  AiCostsReport,
   AnalyticsReport,
   AttributionModel,
   CompaniesReport,
@@ -263,4 +264,33 @@ export function samplePayments(): PaymentRow[] {
     { id: "p3", paidAt: "2026-12-17T08:05:00Z", plan: "amaliyot", amountUzs: 149_000, provider: "click", status: "paid", periodStart: "2026-12-17", periodEnd: "2027-01-17", company: null, userName: "Malika Yusupova", userEmail: "demo3@example.com", note: null },
     { id: "p4", paidAt: "2026-12-11T12:40:00Z", plan: "profi", amountUzs: 349_000, provider: "payme", status: "refunded", periodStart: "2026-12-11", periodEnd: "2027-01-11", company: null, userName: "Sardor Aliyev", userEmail: "demo4@example.com", note: "qaytarildi" },
   ];
+}
+
+export function sampleAiCosts(from: Date, to: Date): AiCostsReport {
+  const days = Math.max(1, Math.round((to.getTime() - from.getTime()) / 86_400_000));
+  const rnd = prng(days * 13);
+  const daily = Array.from({ length: days }, (_, i) => ({
+    day: new Date(from.getTime() + i * 86_400_000).toISOString().slice(0, 10),
+    micros: Math.round((180_000 + rnd() * 120_000) * (1 + i / days)),
+  }));
+  const total = daily.reduce((s, d) => s + d.micros, 0);
+  return {
+    totalMicros: total,
+    requests: Math.round(total / 120),
+    users: Math.round(days * 6.5),
+    trainings: Math.round(days * 14),
+    byKind: [
+      { key: "tts", micros: Math.round(total * 0.46), requests: Math.round(total / 600), input_tokens: 0, output_tokens: 0, audio_seconds: 0, chars: Math.round(total * 0.9) },
+      { key: "stt", micros: Math.round(total * 0.31), requests: Math.round(total / 800), input_tokens: 0, output_tokens: 0, audio_seconds: Math.round(total / 900), chars: 0 },
+      { key: "persona", micros: Math.round(total * 0.15), requests: Math.round(total / 400), input_tokens: Math.round(total * 9), output_tokens: Math.round(total * 0.4), audio_seconds: 0, chars: 0 },
+      { key: "score", micros: Math.round(total * 0.08), requests: Math.round(days * 12), input_tokens: Math.round(total * 3), output_tokens: Math.round(total * 0.3), audio_seconds: 0, chars: 0 },
+    ],
+    byModel: [
+      { key: "aisha / Gulnoza", micros: Math.round(total * 0.46), requests: Math.round(total / 600), avg_latency_ms: 820 },
+      { key: "aisha / stt-v1", micros: Math.round(total * 0.31), requests: Math.round(total / 800), avg_latency_ms: 640 },
+      { key: "anthropic / claude-haiku-5-5", micros: Math.round(total * 0.15), requests: Math.round(total / 400), avg_latency_ms: 610 },
+      { key: "openai / gpt-4o-mini", micros: Math.round(total * 0.08), requests: Math.round(days * 12), avg_latency_ms: 2400 },
+    ],
+    daily,
+  };
 }
