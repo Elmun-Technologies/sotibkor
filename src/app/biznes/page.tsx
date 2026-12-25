@@ -269,7 +269,7 @@ export default function BiznesPage() {
             <p className="max-w-md text-lg text-[color:var(--on-ink-muted)]">
               {b.ctaDesc}
             </p>
-            <span className="rounded-full border border-[color:var(--on-ink)]/25 px-4 py-1.5 text-sm text-[color:var(--on-ink)]">
+            <span className="rounded-full border border-onink/25 px-4 py-1.5 text-sm text-[color:var(--on-ink)]">
               {b.ctaNote}
             </span>
             <Link

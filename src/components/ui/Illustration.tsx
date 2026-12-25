@@ -113,7 +113,7 @@ export function EmptyState({
     <div
       className={`flex flex-col items-center gap-3 py-10 text-center ${className ?? ""}`}
     >
-      <span className="text-[color:var(--accent)]/70">
+      <span className="text-accent/70">
         <Illustration name={art} size={84} />
       </span>
       <h3 className="text-lg font-semibold text-foreground">{title}</h3>

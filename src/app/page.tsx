@@ -86,7 +86,7 @@ export default function Home() {
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/biznes"
-              className="hidden text-sm font-medium text-muted transition hover:text-foreground sm:inline"
+              className="text-sm font-medium text-muted transition hover:text-foreground"
             >
               {t.landing.navBiznes}
             </Link>
@@ -369,7 +369,7 @@ export default function Home() {
             <p className="max-w-md text-lg text-[color:var(--on-ink-muted)]">
               {t.landing.ctaBottomDesc}
             </p>
-            <span className="rounded-full border border-[color:var(--on-ink)]/25 px-4 py-1.5 text-sm text-[color:var(--on-ink)]">
+            <span className="rounded-full border border-onink/25 px-4 py-1.5 text-sm text-[color:var(--on-ink)]">
               {t.landing.trialLine}
             </span>
             <Link

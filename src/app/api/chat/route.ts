@@ -15,7 +15,11 @@ import {
   type ChatTurn,
 } from "@/lib/llm";
 import { hasOpenAI } from "@/lib/config";
-import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
+import {
+  rateLimitResponse,
+  rejectCrossOrigin,
+  requireAuthenticatedUser,
+} from "@/lib/apiSecurity";
 import {
   PERSONALAR,
   SOHALAR,
@@ -24,6 +28,10 @@ import {
   isTilRejimKey,
 } from "@/lib/content";
 import { parseTurns, readJsonBody } from "@/lib/http";
+import { OBJECTION_TYPES } from "@/lib/coach";
+import { cleanPersonaStream } from "@/lib/personaText";
+import { buildOwnProduct, type OwnProductInput } from "@/lib/ownProduct";
+import { getMessages } from "@/i18n";
 
 export const runtime = "nodejs";
 
@@ -34,7 +42,33 @@ interface ChatBody {
   rejim?: string;
   tilRejimi?: string;
   mijozIsmi?: string;
+  /** Mashq fokusi (e'tiroz turi) — dars/vazifa/e'tirozlar sahifasidan keladi. */
+  fokus?: string;
+  /** Foydalanuvchining o'z mahsuloti (profil) — bo'lsa soha namunasi o'rniga ishlatiladi. */
+  ownProduct?: OwnProductInput;
   history: ChatTurn[];
+}
+
+/**
+ * LLM'ga yuboriladigan kontekst chegarasi: uzun qo'ng'iroqda har replika
+ * butun tarixni qayta yuborib xarajat va first-token latency o'sib boradi.
+ * Oxirgi replikalar persona uchun yetarli.
+ */
+const MAX_CONTEXT_CHARS = 9000;
+
+function trimHistory(history: ChatTurn[]): ChatTurn[] {
+  let total = 0;
+  let start = history.length;
+  while (start > 0) {
+    const len = history[start - 1].content.length;
+    if (total + len > MAX_CONTEXT_CHARS && start < history.length) break;
+    total += len;
+    start -= 1;
+  }
+  // Tarix mijoz replikasidan boshlanmasin (OpenAI uchun farqi yo'q, lekin
+  // persona birinchi replikani o'zi aytgandek "eslab" qolmasin).
+  while (start < history.length - 1 && history[start].role === "assistant") start += 1;
+  return history.slice(start);
 }
 
 const REJIM_MATN: Record<string, string> = {
@@ -56,7 +90,9 @@ export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
   const live = hasOpenAI();
-  const auth = live ? await requireAuthenticatedUser() : { userId: null, response: null };
+  const auth = live
+    ? await requireAuthenticatedUser()
+    : { userId: null, response: null };
   if (auth.response) return auth.response;
   const limited = rateLimitResponse(
     req,
@@ -68,11 +104,17 @@ export async function POST(req: NextRequest) {
 
   const parsedBody = await readJsonBody<ChatBody>(req, 256 * 1024);
   if (!parsedBody.ok) {
-    return Response.json({ error: parsedBody.error }, { status: parsedBody.status });
+    return Response.json(
+      { error: parsedBody.error },
+      { status: parsedBody.status },
+    );
   }
   const body = parsedBody.data;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return Response.json({ error: "So'rov shakli noto'g'ri." }, { status: 400 });
+    return Response.json(
+      { error: "So'rov shakli noto'g'ri." },
+      { status: 400 },
+    );
   }
 
   if (!isSohaKey(body.soha) || !isPersonaKey(body.persona)) {
@@ -82,7 +124,10 @@ export async function POST(req: NextRequest) {
     );
   }
   if (!Number.isInteger(body.level) || body.level < 1 || body.level > 6) {
-    return Response.json({ error: "level 1..6 oralig'ida bo'lishi kerak." }, { status: 400 });
+    return Response.json(
+      { error: "level 1..6 oralig'ida bo'lishi kerak." },
+      { status: 400 },
+    );
   }
   const level = body.level;
   const parsed = parseTurns(body.history);
@@ -91,7 +136,10 @@ export async function POST(req: NextRequest) {
   }
   const history = parsed.turns;
   if (history.length === 0 || history[history.length - 1]?.role !== "user") {
-    return Response.json({ error: "Oxirgi replika sotuvchidan bo'lishi kerak." }, { status: 400 });
+    return Response.json(
+      { error: "Oxirgi replika sotuvchidan bo'lishi kerak." },
+      { status: 400 },
+    );
   }
 
   const encoder = new TextEncoder();
@@ -106,20 +154,39 @@ export async function POST(req: NextRequest) {
           ? body.tilRejimi
           : "aralash";
       const mijozIsmi =
-        (typeof body.mijozIsmi === "string" ? body.mijozIsmi.trim().slice(0, 80) : "") ||
-        PERSONALAR[body.persona].defaultName;
-      const systemPrompt = await loadPrompt(
-        PERSONALAR[body.persona].promptFile,
-        {
-          soha: body.soha,
-          mahsulot: SOHALAR[body.soha].mahsulot,
+        (typeof body.mijozIsmi === "string"
+          ? body.mijozIsmi.trim().slice(0, 80)
+          : "") || PERSONALAR[body.persona].defaultName;
+      const fokus =
+        typeof body.fokus === "string" &&
+        (OBJECTION_TYPES as string[]).includes(body.fokus)
+          ? body.fokus
+          : null;
+      const own = buildOwnProduct(body.ownProduct);
+      // Tartib muhim: o'zgarmas qismlar (persona xarakteri + ovoz qoidalari)
+      // BOSHIDA turadi — OpenAI bir xil prefiksni keshlaydi (arzonroq va tezroq
+      // birinchi token). Har qo'ng'iroqda o'zgaradigan vaziyat oxirida.
+      const parts = await Promise.all([
+        loadPrompt(PERSONALAR[body.persona].promptFile),
+        loadPrompt("personas/_ovoz.md"),
+        loadPrompt("personas/_vaziyat.md", {
+          soha: getMessages().sohalar[body.soha] ?? body.soha,
+          mahsulot: own ? own.product : SOHALAR[body.soha].mahsulot,
           level,
           rejim: REJIM_MATN[rejim],
           til_rejimi: TIL_REJIM_MATN[tilRejimi],
           mijoz_ismi: mijozIsmi,
-        },
+        }),
+        own ? loadPrompt("personas/_mahsulot.md", own) : Promise.resolve(""),
+        fokus ? loadPrompt("personas/_fokus.md", { fokus }) : Promise.resolve(""),
+      ]);
+      source = cleanPersonaStream(
+        streamPersona({
+          systemPrompt: parts.filter(Boolean).join("\n\n"),
+          history: trimHistory(history),
+          signal: req.signal,
+        }),
       );
-      source = streamPersona({ systemPrompt, history, signal: req.signal });
     } else {
       const assistantTurns = history.filter(
         (t) => t.role === "assistant",
@@ -154,7 +221,8 @@ export async function POST(req: NextRequest) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        if (!first.done && first.value) controller.enqueue(encoder.encode(first.value));
+        if (!first.done && first.value)
+          controller.enqueue(encoder.encode(first.value));
         if (!first.done) {
           for await (const chunk of source) {
             if (closed) break;

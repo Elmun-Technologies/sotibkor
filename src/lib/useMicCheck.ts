@@ -56,13 +56,19 @@ export function useMicCheck(active: boolean): MicCheckState {
         source.connect(analyser);
         const data = new Uint8Array(analyser.frequencyBinCount);
 
+        // ~15 Hz yetarli: har kadrda (60 Hz) setState 20 ta animatsion
+        // ustunni qayta chizdirardi.
+        let lastSet = 0;
         const tick = () => {
+          raf = requestAnimationFrame(tick);
+          const now = performance.now();
+          if (now - lastSet < 66) return;
+          lastSet = now;
           analyser.getByteTimeDomainData(data);
           // RMS taxminan 0..40 oralig'ida foydali signal beradi (og'zaki
           // gapirish balandligida) — 0..100 o'lchagich uchun shu bo'yicha kengaytiramiz.
           const rms = computeRms(data);
           setLevel(Math.max(0, Math.min(100, Math.round((rms / 40) * 100))));
-          raf = requestAnimationFrame(tick);
         };
         tick();
       } catch {

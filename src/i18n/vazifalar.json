@@ -25,5 +25,6 @@
   "teamAvg": "O'rtacha ball",
   "statusNew": "Yangi",
   "statusProgress": "Jarayonda",
-  "statusDone": "Bajarildi"
+  "statusDone": "Bajarildi",
+  "dayUnit": "kun"
 }

@@ -104,7 +104,7 @@ function ScenarioCard({ s }: { s: NegotiationScenario }) {
           className={`grid h-11 w-11 place-items-center rounded-xl ${
             s.locked
               ? "bg-foreground/[.06] text-faint"
-              : "bg-[color:var(--accent)]/10 text-[color:var(--accent)]"
+              : "bg-accent/10 text-[color:var(--accent)]"
           }`}
         >
           <ScenarioIcon icon={s.locked ? "lock" : s.icon} />
@@ -249,7 +249,7 @@ export default function MuzokaralarPage() {
               onClick={() => setTab("mine")}
               className="card flex flex-col items-center justify-center gap-2 border-dashed p-6 py-10 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] active:scale-[0.99] sm:p-7"
             >
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-[color:var(--accent)]/10 text-lg text-[color:var(--accent)]">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-accent/10 text-lg text-[color:var(--accent)]">
                 +
               </span>
               <div className="font-semibold text-foreground">

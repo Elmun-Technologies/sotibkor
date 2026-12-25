@@ -92,6 +92,9 @@ Level chegaralari (`users.level`): Stajyor → Sotuvchi → Katta sotuvchi → M
 
 `src/lib/scoring.ts` baholovchi JSON'ini parse qiladi va sxema bo'yicha tekshiradi:
 
-- `total` = `breakdown` yig'indisiga teng (±1 tolerantlik).
-- `mistakes` da har element uchta maydonga ega.
-- Noto'g'ri JSON qaytsa — bir marta qayta so'raladi (retry), keyin xato loglanadi.
+- Chaqiruv JSON rejimida (`response_format: json_object`, `temperature 0.2`, model `OPENAI_SCORE_MODEL`).
+- `normalizeScore`: ballar yaxlitlanadi va chegaraga keltiriladi, `total` har doim `breakdown` yig'indisidan hisoblanadi, `mistakes` ≤3 va `strengths` ≤2 ga qirqiladi.
+- Iqtibos tekshiruvi: transkriptda yo'q (to'qilgan) iqtibosli xatolar tashlanadi (kamida bittasi qolsa).
+- Noto'g'ri JSON qaytsa — bir marta qayta so'raladi; tarmoq xatosi `completeOnce` ichida alohida qayta uriladi.
+- Sotuvchi 2 tadan kam replika yoki 8 tadan kam so'z aytgan bo'lsa — LLM chaqirilmaydi, 422 `transcript_too_short`.
+- Baholovchi kontekst oladi: mahsulot (yoki foydalanuvchining o'z mahsuloti), rejim, mashq fokusi, daraja kalibrovkasi.

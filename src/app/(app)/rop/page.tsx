@@ -127,7 +127,7 @@ export default function RopPage() {
           <Illustration
             name="team"
             size={84}
-            className="text-[color:var(--accent)]/60"
+            className="text-accent/60"
           />
           <div>
             <h2 className="text-lg font-semibold text-foreground">

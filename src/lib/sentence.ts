@@ -10,9 +10,25 @@
  * to'liq gap chegarasida.
  */
 
-const SENTENCE_END = /[.!?…]+[\s"»)]*/;
+// Tinish belgisidan keyin bo'sh joy (yoki bufer oxiri) bo'lishi shart — aks
+// holda "1.5 mln", "100.000 so'm" kabi sonlar gap o'rtasida bo'linib ketardi.
+const SENTENCE_END = /[.!?…]+["»)]*(?:\s+|$)/;
 /** Birinchi bo'lak uchun ergash-gap chegarasi (vergul/tire/ikki nuqta/nuqta-vergul). */
-const CLAUSE_BREAK = /[,—:;][\s"»)]*/;
+const CLAUSE_BREAK = /[,—:;]["»)]*(?:\s+|$)/;
+/** Gapda kamida bitta harf/raqam bo'lishi kerak ("..", "!" kabi parchalar TTS'ga ketmaydi). */
+const HAS_WORD = /[\p{L}\p{N}]/u;
+
+/**
+ * Bufer oxiridagi `.`/`,` raqamdan keyin kelsa (masalan "1." yoki "1,"),
+ * bu o'nlik son bo'lishi mumkin — keyingi bo'lakni kutamiz.
+ */
+function maybeNumber(buffer: string, match: RegExpMatchArray): boolean {
+  const idx = match.index ?? 0;
+  const atEnd = idx + match[0].length === buffer.length;
+  return (
+    atEnd && /[.,]/.test(match[0][0] ?? "") && /\d/.test(buffer[idx - 1] ?? "")
+  );
+}
 /** Birinchi bo'lakni erta chiqarish uchun minimal uzunlik — juda qisqa parcha TTS'da g'alati eshitiladi. */
 const MIN_FIRST_CHARS = 14;
 
@@ -47,9 +63,10 @@ export class SentenceStreamer {
     let match: RegExpMatchArray | null;
     // Buferdan to'liq gaplarni birma-bir uzib olamiz.
     while ((match = this.buffer.match(SENTENCE_END)) && match.index != null) {
+      if (maybeNumber(this.buffer, match)) break;
       const end = match.index + match[0].length;
       const sentence = this.buffer.slice(0, end).trim();
-      if (sentence) {
+      if (sentence && HAS_WORD.test(sentence)) {
         out.push(sentence);
         this.emitted = true;
       }
@@ -61,7 +78,12 @@ export class SentenceStreamer {
     // bo'lsa) birinchi parchani ajratib yuboramiz.
     if (this.earlyFirst && !this.emitted && out.length === 0) {
       const cb = this.buffer.match(CLAUSE_BREAK);
-      if (cb && cb.index != null && cb.index >= this.minFirstChars) {
+      if (
+        cb &&
+        cb.index != null &&
+        cb.index >= this.minFirstChars &&
+        !maybeNumber(this.buffer, cb)
+      ) {
         const end = cb.index + cb[0].length;
         const first = this.buffer.slice(0, end).trim();
         if (first) {
@@ -77,7 +99,8 @@ export class SentenceStreamer {
   flush(): string[] {
     const rest = this.buffer.trim();
     this.buffer = "";
-    if (rest) this.emitted = true;
-    return rest ? [rest] : [];
+    if (!rest || !HAS_WORD.test(rest)) return [];
+    this.emitted = true;
+    return [rest];
   }
 }

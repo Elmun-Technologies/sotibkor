@@ -20,7 +20,7 @@ export default function Error({
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
       <Card className="max-w-md text-center">
-        <Eyebrow>Xato</Eyebrow>
+        <Eyebrow>{t.common.error}</Eyebrow>
         <h1 className="mt-3 text-2xl font-semibold text-foreground">
           {t.common.errorTitle}
         </h1>

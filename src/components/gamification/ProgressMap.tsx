@@ -34,7 +34,7 @@ export function ProgressMap({ xp, className = "" }: ProgressMapProps) {
             state === "passed"
               ? "border-transparent bg-ink text-onink"
               : state === "current"
-                ? "border-[color:var(--accent)] bg-[color:var(--accent)]/15 text-foreground shadow-soft"
+                ? "border-[color:var(--accent)] bg-accent/15 text-foreground shadow-soft"
                 : "border-border bg-surface text-muted";
 
           // Chiziq (bu tugundan keyingisiga): o'tilgan bo'lsa 100%, joriy bo'lsa progress.
@@ -49,7 +49,7 @@ export function ProgressMap({ xp, className = "" }: ProgressMapProps) {
                 {/* chap yarim chiziq (birinchi tugunda ko'rinmas) */}
                 <div className="h-1 flex-1">
                   {i > 0 && (
-                    <div className="h-1 rounded-full bg-[color:var(--fg)]/10" />
+                    <div className="h-1 rounded-full bg-foreground/10" />
                   )}
                 </div>
 
@@ -62,7 +62,7 @@ export function ProgressMap({ xp, className = "" }: ProgressMapProps) {
                 {/* o'ng yarim chiziq (oxirgi tugunda ko'rinmas) */}
                 <div className="relative h-1 flex-1">
                   {i < segments && (
-                    <div className="h-1 overflow-hidden rounded-full bg-[color:var(--fg)]/10">
+                    <div className="h-1 overflow-hidden rounded-full bg-foreground/10">
                       <motion.div
                         className="h-full rounded-full bg-[color:var(--accent)]"
                         initial={reduce ? false : { width: 0 }}

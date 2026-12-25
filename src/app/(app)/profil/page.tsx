@@ -25,15 +25,14 @@ import {
 import { levelForXp } from "@/lib/levels";
 import {
   ACHIEVEMENTS,
-  MOCK_USER,
   MOCK_ACHIEVEMENTS,
   MOCK_SCORE_HISTORY,
   MOCK_ACTIVE_DAYS,
   MOCK_DAILY,
-  MOCK_LONGEST,
 } from "@/lib/mock";
 import { getProfile, saveProfile, getUser, type Profile } from "@/lib/auth";
 import { useAuthGate } from "@/lib/useAuthGate";
+import { getLocalStats, type LocalStats } from "@/lib/localSessions";
 
 const t = getMessages();
 
@@ -192,12 +191,23 @@ function ProductSettingsCard() {
 export default function ProfilPage() {
   const ready = useAuthGate("/profil");
   const [name, setName] = useState("");
+  // XP / suhbatlar / streak — shu qurilmadagi haqiqiy suhbatlardan
+  // (avval MOCK_USER: har kimda 1250 XP va 4 kunlik streak ko'rinardi).
+  const [stats, setStats] = useState<LocalStats>({
+    sessionsCount: 0,
+    xp: 0,
+    streakDays: 0,
+    longestStreak: 0,
+    lastActive: null,
+  });
   useEffect(() => {
-    if (ready) setName(getUser()?.name ?? "");
+    if (!ready) return;
+    setName(getUser()?.name ?? "");
+    setStats(getLocalStats());
   }, [ready]);
 
-  const levelKey = levelForXp(MOCK_USER.xp).current.key;
-  const certDate = formatDate(MOCK_USER.lastActive);
+  const levelKey = levelForXp(stats.xp).current.key;
+  const certDate = formatDate(stats.lastActive);
 
   const earnedCount = MOCK_ACHIEVEMENTS.filter((a) => a.earned).length;
   const totalCount = MOCK_ACHIEVEMENTS.length;
@@ -214,23 +224,23 @@ export default function ProfilPage() {
       <Reveal>
       <Card className="mb-6">
         <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:gap-10">
-          <LevelBadge xp={MOCK_USER.xp} />
+          <LevelBadge xp={stats.xp} />
 
           <div className="grid w-full flex-1 grid-cols-2 gap-3">
             <Stat
               label={t.profil.xpTotal}
-              value={MOCK_USER.xp.toLocaleString("ru-RU")}
+              value={stats.xp.toLocaleString("ru-RU")}
             />
             <Stat
               label={t.profil.sessions}
-              value={MOCK_USER.sessionsCount}
+              value={stats.sessionsCount}
               hint={t.profil.sessionsUnit}
             />
             <div className="inset flex items-center p-5">
               <div className="w-full">
                 <div className="eyebrow">{t.profil.streak}</div>
                 <div className="mt-2">
-                  <StreakFlame days={MOCK_USER.streakDays} />
+                  <StreakFlame days={stats.streakDays} />
                 </div>
               </div>
             </div>
@@ -238,7 +248,7 @@ export default function ProfilPage() {
               label={t.profil.lastActive}
               value={
                 <span className="text-base font-medium">
-                  {formatDate(MOCK_USER.lastActive)}
+                  {formatDate(stats.lastActive)}
                 </span>
               }
             />
@@ -259,8 +269,8 @@ export default function ProfilPage() {
         <Certificate
           name={name || t.nav.roleMenejer}
           levelLabel={t.profil.daraja[levelKey]}
-          xp={MOCK_USER.xp}
-          sessions={MOCK_USER.sessionsCount}
+          xp={stats.xp}
+          sessions={stats.sessionsCount}
           dateStr={certDate}
           demo
         />
@@ -278,7 +288,7 @@ export default function ProfilPage() {
         <h2 className="mb-5 flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground">
           <span aria-hidden>🧭</span> {t.profil.progressTitle}
         </h2>
-        <ProgressMap xp={MOCK_USER.xp} />
+        <ProgressMap xp={stats.xp} />
       </Card>
       </Reveal>
 
@@ -303,8 +313,8 @@ export default function ProfilPage() {
             <span aria-hidden>📅</span> {t.profil.activityTitle}
           </h2>
           <span className="text-sm text-muted">
-            {t.profil.longestStreak}: {MOCK_LONGEST.days} {t.profil.streakDays}{" "}
-            · {MOCK_LONGEST.weeks} {t.profil.streakWeeks}
+            {t.profil.longestStreak}: {stats.longestStreak} {t.profil.streakDays}{" "}
+            · {Math.floor(stats.longestStreak / 7)} {t.profil.streakWeeks}
           </span>
         </div>
         <ActivityCalendar activeDays={MOCK_ACTIVE_DAYS} daily={MOCK_DAILY} />

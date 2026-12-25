@@ -7,19 +7,27 @@ type Theme = "light" | "dark";
 
 const t = getMessages();
 
+function currentTheme(): Theme {
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "light" || attr === "dark") return attr;
+  return window.matchMedia("(prefers-color-scheme: light)").matches
+    ? "light"
+    : "dark";
+}
+
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    const attr = document.documentElement.getAttribute("data-theme");
-    if (attr === "light" || attr === "dark") {
-      setTheme(attr);
-      return;
-    }
-    const prefersLight = window.matchMedia(
-      "(prefers-color-scheme: light)",
-    ).matches;
-    setTheme(prefersLight ? "light" : "dark");
+    setTheme(currentTheme());
+    // Sahifada bir nechta toggle bor (header, sidebar, drawer) — biri
+    // bosilganda qolganlari ham yangilansin.
+    const obs = new MutationObserver(() => setTheme(currentTheme()));
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => obs.disconnect();
   }, []);
 
   const toggle = () => {

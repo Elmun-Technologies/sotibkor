@@ -4,13 +4,20 @@
  */
 
 import { NextRequest } from "next/server";
-import { hasSupabase } from "@/lib/config";
+import { hasOpenAI, hasSupabase } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
-import { saveSession, completeSession, SessionCreateError } from "@/lib/db/sessions";
+import {
+  saveSession,
+  completeSession,
+  getActiveSessionMeta,
+  SessionCreateError,
+} from "@/lib/db/sessions";
+import { takeScore } from "@/lib/scoreCache";
+import { mockScore, scoreSession, TranscriptTooShortError } from "@/lib/scoring";
 import { getTrialStatus, getWeakObjection, saveWeakObjection } from "@/lib/db/users";
 import { TRIAL_LIMIT } from "@/lib/trial";
 import { recommend } from "@/lib/coach";
-import { isPersonaKey, isSohaKey } from "@/lib/content";
+import { SOHALAR, isPersonaKey, isSohaKey } from "@/lib/content";
 import { readJsonBody, parseTurns } from "@/lib/http";
 import { validateScoreResult } from "@/lib/scoring";
 import { xpForScore } from "@/lib/gamification";
@@ -146,12 +153,41 @@ export async function POST(req: NextRequest) {
     if (parsedTurns.turns.length === 0) {
       return Response.json({ error: "Bo'sh transkript." }, { status: 400 });
     }
-    const validatedScore = validateScoreResult(body.score);
+    // Ball va daraja klientdan OLINMAYDI: daraja sessiya yaratilgandagi DB
+    // qiymatidan, ball esa /api/score serverda eslab qolgan natijadan (yoki
+    // bo'lmasa shu yerda qayta baholanadi). Avval istalgan foydalanuvchi
+    // total=100 / level=6 yuborib, arxiv va jamoa statistikasini soxtalashtira olardi.
+    const meta = await getActiveSessionMeta(body.sessionId, userId);
+    if (!meta) {
+      return Response.json({ error: "session_not_found_or_closed" }, { status: 404 });
+    }
+    let serverScore = takeScore(userId, body.sessionId);
+    if (!serverScore) {
+      try {
+        serverScore =
+          hasOpenAI() && isSohaKey(meta.soha) && isPersonaKey(meta.persona)
+            ? await scoreSession({
+                soha: meta.soha,
+                persona: meta.persona,
+                level: meta.level,
+                transcript: parsedTurns.turns,
+                mahsulot: SOHALAR[meta.soha].mahsulot,
+              })
+            : mockScore(parsedTurns.turns);
+      } catch (err) {
+        if (err instanceof TranscriptTooShortError) {
+          return Response.json({ error: "transcript_too_short" }, { status: 422 });
+        }
+        console.error("[api/session] qayta baholash xato:", err instanceof Error ? err.message : err);
+        return Response.json({ error: "session_finish_failed" }, { status: 503 });
+      }
+    }
+    const validatedScore = validateScoreResult(serverScore);
     if (!validatedScore) {
-      return Response.json({ error: "Baho formati noto'g'ri." }, { status: 400 });
+      return Response.json({ error: "session_finish_failed" }, { status: 503 });
     }
 
-    const level = validLevel(body.level) ? body.level : 1;
+    const level = meta.level;
     const score = {
       ...validatedScore,
       xp_awarded: xpForScore(validatedScore.total, {

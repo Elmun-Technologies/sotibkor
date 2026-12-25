@@ -217,8 +217,14 @@ export function CallView(p: CallViewProps) {
         <button
           type="button"
           onClick={p.onFinish}
-          disabled={p.turns.length === 0 || p.scoring}
-          className="rounded-full border border-[color:var(--bad)]/50 px-4 py-2 text-sm font-medium text-[color:var(--bad)] transition hover:bg-[color:var(--bad)]/10 disabled:opacity-40"
+          disabled={
+            p.turns.length === 0 ||
+            p.scoring ||
+            p.busy ||
+            p.recording ||
+            p.recognizing
+          }
+          className="rounded-full border border-bad/50 px-4 py-2 text-sm font-medium text-[color:var(--bad)] transition hover:bg-bad/10 disabled:opacity-40"
         >
           {p.scoring ? t.natija.evaluating : t.trener.finish}
         </button>
@@ -453,7 +459,7 @@ export function CallView(p: CallViewProps) {
           onClick={p.onMic}
           aria-pressed={p.recording}
           aria-label={p.recording ? t.trener.micRecording : t.trener.micIdle}
-          disabled={p.recognizing}
+          disabled={p.recognizing || p.scoring}
           className="relative grid h-16 w-16 place-items-center rounded-full text-2xl transition disabled:opacity-60"
           style={{
             background: p.recording ? "var(--bad)" : "var(--ink)",

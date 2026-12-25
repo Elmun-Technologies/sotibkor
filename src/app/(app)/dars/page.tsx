@@ -16,6 +16,7 @@ import {
 const t = getMessages();
 const U = t.dars.units as Record<string, { title: string; desc: string }>;
 const L = t.dars.lessons as Record<string, { title: string; desc: string }>;
+const FOCUS = t.etirozlar.types as Record<string, string>;
 
 function lessonHref(l: Lesson): string {
   const q = new URLSearchParams({
@@ -23,6 +24,8 @@ function lessonHref(l: Lesson): string {
     persona: l.persona,
     level: String(l.level),
     rejim: l.rejim,
+    // Trener yakunda natijani shu darsga yozadi (progress / keyingi dars ochilishi).
+    lesson: l.id,
   });
   if (l.focus) q.set("focus", l.focus);
   return `/trener?${q.toString()}`;
@@ -65,7 +68,9 @@ function LessonRow({ lesson, index }: { lesson: Lesson; index: number }) {
             <p className="font-semibold tracking-tight text-foreground">
               {meta.title}
             </p>
-            {lesson.focus && <Badge tone="muted">{lesson.focus}</Badge>}
+            {lesson.focus && (
+              <Badge tone="muted">{FOCUS[lesson.focus] ?? lesson.focus}</Badge>
+            )}
           </div>
           <p className="mt-0.5 text-sm text-muted">{meta.desc}</p>
         </div>

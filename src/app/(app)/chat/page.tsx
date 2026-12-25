@@ -91,7 +91,7 @@ export default function ChatPage() {
       {/* Jamoa tanishtiruv qismi — nima uchun va qanday ishtirok etish */}
       <Reveal>
         <Card className="mb-5 flex items-start gap-4 p-5">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[color:var(--accent)]/12 text-[color:var(--accent)]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent/12 text-[color:var(--accent)]">
             <Illustration name="team" size={26} className="text-[color:var(--accent)]" />
           </span>
           <div>

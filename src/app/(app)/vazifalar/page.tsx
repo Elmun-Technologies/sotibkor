@@ -20,6 +20,8 @@ import {
   MOCK_TEAM,
 } from "@/lib/mock";
 import { assignmentsForMember } from "@/lib/ropTasks";
+import { personaForObjection } from "@/lib/content";
+import { OBJECTION_TYPES, type ObjectionType } from "@/lib/coach";
 import type { Assignment, TaskStatus } from "@/lib/types";
 
 const t = getMessages();
@@ -72,10 +74,12 @@ function TaskCard({ task }: { task: Assignment }) {
 
       <div className="mt-auto flex items-center gap-3 border-t border-hair pt-4">
         <span className="mr-auto text-xs text-muted">
-          {isDone ? "✓" : `${t.vazifalar.due}: ${task.dueDays} kun`}
+          {isDone
+            ? "✓"
+            : `${t.vazifalar.due}: ${task.dueDays} ${t.vazifalar.dayUnit}`}
         </span>
         <Button
-          href={`/trener?soha=mebel&persona=qimmatchi&level=3&rejim=qongiroq&focus=${task.focus}`}
+          href={`/trener?soha=mebel&persona=${personaForObjection((OBJECTION_TYPES as string[]).includes(task.focus) ? (task.focus as ObjectionType) : null) ?? "qimmatchi"}&level=3&rejim=qongiroq&focus=${task.focus}`}
           variant={isDone ? "ghost" : "primary"}
         >
           {isDone ? t.vazifalar.reviewBtn : t.vazifalar.startBtn}
@@ -128,11 +132,7 @@ export default function VazifalarPage() {
           {/* ROP paneliga o'tish */}
           <Card className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
-              <Illustration
-                name="team"
-                size={40}
-                className="text-[color:var(--accent)]/70"
-              />
+              <Illustration name="team" size={40} className="text-accent/70" />
               <h2 className="text-xl font-semibold tracking-tight">
                 {t.vazifalar.ropCtaTitle}
               </h2>
@@ -229,11 +229,7 @@ export default function VazifalarPage() {
 
       {list.length === 0 ? (
         <Card className="flex flex-col items-center gap-4 py-14 text-center">
-          <Illustration
-            name="clipboard"
-            size={76}
-            className="text-[color:var(--accent)]/60"
-          />
+          <Illustration name="clipboard" size={76} className="text-accent/60" />
           <div>
             <h2 className="text-lg font-semibold text-foreground">
               {t.vazifalar.emptyMenejerTitle}
@@ -248,11 +244,11 @@ export default function VazifalarPage() {
         </Card>
       ) : (
         <Reveal>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {list.map((task) => (
-            <TaskCard key={task.id} task={task} />
-          ))}
-        </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {list.map((task) => (
+              <TaskCard key={task.id} task={task} />
+            ))}
+          </div>
         </Reveal>
       )}
     </PageShell>
