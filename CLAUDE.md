@@ -45,6 +45,7 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **Next.js page fayli faqat default export** — yordamchi funksiya yoki hook'ni `page.tsx`dan eksport qilib bo'lmaydi (build yiqiladi); ularni `src/components/...` yoki `src/lib/...`ga chiqaring.
 - **Yangi soha = `niches.json`ga bitta yozuv** — kalit `a-z0-9-`, kamida 2 e'tiroz, matn `normalizeUzbek`dan o'zgarmasdan o'tishi kerak (`nichesSync.test.ts` tekshiradi).
 - **Kompaniya huquqi faqat `users.org_role`** — `users.role` (menejer/rop) ni foydalanuvchi o'zi o'zgartira oladi (0006 grant), shuning uchun ruxsat tekshiruvida ishlatilmaydi. Hamma org amali `org_*` SQL funksiyalarida, actor sessiyadan olinadi.
+- **Dars vaziyati faqat curriculum'dan** — so'rovda `lesson` id keladi, server `lessonSituation()` bilan `SITUATIONS` allowlistidan kalit oladi; yangi vaziyat = `prompts/vaziyatlar/<key>.md` + `<key>.maqsad.md` + `SITUATIONS`ga qo'shish (test tekshiradi).
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura

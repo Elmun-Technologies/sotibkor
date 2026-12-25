@@ -11,6 +11,7 @@ Mahsulot: {{mahsulot}}
 Rejim: {{rejim}}
 Persona: {{persona}} (qiyinlik darajasi {{level}} / 6)
 Mashq fokusi (e'tiroz turi): {{fokus}}
+Dars vaziyati: {{vaziyat}}
 
 Transkript ovozdan matnga (STT) o'girilgan — imlo xatolari, tinish belgisi yo'qligi va so'z chalkashligi sotuvchining aybi emas, ular uchun ball tushirma.
 
@@ -37,6 +38,7 @@ Transkript keyingi xabarda `<transkript>` ... `</transkript>` teglari ichida ber
 
 - Daraja 1–2 da mijoz oson: yopolmaslik jiddiy kamchilik, `closing` qattiqroq baholanadi.
 - Daraja 5–6 da mijoz juda qiyin: sotib olmasa ham, to'g'ri texnika uchun yuqori ball ber.
+- Dars vaziyati oddiy savdo suhbati bo'lmasa, sotuvchining maqsadi va "closed" shu vaziyatda yozilgan natija bo'yicha baholanadi; mavzuga mos kelmaydigan bo'limni (masalan kotib bilan suhbatda yopish) shu vaziyat maqsadiga ko'ra o'lcha.
 - Mashq fokusi berilgan bo'lsa, `otkazlarga_ishlov` asosan shu e'tirozga qanday javob berilganiga qarab baholanadi va kamida bitta xato/kuchli tomon shu e'tiroz haqida bo'lsin.
 
 ## Muhim tamoyillar

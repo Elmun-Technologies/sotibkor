@@ -1,0 +1,1 @@
+Dars vaziyati: norozi mavjud mijoz (kechikish yoki nuqson). Sotuvchidan kutiladi: tinglash, his-tuyg'uni tan olish, uzr so'rash, muammoni aniqlashtirish, muddat bilan aniq yechim va mijozni saqlab qolish. Bahslashish, aybni boshqaga ag'darish yoki tinchlanmagan mijozga yangi mahsulot sotishga urinish xato. Mijoz qolishga rozi bo'lsa "closed" true.

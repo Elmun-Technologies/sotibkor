@@ -1,0 +1,1 @@
+Dars vaziyati: qayta qo'ng'iroq (mijoz oldin "o'ylab ko'raman" degan). Sotuvchidan kutiladi: oldingi suhbatni eslatish, yangi qiymat berish, asl to'siqni aniqlash va sana bilan aniq keyingi qadam olish. Faqat "qaror qildingizmi?" deb bosim o'tkazish xato.
