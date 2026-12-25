@@ -269,7 +269,11 @@ export function curriculumStars(store: LessonStore = readLessonStore()): {
 }
 
 /** Trener havolasi: dars parametrlari + natija shu darsga yoziladi. */
-export function lessonTrainerHref(l: Lesson): string {
+/**
+ * Dars mashqiga havola. `nicheKey` berilsa, mashq foydalanuvchi tanlagan sohada
+ * (kutubxona ssenariysi) o'tadi — har soha uchun alohida dars yo'li.
+ */
+export function lessonTrainerHref(l: Lesson, nicheKey?: string | null): string {
   const q = new URLSearchParams({
     soha: l.soha,
     persona: l.persona,
@@ -278,5 +282,6 @@ export function lessonTrainerHref(l: Lesson): string {
     lesson: l.id,
   });
   if (l.focus) q.set("focus", l.focus);
+  if (nicheKey) q.set("ssenariy", `niche:${nicheKey}`);
   return `/trener?${q.toString()}`;
 }

@@ -1,697 +1,1978 @@
 {
- "categories": {
-  "uy": "Uy va maishiy",
-  "moliya": "Moliya va sug'urta",
-  "talim": "Ta'lim",
-  "kochmas": "Ko'chmas mulk va qurilish",
-  "avto": "Avto",
-  "salomatlik": "Salomatlik va go'zallik",
-  "b2b": "B2B xizmatlar",
-  "savdo": "Ulgurji va savdo",
-  "sayohat": "Sayohat",
-  "telekom": "Telekom va IT"
- },
- "niches": [
-  {
-   "key": "suv-filtri",
-   "category": "uy",
-   "soha": "mebel",
-   "title": "Suv filtrlari",
-   "product": "5 bosqichli teskari osmos suv filtri",
-   "price": "3 200 000 so'm, bo'lib to'lash 6 oy",
-   "usp": "o'rnatish bepul, 1 yil filtr almashtirish bepul",
-   "customer": "uy bekasi, 3 bolasi bor, suvni qaynatib ichadi",
-   "objections": [
-    "Bizda qaynatib ichamiz, yetadi",
-    "Qimmat-ku",
-    "Bozorda 1 millionga bor",
-    "Erim bilan maslahatlashay"
-   ],
-   "goal": "uyga bepul suv tahliliga borishga kelishish",
-   "persona": "qimmatchi"
+  "categories": {
+    "uy": "Uy va maishiy",
+    "moliya": "Moliya va sug'urta",
+    "talim": "Ta'lim",
+    "kochmas": "Ko'chmas mulk va qurilish",
+    "avto": "Avto",
+    "salomatlik": "Salomatlik va go'zallik",
+    "b2b": "B2B xizmatlar",
+    "savdo": "Ulgurji va savdo",
+    "sayohat": "Sayohat",
+    "telekom": "Telekom va IT",
+    "xizmat": "Maishiy xizmatlar",
+    "horeca": "Oziq-ovqat va HoReCa",
+    "sanoat": "Ishlab chiqarish va sanoat",
+    "moda": "Kiyim, moda va sovg'a",
+    "tadbir": "To'y va tadbirlar",
+    "agro": "Qishloq xo'jaligi"
   },
-  {
-   "key": "konditsioner",
-   "category": "uy",
-   "soha": "mebel",
-   "title": "Konditsionerlar",
-   "product": "inverter konditsioner 12 BTU",
-   "price": "4 800 000 so'm, o'rnatish bilan",
-   "usp": "3 yil kafolat, elektrni 40% kam yeydi",
-   "customer": "2 xonali kvartira egasi, yozda issiqdan qiynaladi",
-   "objections": [
-    "Hozir qish, keyin olaman",
-    "Xitoy brendi buziladi",
-    "Montaj qimmat chiqadi"
-   ],
-   "goal": "bugun buyurtma va o'rnatish sanasini belgilash",
-   "persona": "shubhali"
-  },
-  {
-   "key": "oshxona-texnika",
-   "category": "uy",
-   "soha": "mebel",
-   "title": "Oshxona texnikasi",
-   "product": "o'rnatiladigan duxovka va varochnaya to'plami",
-   "price": "7 500 000 so'm",
-   "usp": "bepul yetkazish, 2 yil kafolat, bo'lib to'lash",
-   "customer": "yangi kvartiraga ko'chayotgan yosh oila",
-   "objections": [
-    "Avval ta'mirni tugatamiz",
-    "Boshqa do'konda arzonroq",
-    "Brendini bilmayman"
-   ],
-   "goal": "to'plamni bron qilish",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "mebel-divan",
-   "category": "uy",
-   "soha": "mebel",
-   "title": "Mebel",
-   "product": "burchak divan, mexanizmli",
-   "price": "5 900 000 so'm",
-   "usp": "2 yil kafolat, bepul yig'ish",
-   "customer": "mehmonxona uchun divan qidirayotgan oila",
-   "objections": [
-    "Ko'rib, ushlab ko'rishim kerak",
-    "Mato tez eskiradi",
-    "O'ylab ko'raman"
-   ],
-   "goal": "do'konga kelib ko'rishga kelishish",
-   "persona": "yumshoq-lekin-olmaydi"
-  },
-  {
-   "key": "kuyov-mebel",
-   "category": "uy",
-   "soha": "mebel",
-   "title": "Yotoqxona mebeli (to'yga)",
-   "product": "yotoqxona to'plami: krovat, shkaf, komod",
-   "price": "14 000 000 so'm",
-   "usp": "buyurtma bo'yicha o'lcham, 45 kunda tayyor",
-   "customer": "to'yga tayyorlanayotgan kuyovning onasi",
-   "objections": [
-    "To'yga hali 4 oy bor",
-    "Qarindoshimiz mebelchi",
-    "Rangini kelin tanlaydi"
-   ],
-   "goal": "oldindan to'lov bilan buyurtma",
-   "persona": "yumshoq-lekin-olmaydi"
-  },
-  {
-   "key": "quyosh-panel",
-   "category": "uy",
-   "soha": "kochmas",
-   "title": "Quyosh panellari",
-   "product": "uy uchun 5 kVt quyosh stansiyasi",
-   "price": "38 000 000 so'm",
-   "usp": "elektr uzilganda ham ishlaydi, 25 yil panel kafolati",
-   "customer": "hovli uy egasi, tez-tez svet o'chadi",
-   "objections": [
-    "Juda qimmat",
-    "O'zini qoplashiga ishonmayman",
-    "Qishda ishlamaydi-ku"
-   ],
-   "goal": "uyga bepul o'lchov va hisob-kitobga borish",
-   "persona": "bilagon"
-  },
-  {
-   "key": "bank-karta",
-   "category": "moliya",
-   "soha": "bank",
-   "title": "Bank kartasi",
-   "product": "kredit karta, 50 kun foizsiz davr",
-   "price": "yillik xizmat bepul",
-   "usp": "1% cashback, bepul yetkazish",
-   "customer": "maosh olib yuradigan 30 yoshli xodim",
-   "objections": [
-    "Kredit — qarz, kerakmas",
-    "Menda boshqa bank kartasi bor",
-    "Yashirin to'lovlar bordir"
-   ],
-   "goal": "onlayn ariza to'ldirishga rozilik",
-   "persona": "shubhali"
-  },
-  {
-   "key": "omonat",
-   "category": "moliya",
-   "soha": "bank",
-   "title": "Omonat",
-   "product": "12 oylik muddatli omonat",
-   "price": "yillik 22%",
-   "usp": "foiz har oy to'lanadi, muddatidan oldin yechish mumkin",
-   "customer": "pulini dollarda uyda saqlaydigan nafaqaxo'r",
-   "objections": [
-    "Bankka ishonmayman",
-    "Dollarda saqlash ishonchli",
-    "Inflyatsiya baribir yeydi"
-   ],
-   "goal": "filialga kelib omonat ochish",
-   "persona": "shubhali"
-  },
-  {
-   "key": "avto-kredit",
-   "category": "moliya",
-   "soha": "bank",
-   "title": "Avtokredit",
-   "product": "yangi avtomobil uchun avtokredit",
-   "price": "boshlang'ich to'lov 25%, 3 yil",
-   "usp": "2 kunda qaror, sug'urta bilan",
-   "customer": "birinchi mashinasini olmoqchi bo'lgan yosh yigit",
-   "objections": [
-    "Foizi baland",
-    "Hujjat ko'p so'raysizlar",
-    "Ishxonamdan spravka ololmayman"
-   ],
-   "goal": "hujjatlar bilan uchrashuv belgilash",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "sugurta",
-   "category": "moliya",
-   "soha": "bank",
-   "title": "Avto sug'urta (KASKO)",
-   "product": "KASKO to'liq sug'urta",
-   "price": "yiliga 2 400 000 so'm",
-   "usp": "24/7 yordam, ta'mir rasmiy servisda",
-   "customer": "yangi Cobalt olgan haydovchi",
-   "objections": [
-    "OSAGO bor, yetadi",
-    "Sug'urta pul to'lamaydi",
-    "Ehtiyot haydayman"
-   ],
-   "goal": "polisni rasmiylashtirish",
-   "persona": "shubhali"
-  },
-  {
-   "key": "it-kurs",
-   "category": "talim",
-   "soha": "talim",
-   "title": "IT kurslar",
-   "product": "6 oylik frontend kursi",
-   "price": "oyiga 1 200 000 so'm",
-   "usp": "amaliy loyihalar, ishga joylashishda yordam",
-   "customer": "maktabni bitirgan farzandi uchun kurs izlayotgan ota",
-   "objections": [
-    "O'zi YouTube'dan o'rganadi",
-    "Ish topishiga kafolat yo'q",
-    "Universitetga tayyorlanyapti"
-   ],
-   "goal": "bepul sinov darsiga yozilish",
-   "persona": "bilagon"
-  },
-  {
-   "key": "ingliz-tili",
-   "category": "talim",
-   "soha": "talim",
-   "title": "Ingliz tili markazi",
-   "product": "IELTS 6.5 ga tayyorlov, 4 oy",
-   "price": "oyiga 900 000 so'm",
-   "usp": "kichik guruh, natija bo'lmasa bepul qayta o'qish",
-   "customer": "chet elda o'qimoqchi bo'lgan talaba",
-   "objections": [
-    "Boshqa markaz arzon",
-    "Vaqtim yo'q, ishlayman",
-    "Onlayn o'qiyman"
-   ],
-   "goal": "daraja aniqlash testiga kelish",
-   "persona": "bandman"
-  },
-  {
-   "key": "avtomaktab",
-   "category": "talim",
-   "soha": "talim",
-   "title": "Avtomaktab",
-   "product": "B toifali haydovchilik guvohnomasi kursi",
-   "price": "3 500 000 so'm",
-   "usp": "imtihonga tayyor mashinalar, avtomat ham bor",
-   "customer": "20 yoshli qiz, birinchi marta",
-   "objections": [
-    "Imtihondan o'tolmayman deb qo'rqaman",
-    "Otam o'rgatadi",
-    "Narxi oshib ketgan"
-   ],
-   "goal": "guruhga yozilish",
-   "persona": "yumshoq-lekin-olmaydi"
-  },
-  {
-   "key": "bogcha",
-   "category": "talim",
-   "soha": "talim",
-   "title": "Xususiy bog'cha",
-   "product": "xususiy bog'cha, to'liq kun",
-   "price": "oyiga 2 000 000 so'm",
-   "usp": "ingliz tili, 4 mahal ovqat, kamera",
-   "customer": "4 yoshli o'g'li bor ishlaydigan ona",
-   "objections": [
-    "Davlat bog'chasi bepul",
-    "Uzoq",
-    "Bola moslasha olmaydi"
-   ],
-   "goal": "bog'chani ko'rishga kelish",
-   "persona": "shubhali"
-  },
-  {
-   "key": "kvartira-yangi",
-   "category": "kochmas",
-   "soha": "kochmas",
-   "title": "Yangi uylar",
-   "product": "yangi binoda 2 xonali kvartira",
-   "price": "580 000 000 so'm, 24 oy bo'lib to'lash",
-   "usp": "hujjatlar tayyor, metro yaqin",
-   "customer": "ijarada yashayotgan oila",
-   "objections": [
-    "Bino hali qurilmagan",
-    "Ikkilamchi bozor arzon",
-    "Banklardan ipoteka kutyapmiz"
-   ],
-   "goal": "ofisga kelib maket ko'rish",
-   "persona": "bilagon"
-  },
-  {
-   "key": "tijorat-joy",
-   "category": "kochmas",
-   "soha": "kochmas",
-   "title": "Tijorat binolari",
-   "product": "birinchi qavatdagi 60 m² tijorat joyi",
-   "price": "oyiga 12 000 000 so'm ijara",
-   "usp": "avtobus bekati oldida, otdelka tayyor",
-   "customer": "kafe ochmoqchi bo'lgan tadbirkor",
-   "objections": [
-    "Ijarasi qimmat",
-    "Odam o'tishiga ishonmayman",
-    "Uzoq muddatga bog'lanmayman"
-   ],
-   "goal": "joyni ko'rishga kelish",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "qurilish-material",
-   "category": "kochmas",
-   "soha": "fmcg",
-   "title": "Qurilish materiallari",
-   "product": "issiqlik izolyatsiyasi (bazalt paxta)",
-   "price": "m² uchun 45 000 so'm",
-   "usp": "sertifikatlangan, bepul yetkazish",
-   "customer": "uy qurayotgan usta-pudratchi",
-   "objections": [
-    "Men doim boshqa firmadan olaman",
-    "Penoplast arzon",
-    "Avval namuna ko'ray"
-   ],
-   "goal": "namuna olib borish va birinchi buyurtma",
-   "persona": "bilagon"
-  },
-  {
-   "key": "remont",
-   "category": "kochmas",
-   "soha": "kochmas",
-   "title": "Ta'mirlash xizmati",
-   "product": "kvartirani kalit topshirish ta'miri",
-   "price": "m² uchun 1 800 000 so'm",
-   "usp": "smeta oldindan, muddat shartnomada",
-   "customer": "yangi kvartira olgan yosh juftlik",
-   "objections": [
-    "Tanish ustalar bor",
-    "Muddatni cho'zasizlar",
-    "Smeta keyin oshadi"
-   ],
-   "goal": "bepul o'lchovga borish",
-   "persona": "shubhali"
-  },
-  {
-   "key": "avtosalon",
-   "category": "avto",
-   "soha": "bozor",
-   "title": "Avtosalon",
-   "product": "yangi krossover avtomobil",
-   "price": "38 000 dollar",
-   "usp": "rasmiy kafolat 5 yil, trade-in",
-   "customer": "eski mashinasini almashtirmoqchi bo'lgan tadbirkor",
-   "objections": [
-    "Raqobatchi modeli yaxshiroq",
-    "Trade-in narxi past",
-    "Yangi yil chegirmasini kutaman"
-   ],
-   "goal": "test-drayvga yozilish",
-   "persona": "bilagon"
-  },
-  {
-   "key": "shina",
-   "category": "avto",
-   "soha": "bozor",
-   "title": "Shina va disklar",
-   "product": "qishki shina to'plami",
-   "price": "4 ta uchun 3 600 000 so'm",
-   "usp": "bepul montaj va saqlash",
-   "customer": "taksida ishlaydigan haydovchi",
-   "objections": [
-    "Yozgisi bilan yuraveraman",
-    "Bozorda arzon",
-    "Hozir pul yo'q"
-   ],
-   "goal": "montajga vaqt belgilash",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "avto-servis",
-   "category": "avto",
-   "soha": "bozor",
-   "title": "Avtoservis",
-   "product": "to'liq diagnostika va texnik xizmat",
-   "price": "650 000 so'm",
-   "usp": "kompyuter diagnostikasi, kafolatli ehtiyot qism",
-   "customer": "mashinasi g'alati ovoz chiqarayotgan haydovchi",
-   "objections": [
-    "Tanish ustam bor",
-    "Keraksiz narsani almashtirasizlar",
-    "Vaqtim yo'q"
-   ],
-   "goal": "servisga yozilish",
-   "persona": "bandman"
-  },
-  {
-   "key": "stomatologiya",
-   "category": "salomatlik",
-   "soha": "bozor",
-   "title": "Stomatologiya",
-   "product": "tish implantatsiyasi",
-   "price": "bitta implant 6 500 000 so'm",
-   "usp": "umrbod kafolat, og'riqsiz",
-   "customer": "tishi og'riyotgan, shifokordan qo'rqadigan odam",
-   "objections": [
-    "Og'riydi, qo'rqaman",
-    "Qimmat",
-    "Keyinroq qildiraman"
-   ],
-   "goal": "bepul konsultatsiyaga yozilish",
-   "persona": "yumshoq-lekin-olmaydi"
-  },
-  {
-   "key": "klinika-checkup",
-   "category": "salomatlik",
-   "soha": "bozor",
-   "title": "Klinika (check-up)",
-   "product": "to'liq tibbiy ko'rik paketi",
-   "price": "1 900 000 so'm",
-   "usp": "bir kunda, natija shifokor izohi bilan",
-   "customer": "40 yoshli band menejer",
-   "objections": [
-    "Hech qayerim og'rimaydi",
-    "Davlat poliklinikasi bepul",
-    "Vaqtim yo'q"
-   ],
-   "goal": "ko'rik sanasini belgilash",
-   "persona": "bandman"
-  },
-  {
-   "key": "vitamin",
-   "category": "salomatlik",
-   "soha": "fmcg",
-   "title": "Vitamin va BAD",
-   "product": "magniy va D vitamini to'plami",
-   "price": "290 000 so'm",
-   "usp": "sertifikatlangan, tez yetkazish",
-   "customer": "charchoqdan shikoyat qiladigan ofis xodimi",
-   "objections": [
-    "Vitamin foyda bermaydi",
-    "Dorixonada arzon",
-    "Shifokor tayinlamagan"
-   ],
-   "goal": "onlayn buyurtma",
-   "persona": "shubhali"
-  },
-  {
-   "key": "salon",
-   "category": "salomatlik",
-   "soha": "bozor",
-   "title": "Go'zallik saloni",
-   "product": "oylik soch va manikyur abonementi",
-   "price": "1 200 000 so'm",
-   "usp": "4 ta tashrif, tajribali ustalar",
-   "customer": "doimiy ustasi bor ayol",
-   "objections": [
-    "O'z ustam bor",
-    "Abonement kerakmas",
-    "Uzoq yashayman"
-   ],
-   "goal": "birinchi tashrifga yozilish",
-   "persona": "yumshoq-lekin-olmaydi"
-  },
-  {
-   "key": "fitnes",
-   "category": "salomatlik",
-   "soha": "bozor",
-   "title": "Fitnes klub",
-   "product": "12 oylik fitnes abonement",
-   "price": "4 800 000 so'm",
-   "usp": "basseyn, shaxsiy murabbiy bilan 2 bepul mashg'ulot",
-   "customer": "vazn tashlamoqchi bo'lgan, avval tashlab ketgan odam",
-   "objections": [
-    "Baribir bormay qo'yaman",
-    "Uyda shug'ullanaman",
-    "Oyma-oy to'layman"
-   ],
-   "goal": "klubni ko'rishga kelish",
-   "persona": "yumshoq-lekin-olmaydi"
-  },
-  {
-   "key": "crm",
-   "category": "b2b",
-   "soha": "bozor",
-   "title": "CRM tizimi",
-   "product": "savdo bo'limi uchun CRM, Telegram bilan",
-   "price": "oyiga 15 dollar bir xodimga",
-   "usp": "2 haftada joriy etish, o'zbek tilida",
-   "customer": "10 ta sotuvchisi bor kompaniya direktori",
-   "objections": [
-    "Excel yetadi",
-    "Xodimlar ishlatmaydi",
-    "Bizga hozir kerak emas"
-   ],
-   "goal": "demo uchrashuv belgilash",
-   "persona": "bilagon"
-  },
-  {
-   "key": "reklama-agentlik",
-   "category": "b2b",
-   "soha": "bozor",
-   "title": "Reklama agentligi",
-   "product": "Meta va Google reklamasini yuritish",
-   "price": "oyiga 6 000 000 so'm + reklama byudjeti",
-   "usp": "haftalik hisobot, lid narxi kafolati",
-   "customer": "onlayn do'kon egasi, avval agentlikdan kuygan",
-   "objections": [
-    "Avval pul kuydirganmiz",
-    "O'zim boshqaraman",
-    "Natijaga ishonmayman"
-   ],
-   "goal": "bepul audit uchrashuvi",
-   "persona": "shubhali"
-  },
-  {
-   "key": "logistika",
-   "category": "b2b",
-   "soha": "fmcg",
-   "title": "Logistika",
-   "product": "Toshkent–viloyatlar yuk tashish",
-   "price": "tonna uchun 350 000 so'm",
-   "usp": "sug'urtalangan yuk, onlayn kuzatish",
-   "customer": "ishlab chiqaruvchi zavod logisti",
-   "objections": [
-    "Doimiy tashuvchimiz bor",
-    "Yuk kechikadi",
-    "Narxni tushiring"
-   ],
-   "goal": "sinov reysiga kelishish",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "buxgalteriya",
-   "category": "b2b",
-   "soha": "bozor",
-   "title": "Buxgalteriya xizmati",
-   "product": "autsorsing buxgalteriya",
-   "price": "oyiga 3 000 000 so'm",
-   "usp": "soliq hisobotlari vaqtida, javobgarlik shartnomada",
-   "customer": "yangi ochilgan MChJ egasi",
-   "objections": [
-    "Tanishim qilib beradi",
-    "Ma'lumotlarim begona qo'lda",
-    "Hozircha aylanma kichik"
-   ],
-   "goal": "shartnoma uchrashuvi",
-   "persona": "shubhali"
-  },
-  {
-   "key": "hr-autsorsing",
-   "category": "b2b",
-   "soha": "bozor",
-   "title": "Kadrlar tanlash",
-   "product": "sotuv menejerlarini tanlash xizmati",
-   "price": "bitta xodim uchun bir oylik maosh",
-   "usp": "3 oy kafolat, almashtirish bepul",
-   "customer": "tez o'sayotgan kompaniya HR rahbari",
-   "objections": [
-    "O'zimiz e'lon beramiz",
-    "Qimmat",
-    "Avvalgi agentlik yomon odam berdi"
-   ],
-   "goal": "vakansiya bo'yicha brif uchrashuvi",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "veb-sayt",
-   "category": "b2b",
-   "soha": "bozor",
-   "title": "Sayt yaratish",
-   "product": "kompaniya sayti va onlayn do'kon",
-   "price": "12 000 000 so'm",
-   "usp": "30 kunda tayyor, SEO bilan",
-   "customer": "Instagram orqali sotadigan do'kon egasi",
-   "objections": [
-    "Instagram yetadi",
-    "Sayt sotmaydi",
-    "Jiyanim qilib beradi"
-   ],
-   "goal": "taklif uchrashuvi",
-   "persona": "bilagon"
-  },
-  {
-   "key": "metall-ulgurji",
-   "category": "savdo",
-   "soha": "fmcg",
-   "title": "Ulgurji metall",
-   "product": "armatura va profil truba, ulgurji",
-   "price": "tonna uchun 9 200 000 so'm",
-   "usp": "omborda bor, bir kunda yetkazish",
-   "customer": "qurilish firmasining ta'minotchisi",
-   "objections": [
-    "Boshqa joyda tonnasi arzon",
-    "Konsignatsiyaga bering",
-    "Sifat sertifikati?"
-   ],
-   "goal": "birinchi partiyaga buyurtma",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "fmcg-distribyutsiya",
-   "category": "savdo",
-   "soha": "fmcg",
-   "title": "Oziq-ovqat distribyutsiyasi",
-   "product": "ichimliklar distribyutsiyasi do'konlarga",
-   "price": "ulgurji narx, haftalik yetkazish",
-   "usp": "konsignatsiya, reklama stendi bepul",
-   "customer": "mahalla do'koni egasi",
-   "objections": [
-    "Javonda joy yo'q",
-    "Sotilmasa nima qilaman",
-    "Boshqa distribyutor bor"
-   ],
-   "goal": "birinchi sinov buyurtmasi",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "marketpleys",
-   "category": "savdo",
-   "soha": "bozor",
-   "title": "Marketpleys xizmatlari",
-   "product": "Uzum'da do'kon ochish va boshqarish",
-   "price": "oyiga 300 000 so'm",
-   "usp": "kartochka dizayni, logistika yordami",
-   "customer": "bozorda kiyim sotadigan tadbirkor",
-   "objections": [
-    "Internetda sotilmaydi",
-    "Komissiya katta",
-    "Vaqtim yo'q o'rganishga"
-   ],
-   "goal": "do'kon ochishga ariza",
-   "persona": "bandman"
-  },
-  {
-   "key": "umra",
-   "category": "sayohat",
-   "soha": "bozor",
-   "title": "Umra turlari",
-   "product": "10 kunlik umra paketi",
-   "price": "1 650 dollar",
-   "usp": "Makkada 5 yulduzli mehmonxona, guruh rahbari",
-   "customer": "onasini umraga olib bormoqchi bo'lgan o'g'il",
-   "objections": [
-    "Ramazonda boraman",
-    "Boshqa firma arzonroq",
-    "Onam yolg'iz qiynaladi"
-   ],
-   "goal": "joy bron qilish",
-   "persona": "shubhali"
-  },
-  {
-   "key": "turpaket",
-   "category": "sayohat",
-   "soha": "bozor",
-   "title": "Turpaketlar",
-   "product": "Turkiyaga 7 kunlik oilaviy tur",
-   "price": "4 kishiga 2 900 dollar",
-   "usp": "hammasi kiritilgan, bolalar uchun animatsiya",
-   "customer": "yozgi ta'tilni rejalashtirayotgan oila",
-   "objections": [
-    "Mustaqil arzonroq",
-    "Hali sanani bilmaymiz",
-    "Bolalar kichik"
-   ],
-   "goal": "tur bron qilish",
-   "persona": "yumshoq-lekin-olmaydi"
-  },
-  {
-   "key": "aviabilet",
-   "category": "sayohat",
-   "soha": "bozor",
-   "title": "Aviabiletlar",
-   "product": "Moskva–Toshkent aviabileti",
-   "price": "320 dollar",
-   "usp": "24/7 qo'llab-quvvatlash, qaytarish oson",
-   "customer": "Rossiyada ishlaydigan migrant",
-   "objections": [
-    "Ilovadan o'zim olaman",
-    "Narx kechqurun tushadi",
-    "Pulni keyin o'tkazaman"
-   ],
-   "goal": "bilet to'lovini bugun qilish",
-   "persona": "qimmatchi"
-  },
-  {
-   "key": "mobil-tarif",
-   "category": "telekom",
-   "soha": "telekom",
-   "title": "Mobil tarif",
-   "product": "mobil tarif: 30 GB, cheksiz ichki qo'ng'iroq",
-   "price": "oyiga 50 000 so'm",
-   "usp": "birinchi oy bepul, raqam saqlanadi",
-   "customer": "boshqa operatordan 5 yildan beri foydalanuvchi",
-   "objections": [
-    "Raqamim hamma joyda yozilgan",
-    "Aloqa yomon deb eshitganman",
-    "Hozirgisi yetadi"
-   ],
-   "goal": "raqamni ko'chirish arizasi",
-   "persona": "bandman"
-  },
-  {
-   "key": "internet-uy",
-   "category": "telekom",
-   "soha": "telekom",
-   "title": "Uy interneti",
-   "product": "optik uy interneti 100 Mbit/s",
-   "price": "oyiga 150 000 so'm",
-   "usp": "bepul ulash, Wi-Fi router sovg'a",
-   "customer": "telefon internetidan foydalanayotgan oila",
-   "objections": [
-    "Telefon interneti yetadi",
-    "Ulash uzoq cho'ziladi",
-    "Shartnoma bilan bog'lanmayman"
-   ],
-   "goal": "ulash sanasini belgilash",
-   "persona": "yumshoq-lekin-olmaydi"
-  }
- ]
+  "niches": [
+    {
+      "key": "suv-filtri",
+      "category": "uy",
+      "soha": "mebel",
+      "title": "Suv filtrlari",
+      "product": "5 bosqichli teskari osmos suv filtri",
+      "price": "3 200 000 so'm, bo'lib to'lash 6 oy",
+      "usp": "o'rnatish bepul, 1 yil filtr almashtirish bepul",
+      "customer": "uy bekasi, 3 bolasi bor, suvni qaynatib ichadi",
+      "objections": [
+        "Bizda qaynatib ichamiz, yetadi",
+        "Qimmat-ku",
+        "Bozorda 1 millionga bor",
+        "Erim bilan maslahatlashay"
+      ],
+      "goal": "uyga bepul suv tahliliga borishga kelishish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "konditsioner",
+      "category": "uy",
+      "soha": "mebel",
+      "title": "Konditsionerlar",
+      "product": "inverter konditsioner 12 BTU",
+      "price": "4 800 000 so'm, o'rnatish bilan",
+      "usp": "3 yil kafolat, elektrni 40% kam yeydi",
+      "customer": "2 xonali kvartira egasi, yozda issiqdan qiynaladi",
+      "objections": [
+        "Hozir qish, keyin olaman",
+        "Xitoy brendi buziladi",
+        "Montaj qimmat chiqadi"
+      ],
+      "goal": "bugun buyurtma va o'rnatish sanasini belgilash",
+      "persona": "shubhali"
+    },
+    {
+      "key": "oshxona-texnika",
+      "category": "uy",
+      "soha": "mebel",
+      "title": "Oshxona texnikasi",
+      "product": "o'rnatiladigan duxovka va varochnaya to'plami",
+      "price": "7 500 000 so'm",
+      "usp": "bepul yetkazish, 2 yil kafolat, bo'lib to'lash",
+      "customer": "yangi kvartiraga ko'chayotgan yosh oila",
+      "objections": [
+        "Avval ta'mirni tugatamiz",
+        "Boshqa do'konda arzonroq",
+        "Brendini bilmayman"
+      ],
+      "goal": "to'plamni bron qilish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "mebel-divan",
+      "category": "uy",
+      "soha": "mebel",
+      "title": "Mebel",
+      "product": "burchak divan, mexanizmli",
+      "price": "5 900 000 so'm",
+      "usp": "2 yil kafolat, bepul yig'ish",
+      "customer": "mehmonxona uchun divan qidirayotgan oila",
+      "objections": [
+        "Ko'rib, ushlab ko'rishim kerak",
+        "Mato tez eskiradi",
+        "O'ylab ko'raman"
+      ],
+      "goal": "do'konga kelib ko'rishga kelishish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "kuyov-mebel",
+      "category": "uy",
+      "soha": "mebel",
+      "title": "Yotoqxona mebeli (to'yga)",
+      "product": "yotoqxona to'plami: krovat, shkaf, komod",
+      "price": "14 000 000 so'm",
+      "usp": "buyurtma bo'yicha o'lcham, 45 kunda tayyor",
+      "customer": "to'yga tayyorlanayotgan kuyovning onasi",
+      "objections": [
+        "To'yga hali 4 oy bor",
+        "Qarindoshimiz mebelchi",
+        "Rangini kelin tanlaydi"
+      ],
+      "goal": "oldindan to'lov bilan buyurtma",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "quyosh-panel",
+      "category": "uy",
+      "soha": "kochmas",
+      "title": "Quyosh panellari",
+      "product": "uy uchun 5 kVt quyosh stansiyasi",
+      "price": "38 000 000 so'm",
+      "usp": "elektr uzilganda ham ishlaydi, 25 yil panel kafolati",
+      "customer": "hovli uy egasi, tez-tez svet o'chadi",
+      "objections": [
+        "Juda qimmat",
+        "O'zini qoplashiga ishonmayman",
+        "Qishda ishlamaydi-ku"
+      ],
+      "goal": "uyga bepul o'lchov va hisob-kitobga borish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "bank-karta",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Bank kartasi",
+      "product": "kredit karta, 50 kun foizsiz davr",
+      "price": "yillik xizmat bepul",
+      "usp": "1% cashback, bepul yetkazish",
+      "customer": "maosh olib yuradigan 30 yoshli xodim",
+      "objections": [
+        "Kredit — qarz, kerakmas",
+        "Menda boshqa bank kartasi bor",
+        "Yashirin to'lovlar bordir"
+      ],
+      "goal": "onlayn ariza to'ldirishga rozilik",
+      "persona": "shubhali"
+    },
+    {
+      "key": "omonat",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Omonat",
+      "product": "12 oylik muddatli omonat",
+      "price": "yillik 22%",
+      "usp": "foiz har oy to'lanadi, muddatidan oldin yechish mumkin",
+      "customer": "pulini dollarda uyda saqlaydigan nafaqaxo'r",
+      "objections": [
+        "Bankka ishonmayman",
+        "Dollarda saqlash ishonchli",
+        "Inflyatsiya baribir yeydi"
+      ],
+      "goal": "filialga kelib omonat ochish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "avto-kredit",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Avtokredit",
+      "product": "yangi avtomobil uchun avtokredit",
+      "price": "boshlang'ich to'lov 25%, 3 yil",
+      "usp": "2 kunda qaror, sug'urta bilan",
+      "customer": "birinchi mashinasini olmoqchi bo'lgan yosh yigit",
+      "objections": [
+        "Foizi baland",
+        "Hujjat ko'p so'raysizlar",
+        "Ishxonamdan spravka ololmayman"
+      ],
+      "goal": "hujjatlar bilan uchrashuv belgilash",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "sugurta",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Avto sug'urta (KASKO)",
+      "product": "KASKO to'liq sug'urta",
+      "price": "yiliga 2 400 000 so'm",
+      "usp": "24/7 yordam, ta'mir rasmiy servisda",
+      "customer": "yangi Cobalt olgan haydovchi",
+      "objections": [
+        "OSAGO bor, yetadi",
+        "Sug'urta pul to'lamaydi",
+        "Ehtiyot haydayman"
+      ],
+      "goal": "polisni rasmiylashtirish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "it-kurs",
+      "category": "talim",
+      "soha": "talim",
+      "title": "IT kurslar",
+      "product": "6 oylik frontend kursi",
+      "price": "oyiga 1 200 000 so'm",
+      "usp": "amaliy loyihalar, ishga joylashishda yordam",
+      "customer": "maktabni bitirgan farzandi uchun kurs izlayotgan ota",
+      "objections": [
+        "O'zi YouTube'dan o'rganadi",
+        "Ish topishiga kafolat yo'q",
+        "Universitetga tayyorlanyapti"
+      ],
+      "goal": "bepul sinov darsiga yozilish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "ingliz-tili",
+      "category": "talim",
+      "soha": "talim",
+      "title": "Ingliz tili markazi",
+      "product": "IELTS 6.5 ga tayyorlov, 4 oy",
+      "price": "oyiga 900 000 so'm",
+      "usp": "kichik guruh, natija bo'lmasa bepul qayta o'qish",
+      "customer": "chet elda o'qimoqchi bo'lgan talaba",
+      "objections": [
+        "Boshqa markaz arzon",
+        "Vaqtim yo'q, ishlayman",
+        "Onlayn o'qiyman"
+      ],
+      "goal": "daraja aniqlash testiga kelish",
+      "persona": "bandman"
+    },
+    {
+      "key": "avtomaktab",
+      "category": "talim",
+      "soha": "talim",
+      "title": "Avtomaktab",
+      "product": "B toifali haydovchilik guvohnomasi kursi",
+      "price": "3 500 000 so'm",
+      "usp": "imtihonga tayyor mashinalar, avtomat ham bor",
+      "customer": "20 yoshli qiz, birinchi marta",
+      "objections": [
+        "Imtihondan o'tolmayman deb qo'rqaman",
+        "Otam o'rgatadi",
+        "Narxi oshib ketgan"
+      ],
+      "goal": "guruhga yozilish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "bogcha",
+      "category": "talim",
+      "soha": "talim",
+      "title": "Xususiy bog'cha",
+      "product": "xususiy bog'cha, to'liq kun",
+      "price": "oyiga 2 000 000 so'm",
+      "usp": "ingliz tili, 4 mahal ovqat, kamera",
+      "customer": "4 yoshli o'g'li bor ishlaydigan ona",
+      "objections": [
+        "Davlat bog'chasi bepul",
+        "Uzoq",
+        "Bola moslasha olmaydi"
+      ],
+      "goal": "bog'chani ko'rishga kelish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "kvartira-yangi",
+      "category": "kochmas",
+      "soha": "kochmas",
+      "title": "Yangi uylar",
+      "product": "yangi binoda 2 xonali kvartira",
+      "price": "580 000 000 so'm, 24 oy bo'lib to'lash",
+      "usp": "hujjatlar tayyor, metro yaqin",
+      "customer": "ijarada yashayotgan oila",
+      "objections": [
+        "Bino hali qurilmagan",
+        "Ikkilamchi bozor arzon",
+        "Banklardan ipoteka kutyapmiz"
+      ],
+      "goal": "ofisga kelib maket ko'rish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "tijorat-joy",
+      "category": "kochmas",
+      "soha": "kochmas",
+      "title": "Tijorat binolari",
+      "product": "birinchi qavatdagi 60 m² tijorat joyi",
+      "price": "oyiga 12 000 000 so'm ijara",
+      "usp": "avtobus bekati oldida, otdelka tayyor",
+      "customer": "kafe ochmoqchi bo'lgan tadbirkor",
+      "objections": [
+        "Ijarasi qimmat",
+        "Odam o'tishiga ishonmayman",
+        "Uzoq muddatga bog'lanmayman"
+      ],
+      "goal": "joyni ko'rishga kelish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "qurilish-material",
+      "category": "kochmas",
+      "soha": "fmcg",
+      "title": "Qurilish materiallari",
+      "product": "issiqlik izolyatsiyasi (bazalt paxta)",
+      "price": "m² uchun 45 000 so'm",
+      "usp": "sertifikatlangan, bepul yetkazish",
+      "customer": "uy qurayotgan usta-pudratchi",
+      "objections": [
+        "Men doim boshqa firmadan olaman",
+        "Penoplast arzon",
+        "Avval namuna ko'ray"
+      ],
+      "goal": "namuna olib borish va birinchi buyurtma",
+      "persona": "bilagon"
+    },
+    {
+      "key": "remont",
+      "category": "kochmas",
+      "soha": "kochmas",
+      "title": "Ta'mirlash xizmati",
+      "product": "kvartirani kalit topshirish ta'miri",
+      "price": "m² uchun 1 800 000 so'm",
+      "usp": "smeta oldindan, muddat shartnomada",
+      "customer": "yangi kvartira olgan yosh juftlik",
+      "objections": [
+        "Tanish ustalar bor",
+        "Muddatni cho'zasizlar",
+        "Smeta keyin oshadi"
+      ],
+      "goal": "bepul o'lchovga borish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "avtosalon",
+      "category": "avto",
+      "soha": "bozor",
+      "title": "Avtosalon",
+      "product": "yangi krossover avtomobil",
+      "price": "38 000 dollar",
+      "usp": "rasmiy kafolat 5 yil, trade-in",
+      "customer": "eski mashinasini almashtirmoqchi bo'lgan tadbirkor",
+      "objections": [
+        "Raqobatchi modeli yaxshiroq",
+        "Trade-in narxi past",
+        "Yangi yil chegirmasini kutaman"
+      ],
+      "goal": "test-drayvga yozilish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "shina",
+      "category": "avto",
+      "soha": "bozor",
+      "title": "Shina va disklar",
+      "product": "qishki shina to'plami",
+      "price": "4 ta uchun 3 600 000 so'm",
+      "usp": "bepul montaj va saqlash",
+      "customer": "taksida ishlaydigan haydovchi",
+      "objections": [
+        "Yozgisi bilan yuraveraman",
+        "Bozorda arzon",
+        "Hozir pul yo'q"
+      ],
+      "goal": "montajga vaqt belgilash",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "avto-servis",
+      "category": "avto",
+      "soha": "bozor",
+      "title": "Avtoservis",
+      "product": "to'liq diagnostika va texnik xizmat",
+      "price": "650 000 so'm",
+      "usp": "kompyuter diagnostikasi, kafolatli ehtiyot qism",
+      "customer": "mashinasi g'alati ovoz chiqarayotgan haydovchi",
+      "objections": [
+        "Tanish ustam bor",
+        "Keraksiz narsani almashtirasizlar",
+        "Vaqtim yo'q"
+      ],
+      "goal": "servisga yozilish",
+      "persona": "bandman"
+    },
+    {
+      "key": "stomatologiya",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Stomatologiya",
+      "product": "tish implantatsiyasi",
+      "price": "bitta implant 6 500 000 so'm",
+      "usp": "umrbod kafolat, og'riqsiz",
+      "customer": "tishi og'riyotgan, shifokordan qo'rqadigan odam",
+      "objections": [
+        "Og'riydi, qo'rqaman",
+        "Qimmat",
+        "Keyinroq qildiraman"
+      ],
+      "goal": "bepul konsultatsiyaga yozilish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "klinika-checkup",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Klinika (check-up)",
+      "product": "to'liq tibbiy ko'rik paketi",
+      "price": "1 900 000 so'm",
+      "usp": "bir kunda, natija shifokor izohi bilan",
+      "customer": "40 yoshli band menejer",
+      "objections": [
+        "Hech qayerim og'rimaydi",
+        "Davlat poliklinikasi bepul",
+        "Vaqtim yo'q"
+      ],
+      "goal": "ko'rik sanasini belgilash",
+      "persona": "bandman"
+    },
+    {
+      "key": "vitamin",
+      "category": "salomatlik",
+      "soha": "fmcg",
+      "title": "Vitamin va BAD",
+      "product": "magniy va D vitamini to'plami",
+      "price": "290 000 so'm",
+      "usp": "sertifikatlangan, tez yetkazish",
+      "customer": "charchoqdan shikoyat qiladigan ofis xodimi",
+      "objections": [
+        "Vitamin foyda bermaydi",
+        "Dorixonada arzon",
+        "Shifokor tayinlamagan"
+      ],
+      "goal": "onlayn buyurtma",
+      "persona": "shubhali"
+    },
+    {
+      "key": "salon",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Go'zallik saloni",
+      "product": "oylik soch va manikyur abonementi",
+      "price": "1 200 000 so'm",
+      "usp": "4 ta tashrif, tajribali ustalar",
+      "customer": "doimiy ustasi bor ayol",
+      "objections": [
+        "O'z ustam bor",
+        "Abonement kerakmas",
+        "Uzoq yashayman"
+      ],
+      "goal": "birinchi tashrifga yozilish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "fitnes",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Fitnes klub",
+      "product": "12 oylik fitnes abonement",
+      "price": "4 800 000 so'm",
+      "usp": "basseyn, shaxsiy murabbiy bilan 2 bepul mashg'ulot",
+      "customer": "vazn tashlamoqchi bo'lgan, avval tashlab ketgan odam",
+      "objections": [
+        "Baribir bormay qo'yaman",
+        "Uyda shug'ullanaman",
+        "Oyma-oy to'layman"
+      ],
+      "goal": "klubni ko'rishga kelish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "crm",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "CRM tizimi",
+      "product": "savdo bo'limi uchun CRM, Telegram bilan",
+      "price": "oyiga 15 dollar bir xodimga",
+      "usp": "2 haftada joriy etish, o'zbek tilida",
+      "customer": "10 ta sotuvchisi bor kompaniya direktori",
+      "objections": [
+        "Excel yetadi",
+        "Xodimlar ishlatmaydi",
+        "Bizga hozir kerak emas"
+      ],
+      "goal": "demo uchrashuv belgilash",
+      "persona": "bilagon"
+    },
+    {
+      "key": "reklama-agentlik",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Reklama agentligi",
+      "product": "Meta va Google reklamasini yuritish",
+      "price": "oyiga 6 000 000 so'm + reklama byudjeti",
+      "usp": "haftalik hisobot, lid narxi kafolati",
+      "customer": "onlayn do'kon egasi, avval agentlikdan kuygan",
+      "objections": [
+        "Avval pul kuydirganmiz",
+        "O'zim boshqaraman",
+        "Natijaga ishonmayman"
+      ],
+      "goal": "bepul audit uchrashuvi",
+      "persona": "shubhali"
+    },
+    {
+      "key": "logistika",
+      "category": "b2b",
+      "soha": "fmcg",
+      "title": "Logistika",
+      "product": "Toshkent–viloyatlar yuk tashish",
+      "price": "tonna uchun 350 000 so'm",
+      "usp": "sug'urtalangan yuk, onlayn kuzatish",
+      "customer": "ishlab chiqaruvchi zavod logisti",
+      "objections": [
+        "Doimiy tashuvchimiz bor",
+        "Yuk kechikadi",
+        "Narxni tushiring"
+      ],
+      "goal": "sinov reysiga kelishish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "buxgalteriya",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Buxgalteriya xizmati",
+      "product": "autsorsing buxgalteriya",
+      "price": "oyiga 3 000 000 so'm",
+      "usp": "soliq hisobotlari vaqtida, javobgarlik shartnomada",
+      "customer": "yangi ochilgan MChJ egasi",
+      "objections": [
+        "Tanishim qilib beradi",
+        "Ma'lumotlarim begona qo'lda",
+        "Hozircha aylanma kichik"
+      ],
+      "goal": "shartnoma uchrashuvi",
+      "persona": "shubhali"
+    },
+    {
+      "key": "hr-autsorsing",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Kadrlar tanlash",
+      "product": "sotuv menejerlarini tanlash xizmati",
+      "price": "bitta xodim uchun bir oylik maosh",
+      "usp": "3 oy kafolat, almashtirish bepul",
+      "customer": "tez o'sayotgan kompaniya HR rahbari",
+      "objections": [
+        "O'zimiz e'lon beramiz",
+        "Qimmat",
+        "Avvalgi agentlik yomon odam berdi"
+      ],
+      "goal": "vakansiya bo'yicha brif uchrashuvi",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "veb-sayt",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Sayt yaratish",
+      "product": "kompaniya sayti va onlayn do'kon",
+      "price": "12 000 000 so'm",
+      "usp": "30 kunda tayyor, SEO bilan",
+      "customer": "Instagram orqali sotadigan do'kon egasi",
+      "objections": [
+        "Instagram yetadi",
+        "Sayt sotmaydi",
+        "Jiyanim qilib beradi"
+      ],
+      "goal": "taklif uchrashuvi",
+      "persona": "bilagon"
+    },
+    {
+      "key": "metall-ulgurji",
+      "category": "savdo",
+      "soha": "fmcg",
+      "title": "Ulgurji metall",
+      "product": "armatura va profil truba, ulgurji",
+      "price": "tonna uchun 9 200 000 so'm",
+      "usp": "omborda bor, bir kunda yetkazish",
+      "customer": "qurilish firmasining ta'minotchisi",
+      "objections": [
+        "Boshqa joyda tonnasi arzon",
+        "Konsignatsiyaga bering",
+        "Sifat sertifikati?"
+      ],
+      "goal": "birinchi partiyaga buyurtma",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "fmcg-distribyutsiya",
+      "category": "savdo",
+      "soha": "fmcg",
+      "title": "Oziq-ovqat distribyutsiyasi",
+      "product": "ichimliklar distribyutsiyasi do'konlarga",
+      "price": "ulgurji narx, haftalik yetkazish",
+      "usp": "konsignatsiya, reklama stendi bepul",
+      "customer": "mahalla do'koni egasi",
+      "objections": [
+        "Javonda joy yo'q",
+        "Sotilmasa nima qilaman",
+        "Boshqa distribyutor bor"
+      ],
+      "goal": "birinchi sinov buyurtmasi",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "marketpleys",
+      "category": "savdo",
+      "soha": "bozor",
+      "title": "Marketpleys xizmatlari",
+      "product": "Uzum'da do'kon ochish va boshqarish",
+      "price": "oyiga 300 000 so'm",
+      "usp": "kartochka dizayni, logistika yordami",
+      "customer": "bozorda kiyim sotadigan tadbirkor",
+      "objections": [
+        "Internetda sotilmaydi",
+        "Komissiya katta",
+        "Vaqtim yo'q o'rganishga"
+      ],
+      "goal": "do'kon ochishga ariza",
+      "persona": "bandman"
+    },
+    {
+      "key": "umra",
+      "category": "sayohat",
+      "soha": "bozor",
+      "title": "Umra turlari",
+      "product": "10 kunlik umra paketi",
+      "price": "1 650 dollar",
+      "usp": "Makkada 5 yulduzli mehmonxona, guruh rahbari",
+      "customer": "onasini umraga olib bormoqchi bo'lgan o'g'il",
+      "objections": [
+        "Ramazonda boraman",
+        "Boshqa firma arzonroq",
+        "Onam yolg'iz qiynaladi"
+      ],
+      "goal": "joy bron qilish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "turpaket",
+      "category": "sayohat",
+      "soha": "bozor",
+      "title": "Turpaketlar",
+      "product": "Turkiyaga 7 kunlik oilaviy tur",
+      "price": "4 kishiga 2 900 dollar",
+      "usp": "hammasi kiritilgan, bolalar uchun animatsiya",
+      "customer": "yozgi ta'tilni rejalashtirayotgan oila",
+      "objections": [
+        "Mustaqil arzonroq",
+        "Hali sanani bilmaymiz",
+        "Bolalar kichik"
+      ],
+      "goal": "tur bron qilish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "aviabilet",
+      "category": "sayohat",
+      "soha": "bozor",
+      "title": "Aviabiletlar",
+      "product": "Moskva–Toshkent aviabileti",
+      "price": "320 dollar",
+      "usp": "24/7 qo'llab-quvvatlash, qaytarish oson",
+      "customer": "Rossiyada ishlaydigan migrant",
+      "objections": [
+        "Ilovadan o'zim olaman",
+        "Narx kechqurun tushadi",
+        "Pulni keyin o'tkazaman"
+      ],
+      "goal": "bilet to'lovini bugun qilish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "mobil-tarif",
+      "category": "telekom",
+      "soha": "telekom",
+      "title": "Mobil tarif",
+      "product": "mobil tarif: 30 GB, cheksiz ichki qo'ng'iroq",
+      "price": "oyiga 50 000 so'm",
+      "usp": "birinchi oy bepul, raqam saqlanadi",
+      "customer": "boshqa operatordan 5 yildan beri foydalanuvchi",
+      "objections": [
+        "Raqamim hamma joyda yozilgan",
+        "Aloqa yomon deb eshitganman",
+        "Hozirgisi yetadi"
+      ],
+      "goal": "raqamni ko'chirish arizasi",
+      "persona": "bandman"
+    },
+    {
+      "key": "internet-uy",
+      "category": "telekom",
+      "soha": "telekom",
+      "title": "Uy interneti",
+      "product": "optik uy interneti 100 Mbit/s",
+      "price": "oyiga 150 000 so'm",
+      "usp": "bepul ulash, Wi-Fi router sovg'a",
+      "customer": "telefon internetidan foydalanayotgan oila",
+      "objections": [
+        "Telefon interneti yetadi",
+        "Ulash uzoq cho'ziladi",
+        "Shartnoma bilan bog'lanmayman"
+      ],
+      "goal": "ulash sanasini belgilash",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "robot-changyutgich",
+      "category": "uy",
+      "soha": "mebel",
+      "title": "Robot changyutgich",
+      "product": "yuvish funksiyali robot changyutgich",
+      "price": "4 900 000 so'm, 12 oyga bo'lib",
+      "usp": "xarita bo'yicha tozalaydi, 2 yil kafolat",
+      "customer": "ishlaydigan ona, uyni tozalashga vaqti yo'q",
+      "objections": [
+        "Oddiy changyutgich ham bor",
+        "Burchaklarni tozalamaydi",
+        "Tez buziladi"
+      ],
+      "goal": "uyga bepul namoyishga yozish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "issiq-pol",
+      "category": "uy",
+      "soha": "kochmas",
+      "title": "Issiq pol tizimi",
+      "product": "elektr issiq pol, 40 m² uchun",
+      "price": "9 500 000 so'm o'rnatish bilan",
+      "usp": "gaz kerak emas, har xonani alohida boshqarish",
+      "customer": "yangi kvartira ta'mirlayotgan oila",
+      "objections": [
+        "Svetni ko'p yeydi",
+        "Plitkani buzish kerak",
+        "Gaz isitish arzonroq"
+      ],
+      "goal": "o'lchov uchun ustani chaqirish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "eshik-deraza",
+      "category": "uy",
+      "soha": "kochmas",
+      "title": "Plastik deraza va eshik",
+      "product": "5 kamerali profil, 3 qavatli oyna",
+      "price": "1 m² — 1 450 000 so'm",
+      "usp": "sovuq va shovqin o'tkazmaydi, 10 yil kafolat",
+      "customer": "eski uyda yashovchi pensioner",
+      "objections": [
+        "Bozorda arzonroq",
+        "Hozir qish, keyin qilamiz",
+        "O'rnatish sifatiga ishonmayman"
+      ],
+      "goal": "bepul o'lchovga kelish vaqtini kelishish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "kamera-xavfsizlik",
+      "category": "uy",
+      "soha": "telekom",
+      "title": "Videokuzatuv",
+      "product": "uy uchun 4 kamerali tizim, telefondan ko'rish",
+      "price": "3 200 000 so'm o'rnatish bilan",
+      "usp": "kechasi ham ko'radi, 30 kun yozuv saqlaydi",
+      "customer": "hovli uy egasi, tez-tez safarga chiqadi",
+      "objections": [
+        "Bizda o'g'ri yo'q",
+        "Telefonim eski",
+        "Internet kerak bo'ladimi"
+      ],
+      "goal": "uyni ko'rib chiqishga ustani yuborish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "kir-yuvish-mashinasi",
+      "category": "uy",
+      "soha": "bozor",
+      "title": "Kir yuvish mashinasi",
+      "product": "8 kg, quritish funksiyali",
+      "price": "6 700 000 so'm, 6 oyga muddatli",
+      "usp": "bug' bilan yuvadi, suv va svetni tejaydi",
+      "customer": "yangi turmush qurgan juftlik",
+      "objections": [
+        "Boshqa do'konda arzon",
+        "Hozir pulimiz yo'q",
+        "Brendini bilmayman"
+      ],
+      "goal": "muddatli to'lovni rasmiylashtirish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "ipoteka",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Ipoteka",
+      "product": "yangi uyga ipoteka, 20 yilga",
+      "price": "yillik 17% dan, boshlang'ich 25%",
+      "usp": "bir kunda qaror, subsidiyali dastur",
+      "customer": "ijara uyda yashovchi yosh oila",
+      "objections": [
+        "Foiz juda baland",
+        "20 yil qarz — qo'rqinchli",
+        "Hujjat ko'p"
+      ],
+      "goal": "bankka maslahatga yozilish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "investitsiya",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Investitsiya va aksiyalar",
+      "product": "brokerlik hisobi, O'zbekiston aksiyalari",
+      "price": "minimal 1 000 000 so'mdan",
+      "usp": "ilova orqali, komissiya past",
+      "customer": "oylik maoshi yaxshi IT mutaxassis",
+      "objections": [
+        "Bu qimor-ku",
+        "Pulim kuyib ketadi",
+        "Halol emas"
+      ],
+      "goal": "bepul vebinarga yozish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "mikroqarz",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Biznes uchun mikroqarz",
+      "product": "tadbirkorlar uchun 50 mln gacha qarz",
+      "price": "yillik 22%, 24 oyga",
+      "usp": "garovsiz, 3 kunda",
+      "customer": "bozorda do'kon ochmoqchi bo'lgan ayol",
+      "objections": [
+        "Qarz olmayman",
+        "Foizi ko'p",
+        "Qaytara olmasam-chi"
+      ],
+      "goal": "filialga hujjat bilan kelish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "pensiya-jamgarma",
+      "category": "moliya",
+      "soha": "bank",
+      "title": "Jamg'arma depozit",
+      "product": "bolaning kelajagi uchun jamg'arma",
+      "price": "oyiga 300 000 so'mdan",
+      "usp": "yillik 19%, istalgan payt to'ldirish",
+      "customer": "ikki farzandli ota",
+      "objections": [
+        "Inflyatsiya yeb qo'yadi",
+        "Uyda saqlayman",
+        "Bankka ishonmayman"
+      ],
+      "goal": "onlayn hisob ochish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "repetitor-matematika",
+      "category": "talim",
+      "soha": "talim",
+      "title": "Matematika repetitori",
+      "product": "DTMga tayyorlov, haftasiga 3 dars",
+      "price": "oyiga 800 000 so'm",
+      "usp": "guruhda 6 kishi, oylik test natijasi",
+      "customer": "11-sinf o'quvchisining onasi",
+      "objections": [
+        "O'zimiz tayyorlanamiz",
+        "Boshqa markaz arzon",
+        "Natijaga kafolat bormi"
+      ],
+      "goal": "bepul sinov darsiga yozish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "koreys-tili",
+      "category": "talim",
+      "soha": "talim",
+      "title": "Koreys tili kursi",
+      "product": "TOPIK 2 darajagacha, 6 oy",
+      "price": "oyiga 700 000 so'm",
+      "usp": "ona tili koreys bo'lgan o'qituvchi",
+      "customer": "Koreyaga ishlashga ketmoqchi yigit",
+      "objections": [
+        "YouTube'dan o'rganaman",
+        "Vaqtim yo'q",
+        "6 oy uzoq"
+      ],
+      "goal": "daraja aniqlash testiga yozish",
+      "persona": "bandman"
+    },
+    {
+      "key": "onlayn-kurs-smm",
+      "category": "talim",
+      "soha": "talim",
+      "title": "SMM onlayn kursi",
+      "product": "2 oylik amaliy SMM kursi",
+      "price": "2 400 000 so'm",
+      "usp": "real loyihada amaliyot, sertifikat",
+      "customer": "talaba qiz, frilans qilmoqchi",
+      "objections": [
+        "Internetda bepul bor",
+        "Ish topa olamanmi",
+        "Qimmat"
+      ],
+      "goal": "bepul birinchi darsni ko'rish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "xususiy-maktab",
+      "category": "talim",
+      "soha": "talim",
+      "title": "Xususiy maktab",
+      "product": "1–11 sinf, ingliz tilida ta'lim",
+      "price": "oyiga 4 500 000 so'm",
+      "usp": "sinfda 15 bola, kun bo'yi",
+      "customer": "birinchi sinfga bola beradigan ota-ona",
+      "objections": [
+        "Davlat maktabi bepul",
+        "Juda qimmat",
+        "Uydan uzoq"
+      ],
+      "goal": "maktabga ekskursiyaga kelish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "dacha-uchastka",
+      "category": "kochmas",
+      "soha": "kochmas",
+      "title": "Dacha uchastkasi",
+      "product": "Bo'stonliqda 6 sotix yer",
+      "price": "25 000 dollar",
+      "usp": "tog' yonida, svet va suv bor",
+      "customer": "shahar markazida yashovchi oila",
+      "objections": [
+        "Yo'l uzoq",
+        "Hujjatlari to'g'rimi",
+        "Hozir yer qimmat"
+      ],
+      "goal": "joyni ko'rishga safar belgilash",
+      "persona": "shubhali"
+    },
+    {
+      "key": "ijaraga-ofis",
+      "category": "kochmas",
+      "soha": "kochmas",
+      "title": "Ofis ijarasi",
+      "product": "biznes markazda 60 m² ofis",
+      "price": "oyiga 1 200 dollar",
+      "usp": "mebel bilan, parkovka bepul",
+      "customer": "10 kishilik IT kompaniya rahbari",
+      "objections": [
+        "Hozirgi joyimiz yetarli",
+        "Ijara baland",
+        "Shartnoma uzoq muddatli"
+      ],
+      "goal": "ofisni ko'rishga kelish",
+      "persona": "bandman"
+    },
+    {
+      "key": "metall-cherepitsa",
+      "category": "kochmas",
+      "soha": "kochmas",
+      "title": "Metall cherepitsa",
+      "product": "tom uchun polimer qoplamali cherepitsa",
+      "price": "1 m² — 85 000 so'm",
+      "usp": "25 yil rang o'chmaydi, o'lchab kesib beramiz",
+      "customer": "hovli uyining tomini almashtirayotgan usta",
+      "objections": [
+        "Shifer arzonroq",
+        "Yomg'irda shovqin qiladi",
+        "Boshqa zavod chegirma berdi"
+      ],
+      "goal": "tomni o'lchashga chiqish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "gazoblok",
+      "category": "kochmas",
+      "soha": "kochmas",
+      "title": "Gazoblok",
+      "product": "D500 gazoblok, ulgurji",
+      "price": "1 m³ — 720 000 so'm",
+      "usp": "issiqni saqlaydi, yetkazib berish bepul",
+      "customer": "uy qurayotgan pudratchi",
+      "objections": [
+        "G'isht mustahkamroq",
+        "Narxi baland",
+        "Namlikni tortadi"
+      ],
+      "goal": "ob'ektga namuna olib borish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "elektromobil",
+      "category": "avto",
+      "soha": "bozor",
+      "title": "Elektromobil",
+      "product": "sedan, bir zaryadda 500 km",
+      "price": "34 000 dollar",
+      "usp": "benzin kerak emas, 8 yil batareya kafolati",
+      "customer": "har kuni ko'p yuradigan taksi egasi",
+      "objections": [
+        "Zaryad stansiyasi kam",
+        "Batareya almashtirish qimmat",
+        "Qishda kam yuradi"
+      ],
+      "goal": "test-drayvga yozish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "avto-ijara",
+      "category": "avto",
+      "soha": "bozor",
+      "title": "Avtomobil ijarasi",
+      "product": "kunlik avtomobil ijarasi, sedan",
+      "price": "kuniga 450 000 so'm",
+      "usp": "haydovchi bilan yoki usiz, sug'urta ichida",
+      "customer": "Toshkentga kelgan xorijlik mehmon",
+      "objections": [
+        "Taksi arzonroq",
+        "Depozit katta",
+        "Mashina eskimi"
+      ],
+      "goal": "bron qilish",
+      "persona": "bandman"
+    },
+    {
+      "key": "avto-plyonka",
+      "category": "avto",
+      "soha": "bozor",
+      "title": "Avtomobilga himoya plyonkasi",
+      "product": "oldi qismiga PPF plyonka",
+      "price": "6 500 000 so'm",
+      "usp": "toshdan himoya qiladi, 5 yil",
+      "customer": "yangi mashina olgan menejer",
+      "objections": [
+        "Kerak emas",
+        "Juda qimmat",
+        "Bo'yoqni buzadimi"
+      ],
+      "goal": "ustaxonaga ko'rikka kelish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "ehtiyot-qism",
+      "category": "avto",
+      "soha": "bozor",
+      "title": "Avto ehtiyot qismlar",
+      "product": "Chevrolet uchun original qismlar",
+      "price": "Cobalt tormoz kolodkasi 320 000 so'm",
+      "usp": "original, 6 oy kafolat, bugun yetkazib beramiz",
+      "customer": "avtoservis ustasi",
+      "objections": [
+        "Bozorda arzon",
+        "Kitayskiy ham bo'laveradi",
+        "Qarzga bering"
+      ],
+      "goal": "birinchi buyurtmani olish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "optika",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Ko'zoynak va optika",
+      "product": "ko'zni tekshirish va ko'zoynak",
+      "price": "ko'zoynak 900 000 so'mdan",
+      "usp": "ko'z tekshiruvi bepul, 1 soatda tayyor",
+      "customer": "kompyuterda ko'p ishlaydigan buxgalter",
+      "objections": [
+        "Ko'zim yaxshi ko'radi",
+        "Arzonini olaman",
+        "Linza qimmat"
+      ],
+      "goal": "ko'z tekshiruviga yozish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "dorixona-yetkazish",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Dori yetkazib berish",
+      "product": "onlayn dorixona, 2 soatda yetkazish",
+      "price": "yetkazish 15 000 so'm",
+      "usp": "24/7, retsept bo'yicha ham",
+      "customer": "keksa ota-onasiga g'amxo'rlik qiladigan o'g'il",
+      "objections": [
+        "Yonimda dorixona bor",
+        "Sifati to'g'rimi",
+        "Yetkazish qimmat"
+      ],
+      "goal": "ilovani o'rnatib birinchi buyurtma",
+      "persona": "shubhali"
+    },
+    {
+      "key": "massaj",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Massaj markazi",
+      "product": "10 seanslik davolovchi massaj",
+      "price": "1 800 000 so'm",
+      "usp": "sertifikatli massajchi, birinchi seans chegirmada",
+      "customer": "beli og'riydigan haydovchi",
+      "objections": [
+        "Uyda ham qilsa bo'ladi",
+        "Vaqtim yo'q",
+        "Natija bermaydi"
+      ],
+      "goal": "birinchi seansga yozish",
+      "persona": "bandman"
+    },
+    {
+      "key": "kosmetologiya",
+      "category": "salomatlik",
+      "soha": "bozor",
+      "title": "Kosmetologiya",
+      "product": "yuzni tozalash va parvarish kursi",
+      "price": "5 seans — 2 500 000 so'm",
+      "usp": "sertifikatlangan preparatlar, natija rasmda",
+      "customer": "to'yga tayyorlanayotgan qiz",
+      "objections": [
+        "Allergiyam bor",
+        "Qimmat",
+        "Avval sinab ko'rmoqchiman"
+      ],
+      "goal": "bepul konsultatsiyaga yozish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "sport-oziq",
+      "category": "salomatlik",
+      "soha": "fmcg",
+      "title": "Sport ozuqasi",
+      "product": "protein va vitaminlar",
+      "price": "protein 2 kg — 650 000 so'm",
+      "usp": "sertifikatlangan, original",
+      "customer": "zalga endi qatnay boshlagan yigit",
+      "objections": [
+        "Kimyo-ku",
+        "Ovqatdan olaman",
+        "Qalbaki chiqsa-chi"
+      ],
+      "goal": "birinchi buyurtma berish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "kiber-xavfsizlik",
+      "category": "b2b",
+      "soha": "telekom",
+      "title": "Kiberxavfsizlik auditi",
+      "product": "kompaniya tarmog'ini tekshirish",
+      "price": "15 000 000 so'mdan",
+      "usp": "xalqaro sertifikatli mutaxassislar, hisobot bilan",
+      "customer": "bank filiali IT boshlig'i",
+      "objections": [
+        "Bizda antivirus bor",
+        "Byudjet yo'q",
+        "Ma'lumotni begonaga ko'rsatmaymiz"
+      ],
+      "goal": "NDA imzolab boshlang'ich uchrashuv",
+      "persona": "bilagon"
+    },
+    {
+      "key": "tozalash-ofis",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Ofis tozalash xizmati",
+      "product": "har kuni ofis tozalash, 300 m²",
+      "price": "oyiga 6 000 000 so'm",
+      "usp": "o'z vositalarimiz, sug'urtalangan xodimlar",
+      "customer": "biznes markaz ma'muri",
+      "objections": [
+        "O'z farroshimiz bor",
+        "Narx baland",
+        "Oldingi kompaniya yomon edi"
+      ],
+      "goal": "sinov kuniga kelishish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "yuridik-xizmat",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Yuridik xizmat",
+      "product": "kompaniyaga oylik yuridik xizmat",
+      "price": "oyiga 5 000 000 so'm",
+      "usp": "shartnomalar, sud, soliq nizolari",
+      "customer": "o'rta biznes egasi",
+      "objections": [
+        "Yuristimiz bor",
+        "Kerak bo'lganda chaqiramiz",
+        "Qimmat"
+      ],
+      "goal": "bepul shartnoma tahliliga kelishish",
+      "persona": "bandman"
+    },
+    {
+      "key": "korporativ-trening",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Sotuv bo'limi treningi",
+      "product": "sotuvchilar uchun 2 kunlik trening",
+      "price": "guruh — 18 000 000 so'm",
+      "usp": "amaliy mashqlar, keyin 1 oy kuzatuv",
+      "customer": "savdo kompaniyasi tijorat direktori",
+      "objections": [
+        "Sotuvchilarimiz tajribali",
+        "Trening foyda bermaydi",
+        "Ish vaqtidan olib bo'lmaydi"
+      ],
+      "goal": "ROP bilan uchrashuv belgilash",
+      "persona": "shubhali"
+    },
+    {
+      "key": "call-markaz",
+      "category": "b2b",
+      "soha": "telekom",
+      "title": "Autsors call-markaz",
+      "product": "kiruvchi qo'ng'iroqlarni qabul qilish",
+      "price": "oyiga 9 000 000 so'mdan",
+      "usp": "24/7, o'zbek va rus tillarida, yozuvlar bilan",
+      "customer": "internet-do'kon egasi",
+      "objections": [
+        "O'zimiz javob beramiz",
+        "Mijozlarimizni bilmaydi",
+        "Sifatni qanday nazorat qilaman"
+      ],
+      "goal": "sinov haftasini kelishish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "chatbot",
+      "category": "b2b",
+      "soha": "telekom",
+      "title": "Telegram chatbot",
+      "product": "buyurtma qabul qiladigan Telegram bot",
+      "price": "4 500 000 so'mdan",
+      "usp": "CRM bilan ulanadi, 1 oy bepul qo'llab-quvvatlash",
+      "customer": "restoran tarmog'i menejeri",
+      "objections": [
+        "Menejerimiz yozib oladi",
+        "Mijozlar botni yoqtirmaydi",
+        "Keyinroq"
+      ],
+      "goal": "demo ko'rsatish uchrashuvi",
+      "persona": "bandman"
+    },
+    {
+      "key": "seo-xizmat",
+      "category": "b2b",
+      "soha": "telekom",
+      "title": "SEO xizmati",
+      "product": "saytni Google'da birinchi sahifaga olib chiqish",
+      "price": "oyiga 7 000 000 so'm",
+      "usp": "oylik hisobot, 6 oyda natija",
+      "customer": "klinika marketologi",
+      "objections": [
+        "Reklama tezroq natija beradi",
+        "Natija kafolatlanmaydi",
+        "Oldin ham qildik foyda bo'lmadi"
+      ],
+      "goal": "bepul sayt auditini yuborish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "kassa-apparat",
+      "category": "b2b",
+      "soha": "bozor",
+      "title": "Onlayn kassa",
+      "product": "soliq bilan bog'langan onlayn kassa",
+      "price": "2 800 000 so'm, ulash bilan",
+      "usp": "fiskal modul ichida, ombor hisobi bor",
+      "customer": "oziq-ovqat do'koni egasi",
+      "objections": [
+        "Eski kassam ishlayapti",
+        "Soliq ko'p bilib oladi",
+        "Murakkab"
+      ],
+      "goal": "do'konga o'rnatishga ustani yuborish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "qadoqlash",
+      "category": "savdo",
+      "soha": "fmcg",
+      "title": "Qadoqlash materiallari",
+      "product": "brend logotipli kartonsumka va quti",
+      "price": "1 dona 2 500 so'mdan, 5 000 donadan",
+      "usp": "10 kunda tayyor, dizayn bepul",
+      "customer": "konditer sexi egasi",
+      "objections": [
+        "Oddiy paket yetarli",
+        "Tirajni kamaytiring",
+        "Xitoydan arzonga keladi"
+      ],
+      "goal": "namuna va narx taklifini yuborish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "qurilish-texnika",
+      "category": "savdo",
+      "soha": "bozor",
+      "title": "Maxsus texnika ijarasi",
+      "product": "ekskavator-yuklagich ijarasi",
+      "price": "soatiga 450 000 so'm operator bilan",
+      "usp": "bugunoq ob'ektga yetib boradi",
+      "customer": "qurilish pudratchisi",
+      "objections": [
+        "O'z texnikamiz bor",
+        "Narx baland",
+        "Operator tajribasizmi"
+      ],
+      "goal": "ob'ektga texnika yuborish vaqtini kelishish",
+      "persona": "bandman"
+    },
+    {
+      "key": "plastik-quvur",
+      "category": "savdo",
+      "soha": "bozor",
+      "title": "Plastik quvurlar",
+      "product": "PPR quvur va fitinglar, ulgurji",
+      "price": "20 mm quvur 1 metr — 9 000 so'm",
+      "usp": "GOST sertifikati, omborda doim bor",
+      "customer": "santexnika do'koni egasi",
+      "objections": [
+        "Hozirgi yetkazib beruvchim bor",
+        "Qarzga bering",
+        "Sifatini sinab ko'rmadim"
+      ],
+      "goal": "birinchi partiyani sinovga olish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "oziq-ulgurji",
+      "category": "savdo",
+      "soha": "fmcg",
+      "title": "Oziq-ovqat ulgurji",
+      "product": "yog', un, shakar — do'konlar uchun",
+      "price": "haftalik buyurtma 10 mln dan",
+      "usp": "bepul yetkazish, 14 kun muddatli to'lov",
+      "customer": "mahalla do'koni egasi",
+      "objections": [
+        "Bozordan o'zim olaman",
+        "Narxingiz baland",
+        "Muddatni ko'paytiring"
+      ],
+      "goal": "birinchi buyurtmani olish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "xitoydan-import",
+      "category": "savdo",
+      "soha": "bozor",
+      "title": "Xitoydan yuk olib kelish",
+      "product": "konteyner va yig'ma yuk, bojxona bilan",
+      "price": "1 kg — 2,5 dollardan",
+      "usp": "eshikkacha, 25 kunda, sug'urta bilan",
+      "customer": "marketpleysda sotuvchi tadbirkor",
+      "objections": [
+        "Kargo arzonroq",
+        "Yuk yo'qolsa-chi",
+        "Muddati uzoq"
+      ],
+      "goal": "birinchi yukni rasmiylashtirish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "ziyorat-hajj",
+      "category": "sayohat",
+      "soha": "bozor",
+      "title": "Haj safari",
+      "product": "haj paketi, 21 kun",
+      "price": "7 500 dollar",
+      "usp": "Makkaga yaqin mehmonxona, tajribali guruh rahbari",
+      "customer": "safarga tayyorlanayotgan keksa juftlik",
+      "objections": [
+        "Narxi juda baland",
+        "Navbat qachon",
+        "Guruh rahbariga ishonch yo'q"
+      ],
+      "goal": "ofisga hujjat bilan kelish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "sanatoriy",
+      "category": "sayohat",
+      "soha": "bozor",
+      "title": "Sanatoriy yo'llanmasi",
+      "product": "Chimyonda 10 kunlik davolanish",
+      "price": "4 200 000 so'm",
+      "usp": "ovqat va muolajalar ichida",
+      "customer": "bel og'rig'i bor pensioner",
+      "objections": [
+        "Uyda dam olaman",
+        "Muolajalar foyda bermaydi",
+        "Yo'l uzoq"
+      ],
+      "goal": "yo'llanmani bron qilish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "viza-xizmat",
+      "category": "sayohat",
+      "soha": "bozor",
+      "title": "Viza xizmati",
+      "product": "Shengen vizasi uchun hujjat tayyorlash",
+      "price": "1 500 000 so'm",
+      "usp": "95% ijobiy natija, elchixonaga yozib beramiz",
+      "customer": "Yevropaga sayohatga chiqmoqchi oila",
+      "objections": [
+        "O'zimiz topshiramiz",
+        "Rad etilsa pul qaytadimi",
+        "Qimmat"
+      ],
+      "goal": "hujjatlarni tekshiruvga olib kelish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "korporativ-tur",
+      "category": "sayohat",
+      "soha": "bozor",
+      "title": "Korporativ sayohat",
+      "product": "jamoa uchun 3 kunlik tur, 30 kishi",
+      "price": "1 kishi — 2 800 000 so'm",
+      "usp": "transport, mehmonxona va tadbir bir paketda",
+      "customer": "kompaniya HR menejeri",
+      "objections": [
+        "Byudjet tasdiqlanmagan",
+        "Xodimlar bormaydi",
+        "Keyingi chorakda"
+      ],
+      "goal": "taklifni rahbarga taqdimot qilish",
+      "persona": "bandman"
+    },
+    {
+      "key": "biznes-internet",
+      "category": "telekom",
+      "soha": "telekom",
+      "title": "Ofis uchun internet",
+      "product": "100 Mbit/s optika, statik IP",
+      "price": "oyiga 1 500 000 so'm",
+      "usp": "99,9% ishlash kafolati, 4 soatda ta'mir",
+      "customer": "savdo ofisi rahbari",
+      "objections": [
+        "Hozirgi provayder yaxshi",
+        "Ulash uzoq davom etadi",
+        "Shartnomani bekor qilish qiyin"
+      ],
+      "goal": "texnik ko'rikka kelish",
+      "persona": "bandman"
+    },
+    {
+      "key": "ip-telefoniya",
+      "category": "telekom",
+      "soha": "telekom",
+      "title": "IP telefoniya",
+      "product": "ofis uchun virtual ATS, 10 raqam",
+      "price": "oyiga 800 000 so'm",
+      "usp": "qo'ng'iroqlar yozuvi, CRM bilan ulanadi",
+      "customer": "call-markaz rahbari",
+      "objections": [
+        "Oddiy telefon yetarli",
+        "Sifati yomon bo'ladi",
+        "Ulash murakkab"
+      ],
+      "goal": "bepul sinov davrini ochish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "smartfon",
+      "category": "telekom",
+      "soha": "bozor",
+      "title": "Smartfon muddatli to'lovga",
+      "product": "yangi smartfon, 12 oyga",
+      "price": "oyiga 450 000 so'mdan",
+      "usp": "pasport bilan, 15 daqiqada",
+      "customer": "talaba yigit",
+      "objections": [
+        "Ustama ko'p",
+        "Boshqa do'konda chegirma bor",
+        "Kafolati qanday"
+      ],
+      "goal": "muddatli to'lovni rasmiylashtirish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "gilam-yuvish",
+      "category": "xizmat",
+      "soha": "bozor",
+      "title": "Gilam yuvish",
+      "product": "gilam yuvish, olib ketish va olib kelish",
+      "price": "1 m² — 18 000 so'm",
+      "usp": "3 kunda, hidsiz kimyo, bepul transport",
+      "customer": "katta oilali uy bekasi",
+      "objections": [
+        "O'zim hovlida yuvaman",
+        "Gilam buziladi",
+        "Qimmat"
+      ],
+      "goal": "gilamni olib ketish vaqtini kelishish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "uy-tozalash",
+      "category": "xizmat",
+      "soha": "bozor",
+      "title": "Uy tozalash xizmati",
+      "product": "ta'mirdan keyin umumiy tozalash",
+      "price": "3 xonali uy — 1 200 000 so'm",
+      "usp": "4 kishilik jamoa, bir kunda",
+      "customer": "ta'mirni tugatgan oila",
+      "objections": [
+        "O'zimiz tozalaymiz",
+        "Narsalarim yo'qolsa-chi",
+        "Qimmat"
+      ],
+      "goal": "tozalash kunini belgilash",
+      "persona": "shubhali"
+    },
+    {
+      "key": "santexnik",
+      "category": "xizmat",
+      "soha": "bozor",
+      "title": "Santexnika ustasi",
+      "product": "quvur va kran ta'miri, 1 soatda chiqish",
+      "price": "chaqiruv 100 000 so'm",
+      "usp": "ish kafolati 6 oy, ehtiyot qism bilan",
+      "customer": "suvi oqayotgan kvartira egasi",
+      "objections": [
+        "Qo'shni usta arzonroq",
+        "Chaqiruv puli nega",
+        "Hozir kerak emas"
+      ],
+      "goal": "ustani bugunga chaqirish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "maishiy-tamir",
+      "category": "xizmat",
+      "soha": "bozor",
+      "title": "Maishiy texnika ta'miri",
+      "product": "muzlatgich va kir mashinasi ta'miri",
+      "price": "diagnostika bepul",
+      "usp": "original qism, 3 oy kafolat",
+      "customer": "muzlatgichi ishlamay qolgan oila",
+      "objections": [
+        "Yangisini olaman",
+        "Usta aldaydi",
+        "Uzoq vaqt oladi"
+      ],
+      "goal": "ustani uyga chaqirish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "kochish-xizmati",
+      "category": "xizmat",
+      "soha": "bozor",
+      "title": "Ko'chish xizmati",
+      "product": "yuk mashinasi va yuk tashuvchilar",
+      "price": "3 soat — 900 000 so'm",
+      "usp": "mebel qadoqlash bepul, sug'urta bilan",
+      "customer": "yangi uyga ko'chayotgan oila",
+      "objections": [
+        "Tanishlar yordam beradi",
+        "Mebel sinsa-chi",
+        "Narx soatbay — ko'payib ketadi"
+      ],
+      "goal": "ko'chish kunini bron qilish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "dezinseksiya",
+      "category": "xizmat",
+      "soha": "bozor",
+      "title": "Dezinfeksiya xizmati",
+      "product": "tarakan va kemiruvchilarga qarshi ishlov",
+      "price": "2 xona — 600 000 so'm",
+      "usp": "hidsiz preparat, 6 oy kafolat",
+      "customer": "restoran oshxonasi mudiri",
+      "objections": [
+        "Do'kondan zahar olaman",
+        "Bolalarga zararlimi",
+        "Yana chiqadi"
+      ],
+      "goal": "ishlov berish vaqtini kelishish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "restoran-taminot",
+      "category": "horeca",
+      "soha": "fmcg",
+      "title": "Restoranlarga go'sht yetkazish",
+      "product": "mol va qo'y go'shti, har kuni",
+      "price": "1 kg mol go'shti 115 000 so'm",
+      "usp": "halol sertifikati, ertalab 7 da yetkazamiz",
+      "customer": "restoran oshpazi va egasi",
+      "objections": [
+        "Bozordan yangi olamiz",
+        "Narx o'zgarib turadi",
+        "Sifat har xil bo'ladi"
+      ],
+      "goal": "sinov partiyasini yetkazish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "kofe-uskuna",
+      "category": "horeca",
+      "soha": "bozor",
+      "title": "Kofe apparati",
+      "product": "professional kofe mashinasi kafe uchun",
+      "price": "42 000 000 so'm, ijara ham bor",
+      "usp": "o'rnatish va barista o'qitish bepul",
+      "customer": "yangi kafe ochayotgan tadbirkor",
+      "objections": [
+        "Arzonroq model olaman",
+        "Servis qilishadimi",
+        "Ijara qimmatga tushadi"
+      ],
+      "goal": "namoyishga taklif qilish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "catering",
+      "category": "horeca",
+      "soha": "fmcg",
+      "title": "Korporativ ovqatlanish",
+      "product": "ofisga tushlik yetkazish, kuniga 50 porsiya",
+      "price": "1 porsiya 35 000 so'm",
+      "usp": "menyu har kuni yangi, 12:00 da yetkazish",
+      "customer": "IT kompaniya ofis menejeri",
+      "objections": [
+        "Xodimlar o'zi ovqatlanadi",
+        "Ta'mi yoqmasa-chi",
+        "Byudjet yo'q"
+      ],
+      "goal": "bepul sinov tushligini yuborish",
+      "persona": "bandman"
+    },
+    {
+      "key": "non-sex",
+      "category": "horeca",
+      "soha": "fmcg",
+      "title": "Nonvoyxonaga un",
+      "product": "oliy navli un, 50 kg qop",
+      "price": "1 qop 420 000 so'm",
+      "usp": "laboratoriya sertifikati, doimiy narx 3 oy",
+      "customer": "non sexi egasi",
+      "objections": [
+        "Hozirgi un yaxshi",
+        "Narx baland",
+        "Namligi qanday"
+      ],
+      "goal": "sinov uchun 10 qop berish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "ichimlik-suv",
+      "category": "horeca",
+      "soha": "fmcg",
+      "title": "Ichimlik suv yetkazish",
+      "product": "19 litrli suv, ofis va uyga",
+      "price": "1 baklashka 22 000 so'm",
+      "usp": "kuler bepul, ertaga yetkazamiz",
+      "customer": "20 kishilik ofis",
+      "objections": [
+        "Kran suvini qaynatamiz",
+        "Boshqa firma arzon",
+        "Kuler joy egallaydi"
+      ],
+      "goal": "birinchi yetkazishni belgilash",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "mebel-ishlab",
+      "category": "sanoat",
+      "soha": "mebel",
+      "title": "Mebel fabrikasiga LDSP",
+      "product": "LDSP plita, ulgurji",
+      "price": "1 list 520 000 so'm",
+      "usp": "Yevropa standarti, 48 rang omborda",
+      "customer": "mebel sexi egasi",
+      "objections": [
+        "Hozirgi yetkazib beruvchim arzon",
+        "Qarzga bering",
+        "Rangi bir xil chiqmaydi"
+      ],
+      "goal": "namuna kataloglarini olib borish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "tikuv-sex",
+      "category": "sanoat",
+      "soha": "bozor",
+      "title": "Tikuv sexiga buyurtma",
+      "product": "brend uchun kiyim tikish, 500 donadan",
+      "price": "1 futbolka 45 000 so'm",
+      "usp": "20 kunda, mato bizdan",
+      "customer": "onlayn kiyim brendi egasi",
+      "objections": [
+        "Xitoyda arzon",
+        "Sifat bir xil bo'lmaydi",
+        "Kam tiraj kerak"
+      ],
+      "goal": "namuna tikishga buyurtma",
+      "persona": "shubhali"
+    },
+    {
+      "key": "generator",
+      "category": "sanoat",
+      "soha": "bozor",
+      "title": "Dizel generator",
+      "product": "30 kVt generator, korxona uchun",
+      "price": "95 000 000 so'm",
+      "usp": "o'rnatish va servis 1 yil bepul",
+      "customer": "kichik zavod bosh muhandisi",
+      "objections": [
+        "Svet o'chmaydi",
+        "Yoqilg'i qimmat",
+        "Shovqin qiladi"
+      ],
+      "goal": "ob'ektni ko'rib quvvat hisoblash",
+      "persona": "bilagon"
+    },
+    {
+      "key": "kompressor",
+      "category": "sanoat",
+      "soha": "bozor",
+      "title": "Sanoat kompressori",
+      "product": "vintli kompressor, 15 kVt",
+      "price": "68 000 000 so'm",
+      "usp": "energiya tejamkor, 2 yil kafolat",
+      "customer": "sex boshlig'i",
+      "objections": [
+        "Eskisi hali ishlayapti",
+        "Ehtiyot qismi topiladimi",
+        "Narx baland"
+      ],
+      "goal": "texnik mutaxassisni yuborish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "ish-kiyimi",
+      "category": "sanoat",
+      "soha": "bozor",
+      "title": "Ish kiyimi",
+      "product": "logotipli ish kiyimi, 100 komplekt",
+      "price": "1 komplekt 280 000 so'm",
+      "usp": "GOST, 15 kunda tayyor",
+      "customer": "qurilish kompaniyasi ta'minotchisi",
+      "objections": [
+        "Bozordan olamiz",
+        "Muddati uzoq",
+        "Tenderda arzonroq chiqdi"
+      ],
+      "goal": "namuna va taklif yuborish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "toy-libos",
+      "category": "moda",
+      "soha": "bozor",
+      "title": "Kelinlik libosi",
+      "product": "kelinlik libosi ijarasi va tikish",
+      "price": "ijara 6 000 000 so'mdan",
+      "usp": "o'lchamga moslash bepul",
+      "customer": "to'yga tayyorlanayotgan kelin",
+      "objections": [
+        "Boshqa salonda arzon",
+        "Yangi libos olmoqchiman",
+        "Vaqt kam"
+      ],
+      "goal": "kiyib ko'rishga yozish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "erkaklar-kostyum",
+      "category": "moda",
+      "soha": "bozor",
+      "title": "Erkaklar kostyumi",
+      "product": "buyurtma asosida tikilgan kostyum",
+      "price": "4 500 000 so'm",
+      "usp": "Italiya matosi, 10 kunda",
+      "customer": "biznes uchrashuvlarga boradigan direktor",
+      "objections": [
+        "Tayyorini olaman",
+        "Vaqtim yo'q o'lchovga",
+        "Qimmat"
+      ],
+      "goal": "o'lchovga yozish",
+      "persona": "bandman"
+    },
+    {
+      "key": "zargarlik",
+      "category": "moda",
+      "soha": "bozor",
+      "title": "Zargarlik buyumlari",
+      "product": "585 oltin uzuk",
+      "price": "1 gramm 1 150 000 so'm",
+      "usp": "sertifikat, umrbod tozalash bepul",
+      "customer": "nikoh uzugi qidirayotgan juftlik",
+      "objections": [
+        "Bozorda arzon",
+        "Oltin narxi tushadi",
+        "Proba to'g'rimi"
+      ],
+      "goal": "do'konga tanlashga taklif qilish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "korporativ-sovga",
+      "category": "moda",
+      "soha": "fmcg",
+      "title": "Korporativ sovg'alar",
+      "product": "logotipli sovg'a to'plamlari, 100 dona",
+      "price": "1 to'plam 250 000 so'm",
+      "usp": "dizayn bepul, 7 kunda",
+      "customer": "yangi yil sovg'asini tanlayotgan HR",
+      "objections": [
+        "Har yili bir xil sovg'a beramiz",
+        "Byudjet kichik",
+        "Vaqt kam"
+      ],
+      "goal": "maket tayyorlab yuborish",
+      "persona": "bandman"
+    },
+    {
+      "key": "toyxona",
+      "category": "tadbir",
+      "soha": "bozor",
+      "title": "To'yxona bron",
+      "product": "300 kishilik zal, menyu bilan",
+      "price": "1 kishi 280 000 so'm",
+      "usp": "bezak va ovoz tizimi ichida",
+      "customer": "to'y tayyorlayotgan kuyovning otasi",
+      "objections": [
+        "Boshqa to'yxona arzon",
+        "Sana band bo'lmasin",
+        "Menyu kam"
+      ],
+      "goal": "zalni ko'rishga taklif qilish",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "foto-video",
+      "category": "tadbir",
+      "soha": "bozor",
+      "title": "To'y foto va video",
+      "product": "to'y kuni foto va video, montaj bilan",
+      "price": "8 000 000 so'm",
+      "usp": "2 operator, dron, 30 kunda tayyor",
+      "customer": "kelin va kuyov",
+      "objections": [
+        "Tanish operator bor",
+        "Narx baland",
+        "Ishlaringizni ko'rmadim"
+      ],
+      "goal": "portfolioni ko'rsatish uchrashuvi",
+      "persona": "shubhali"
+    },
+    {
+      "key": "bezak-dekor",
+      "category": "tadbir",
+      "soha": "bozor",
+      "title": "Tadbir bezagi",
+      "product": "gul va dekor bilan zal bezash",
+      "price": "6 500 000 so'mdan",
+      "usp": "3D eskiz bepul, jonli gullar",
+      "customer": "yubiley tashkil qilayotgan oila",
+      "objections": [
+        "O'zimiz bezaymiz",
+        "Qimmat",
+        "Rasmdagidek chiqmaydi"
+      ],
+      "goal": "eskiz tayyorlash uchun uchrashuv",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "artist-boshlovchi",
+      "category": "tadbir",
+      "soha": "bozor",
+      "title": "Boshlovchi va artistlar",
+      "product": "to'y boshlovchisi va musiqachilar",
+      "price": "5 000 000 so'm",
+      "usp": "ssenariy kelishiladi, 5 soat",
+      "customer": "to'y tayyorlayotgan kelinning onasi",
+      "objections": [
+        "Tanishimiz boshlovchi",
+        "Narx ko'p",
+        "Bizning didimizga to'g'ri kelmaydi"
+      ],
+      "goal": "uchrashib ssenariyni kelishish",
+      "persona": "yumshoq-lekin-olmaydi"
+    },
+    {
+      "key": "tomchilatib-sugorish",
+      "category": "agro",
+      "soha": "bozor",
+      "title": "Tomchilatib sug'orish",
+      "product": "1 gektar bog' uchun tizim",
+      "price": "32 000 000 so'm, subsidiya bilan",
+      "usp": "suvni 50% tejaydi, o'rnatish bilan",
+      "customer": "olma bog'i egasi fermer",
+      "objections": [
+        "Ariq bilan sug'oramiz",
+        "Qimmat",
+        "Shlanglar tiqilib qoladi"
+      ],
+      "goal": "dalaga mutaxassis yuborish",
+      "persona": "bilagon"
+    },
+    {
+      "key": "issiqxona",
+      "category": "agro",
+      "soha": "bozor",
+      "title": "Issiqxona qurish",
+      "product": "polikarbonat issiqxona, 10 sotix",
+      "price": "120 000 000 so'm",
+      "usp": "isitish tizimi bilan, 1 yil agronom maslahati",
+      "customer": "pomidor yetishtiruvchi dehqon",
+      "objections": [
+        "Plyonka issiqxona arzon",
+        "Qoplashi qancha vaqt",
+        "Gaz qimmat"
+      ],
+      "goal": "loyiha hisob-kitobi uchun uchrashuv",
+      "persona": "bilagon"
+    },
+    {
+      "key": "ogit-urug",
+      "category": "agro",
+      "soha": "bozor",
+      "title": "O'g'it va urug'",
+      "product": "pomidor urug'i va kompleks o'g'it",
+      "price": "1 gektarga to'plam 6 500 000 so'm",
+      "usp": "sertifikatli, agronom bepul maslahat beradi",
+      "customer": "issiqxona egasi",
+      "objections": [
+        "O'tgan yilgi urug'im bor",
+        "Bozorda arzon",
+        "Hosil kafolati yo'q"
+      ],
+      "goal": "dalaga agronom tashrifini belgilash",
+      "persona": "qimmatchi"
+    },
+    {
+      "key": "traktor",
+      "category": "agro",
+      "soha": "bozor",
+      "title": "Mini traktor",
+      "product": "24 ot kuchli mini traktor, lizingda",
+      "price": "oyiga 6 000 000 so'mdan",
+      "usp": "ehtiyot qism omborda, servis bepul 1 yil",
+      "customer": "5 gektarli fermer",
+      "objections": [
+        "Ijaraga olaman",
+        "Lizing foizi baland",
+        "Ehtiyot qismi qimmat"
+      ],
+      "goal": "test haydovga taklif qilish",
+      "persona": "shubhali"
+    },
+    {
+      "key": "veterinar",
+      "category": "agro",
+      "soha": "bozor",
+      "title": "Veterinariya xizmati",
+      "product": "chorva uchun emlash va ko'rik",
+      "price": "1 bosh — 45 000 so'm",
+      "usp": "fermaga chiqib keladi, oylik shartnoma",
+      "customer": "100 bosh qoramol fermasi egasi",
+      "objections": [
+        "O'zim emlayman",
+        "Kasallik yo'q",
+        "Narx ko'p"
+      ],
+      "goal": "fermaga ko'rik kunini belgilash",
+      "persona": "bandman"
+    }
+  ]
 }

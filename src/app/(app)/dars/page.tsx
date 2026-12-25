@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getMessages } from "@/i18n";
 import { PageShell, Card, ProgressBar, Badge, Button, AppLoading, Reveal } from "@/components/ui";
 import { useAuthGate } from "@/lib/useAuthGate";
+import { TrackNichePicker } from "@/components/dars/TrackNichePicker";
 import {
   CURRICULUM,
   lessonProgress,
@@ -105,10 +106,11 @@ export default function DarsPage() {
 
   return (
     <PageShell title={t.dars.title} lead={t.dars.subtitle}>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <span className="text-sm text-muted">
           {stars.earned}/{stars.total} {t.dars.starsTotal}
         </span>
+        <TrackNichePicker />
       </div>
 
       {weak && (
