@@ -1,0 +1,18 @@
+/* Sotibkor brend tokenlari v1.0 — src/app/globals.css ga mos nomlar */
+:root, :root[data-theme="light"] {
+  --bg: #ECECEF; --surface: #FFFFFF; --surface-2: #F5F5F7;
+  --fg: #0B0B0D; --muted: #5F5F68; --faint: #6E6E77; --border: #D9D9DE; --hair: rgba(11,11,13,.07);
+  --ink: #0B0B0D; --on-ink: #F6F6F8; --on-ink-muted: #9A9AA3;
+  --accent: #2EE27F; --accent-ink: #0B0B0D; --accent-text: #0A7A43; --accent-soft: #DDF9E9;
+  --good: #2EE27F; --warn: #F2B23A; --bad: #E5484D; --bad-text: #B42318; --live: #E5484D; --ring: #2F7BFF;
+  --r-card: 28px; --r-lg: 20px; --r-pill: 999px;
+  --font-display: "Onest", system-ui, sans-serif; --font-text: "Inter", system-ui, sans-serif; --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.2,.7,.2,1); --t-fast: 160ms; --t: 240ms; --t-slow: 420ms;
+}
+:root[data-theme="dark"] {
+  --bg: #0B0B0D; --surface: #1A1A1E; --surface-2: #232328;
+  --fg: #F3F3F6; --muted: #9A9AA3; --faint: #8A8A93; --border: rgba(255,255,255,.12); --hair: rgba(255,255,255,.08);
+  --ink: #F3F3F6; --on-ink: #0B0B0D; --on-ink-muted: #55555E;
+  --accent: #2EE27F; --accent-ink: #0B0B0D; --accent-text: #2EE27F; --accent-soft: rgba(46,226,127,.14);
+  --good: #2EE27F; --warn: #F2B23A; --bad: #FF5A5C; --bad-text: #FF8486; --live: #FF5A5C; --ring: #5B9DFF;
+}

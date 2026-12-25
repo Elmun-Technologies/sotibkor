@@ -55,8 +55,9 @@ const config: Config = {
         soft: "var(--shadow-soft)",
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "Arial", "Helvetica", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        sans: ["var(--font-text)", "Arial", "Helvetica", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-text)", "Arial", "sans-serif"],
+        mono: ["var(--font-data)", "ui-monospace", "monospace"],
       },
     },
   },

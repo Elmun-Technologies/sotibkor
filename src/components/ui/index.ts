@@ -31,3 +31,4 @@ export { EmptyState } from "./Illustration";
 export { SampleDataNotice } from "./SampleDataNotice";
 export { Reveal } from "./Reveal";
 export type { RevealProps } from "./Reveal";
+export { UnlockCelebration } from "./UnlockCelebration";
