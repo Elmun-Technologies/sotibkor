@@ -18,19 +18,6 @@ const U = t.dars.units as Record<string, { title: string; desc: string }>;
 const L = t.dars.lessons as Record<string, { title: string; desc: string }>;
 const FOCUS = t.etirozlar.types as Record<string, string>;
 
-function lessonHref(l: Lesson): string {
-  const q = new URLSearchParams({
-    soha: l.soha,
-    persona: l.persona,
-    level: String(l.level),
-    rejim: l.rejim,
-    // Trener yakunda natijani shu darsga yozadi (progress / keyingi dars ochilishi).
-    lesson: l.id,
-  });
-  if (l.focus) q.set("focus", l.focus);
-  return `/trener?${q.toString()}`;
-}
-
 function Stars({ n, max }: { n: number; max: number }) {
   return (
     <span
@@ -68,7 +55,8 @@ function LessonRow({ lesson, index }: { lesson: Lesson; index: number }) {
             <p className="font-semibold tracking-tight text-foreground">
               {meta.title}
             </p>
-            {lesson.focus && (
+            {lesson.kind === "exam" && <Badge tone="muted">{t.dars.exam}</Badge>}
+            {lesson.focus && lesson.kind !== "exam" && (
               <Badge tone="muted">{FOCUS[lesson.focus] ?? lesson.focus}</Badge>
             )}
           </div>
@@ -86,7 +74,7 @@ function LessonRow({ lesson, index }: { lesson: Lesson; index: number }) {
         </div>
         {unlocked ? (
           <Button
-            href={lessonHref(lesson)}
+            href={`/dars/${lesson.id}`}
             variant={cta.variant}
             className="shrink-0"
           >
@@ -136,7 +124,7 @@ export default function DarsPage() {
               </p>
             </div>
           </div>
-          <Link href={lessonHref(weak)} className="shrink-0">
+          <Link href={`/dars/${weak.id}`} className="shrink-0">
             <span className="inline-flex items-center justify-center rounded-full bg-[color:var(--on-ink)] px-6 py-3 text-sm font-medium text-[color:var(--ink)] transition hover:opacity-90">
               {t.dars.weakCta}
             </span>

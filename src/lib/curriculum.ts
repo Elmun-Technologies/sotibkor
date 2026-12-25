@@ -16,6 +16,8 @@ export interface Lesson {
   rejim: RejimKey;
   /** Fokus e'tiroz turi (targetlangan mashq). */
   focus?: ObjectionType;
+  /** Daraja imtihoni: nazariya va test yo'q, faqat qiyinroq qo'ng'iroq. */
+  kind?: "exam";
 }
 
 export interface Unit {
@@ -29,92 +31,65 @@ export interface LessonProgress {
   maxStars: number;
   score: number | null; // oxirgi ball 0..100
   timeSec: number;
+  /** Testdagi eng yaxshi to'g'ri javoblar soni (imtihonda null). */
+  quiz: number | null;
+  passed: boolean;
 }
 
-/** 3 unit × 3 dars — asoslardan ustalikkacha. */
+const L = (
+  id: string,
+  soha: SohaKey,
+  persona: PersonaKey,
+  level: number,
+  rejim: RejimKey,
+  focus?: ObjectionType,
+): Lesson => ({ id, soha, persona, level, rejim, ...(focus ? { focus } : {}) });
+
+const EXAM = (id: string, soha: SohaKey, persona: PersonaKey, level: number, rejim: RejimKey, focus?: ObjectionType): Lesson => ({
+  ...L(id, soha, persona, level, rejim, focus),
+  kind: "exam",
+});
+
+/**
+ * 4 daraja × (darslar + daraja imtihoni) — typing.com kabi ketma-ketlik.
+ * Eski dars id'lari saqlangan (localStorage progressi yo'qolmasin).
+ * Nazariya, misol va test matnlari i18n'da: dars.json → lessons.<id>.
+ */
 export const CURRICULUM: Unit[] = [
   {
     id: "asoslar",
     lessons: [
-      {
-        id: "ochilish",
-        soha: "mebel",
-        persona: "yumshoq-lekin-olmaydi",
-        level: 1,
-        rejim: "qongiroq",
-      },
-      {
-        id: "ehtiyoj",
-        soha: "telekom",
-        persona: "bandman",
-        level: 2,
-        rejim: "qongiroq",
-      },
-      {
-        id: "birinchi_otkaz",
-        soha: "mebel",
-        persona: "qimmatchi",
-        level: 2,
-        rejim: "qongiroq",
-        focus: "narx",
-      },
+      L("ochilish", "mebel", "yumshoq-lekin-olmaydi", 1, "qongiroq"),
+      L("ehtiyoj", "telekom", "bandman", 2, "qongiroq"),
+      L("birinchi_otkaz", "mebel", "qimmatchi", 2, "qongiroq", "narx"),
+      EXAM("imtihon_asoslar", "mebel", "qimmatchi", 3, "qongiroq"),
     ],
   },
   {
     id: "etirozlar",
     lessons: [
-      {
-        id: "narx_etirozi",
-        soha: "bozor",
-        persona: "qimmatchi",
-        level: 3,
-        rejim: "yuzma_yuz",
-        focus: "narx",
-      },
-      {
-        id: "ishonch_etirozi",
-        soha: "bank",
-        persona: "shubhali",
-        level: 3,
-        rejim: "qongiroq",
-        focus: "ishonch",
-      },
-      {
-        id: "vaqt_etirozi",
-        soha: "fmcg",
-        persona: "bandman",
-        level: 3,
-        rejim: "qongiroq",
-        focus: "vaqt",
-      },
+      L("narx_etirozi", "bozor", "qimmatchi", 3, "yuzma_yuz", "narx"),
+      L("ishonch_etirozi", "bank", "shubhali", 3, "qongiroq", "ishonch"),
+      L("vaqt_etirozi", "fmcg", "bandman", 3, "qongiroq", "vaqt"),
+      L("qaror_etirozi", "mebel", "yumshoq-lekin-olmaydi", 3, "yuzma_yuz", "qaror"),
+      EXAM("imtihon_etirozlar", "bank", "shubhali", 4, "qongiroq"),
+    ],
+  },
+  {
+    id: "yopish",
+    lessons: [
+      L("keyingi_qadam", "kochmas", "bandman", 4, "qongiroq"),
+      L("yopish", "kochmas", "yumshoq-lekin-olmaydi", 5, "yuzma_yuz", "qaror"),
+      EXAM("imtihon_yopish", "talim", "yumshoq-lekin-olmaydi", 5, "qongiroq", "qaror"),
     ],
   },
   {
     id: "ustalik",
     lessons: [
-      {
-        id: "bilagon_mijoz",
-        soha: "talim",
-        persona: "bilagon",
-        level: 4,
-        rejim: "qongiroq",
-      },
-      {
-        id: "aralash_savdo",
-        soha: "kochmas",
-        persona: "qimmatchi",
-        level: 5,
-        rejim: "yuzma_yuz",
-        focus: "qaror",
-      },
-      {
-        id: "yopish",
-        soha: "kochmas",
-        persona: "yumshoq-lekin-olmaydi",
-        level: 6,
-        rejim: "yuzma_yuz",
-        focus: "qaror",
-      },
+      L("bilagon_mijoz", "talim", "bilagon", 4, "qongiroq"),
+      L("aralash_savdo", "kochmas", "qimmatchi", 5, "yuzma_yuz", "qaror"),
+      L("b2b_qaror", "bozor", "bilagon", 5, "qongiroq", "raqobat"),
+      EXAM("imtihon_ustalik", "bozor", "bilagon", 6, "qongiroq"),
     ],
   },
 ];
@@ -139,16 +114,21 @@ export interface LessonRecord {
   last: number;
   /** Jami mashq vaqti (soniya). */
   timeSec: number;
+  /** Testdagi eng yaxshi to'g'ri javoblar soni. */
+  quiz?: number;
 }
 export type LessonStore = Record<string, LessonRecord>;
 
 const LESSON_KEY = "sotibkor_lessons";
-/** Dars "o'tilgan" hisoblanadigan minimal ball. */
-export const LESSON_PASS_SCORE = 50;
+/** Mashq "o'tilgan" hisoblanadigan minimal ball (reja: 75). */
+export const LESSON_PASS_SCORE = 75;
+/** Testdagi savollar soni va o'tish uchun kerakli to'g'ri javoblar. */
+export const QUIZ_SIZE = 3;
+export const QUIZ_PASS = 2;
 
 export function starsForScore(score: number): number {
-  if (score >= 85) return 3;
-  if (score >= 70) return 2;
+  if (score >= 93) return 3;
+  if (score >= 85) return 2;
   if (score >= LESSON_PASS_SCORE) return 1;
   return 0;
 }
@@ -177,10 +157,15 @@ export function recordLessonResult(
   const prev = store[lessonId];
   const total = Math.max(0, Math.min(100, Math.round(score)));
   store[lessonId] = {
+    ...prev,
     best: Math.max(prev?.best ?? 0, total),
     last: total,
     timeSec: (prev?.timeSec ?? 0) + Math.max(0, Math.round(durationSec)),
   };
+  writeStore(store);
+}
+
+function writeStore(store: LessonStore): void {
   try {
     window.localStorage.setItem(LESSON_KEY, JSON.stringify(store));
   } catch {
@@ -188,22 +173,56 @@ export function recordLessonResult(
   }
 }
 
+/** Dars sahifasidagi test natijasi (eng yaxshisi saqlanadi). */
+export function recordQuizResult(lessonId: string, correct: number): void {
+  const lesson = findLesson(lessonId);
+  if (typeof window === "undefined" || !lesson || lesson.kind === "exam") return;
+  const store = readLessonStore();
+  const prev = store[lessonId];
+  const c = Math.max(0, Math.min(QUIZ_SIZE, Math.round(correct)));
+  store[lessonId] = {
+    best: prev?.best ?? 0,
+    last: prev?.last ?? 0,
+    timeSec: prev?.timeSec ?? 0,
+    quiz: Math.max(prev?.quiz ?? 0, c),
+  };
+  writeStore(store);
+}
+
+/** Dars o'tildimi: mashqda ≥ 75 va (imtihon bo'lmasa) testda ≥ 2/3. */
+export function isLessonPassed(id: string, store: LessonStore = readLessonStore()): boolean {
+  const lesson = findLesson(id);
+  const rec = store[id];
+  if (!lesson || !rec) return false;
+  const practiceOk = typeof rec.best === "number" && rec.best >= LESSON_PASS_SCORE;
+  if (lesson.kind === "exam") return practiceOk;
+  return practiceOk && (rec.quiz ?? 0) >= QUIZ_PASS;
+}
+
 export function lessonProgress(
   id: string,
   store: LessonStore = readLessonStore(),
 ): LessonProgress {
   const rec = store[id];
-  if (!rec || typeof rec.best !== "number") {
-    return { completion: 0, stars: 0, maxStars: 3, score: null, timeSec: 0 };
+  const exam = findLesson(id)?.kind === "exam";
+  const quiz = exam ? null : (rec?.quiz ?? 0);
+  if (!rec) {
+    return { completion: 0, stars: 0, maxStars: 3, score: null, timeSec: 0, quiz: exam ? null : 0, passed: false };
   }
-  const passed = rec.best >= LESSON_PASS_SCORE;
+  const best = typeof rec.best === "number" ? rec.best : 0;
+  const passed = isLessonPassed(id, store);
+  // Imtihon: faqat ball. Dars: test 30% + mashq 70% (o'tmaguncha 100 ga yetmaydi).
+  const practicePart = Math.min(1, best / LESSON_PASS_SCORE);
+  const quizPart = quiz === null ? 0 : Math.min(1, quiz / QUIZ_PASS);
+  const raw = exam ? practicePart : quizPart * 0.3 + practicePart * 0.7;
   return {
-    // O'tilmagan urinish: progress ball bo'yicha (100 ga yetmaydi).
-    completion: passed ? 100 : Math.min(99, Math.max(1, rec.best)),
-    stars: starsForScore(rec.best),
+    completion: passed ? 100 : Math.min(99, Math.round(raw * 100)),
+    stars: starsForScore(best),
     maxStars: 3,
-    score: typeof rec.last === "number" ? rec.last : rec.best,
+    score: rec.last > 0 ? rec.last : best > 0 ? best : null,
     timeSec: typeof rec.timeSec === "number" ? rec.timeSec : 0,
+    quiz,
+    passed,
   };
 }
 
@@ -215,7 +234,24 @@ export function isLessonUnlocked(
   const idx = ALL_LESSONS.findIndex((l) => l.id === lessonId);
   if (idx <= 0) return true;
   const prev = ALL_LESSONS[idx - 1];
-  return lessonProgress(prev.id, store).completion >= 100;
+  return isLessonPassed(prev.id, store);
+}
+
+/** Keyingi dars (kurs tartibida) yoki oxirgisi bo'lsa null. */
+export function nextLesson(id: string): Lesson | null {
+  const idx = ALL_LESSONS.findIndex((l) => l.id === id);
+  return idx >= 0 && idx < ALL_LESSONS.length - 1 ? ALL_LESSONS[idx + 1] : null;
+}
+
+export function unitOf(id: string): Unit | undefined {
+  return CURRICULUM.find((u) => u.lessons.some((l) => l.id === id));
+}
+
+/** O'tilgan darajalar (imtihoni o'tilgan unit'lar) — sertifikat va portfolio uchun. */
+export function passedUnits(store: LessonStore = readLessonStore()): string[] {
+  return CURRICULUM.filter((u) =>
+    u.lessons.some((l) => l.kind === "exam" && isLessonPassed(l.id, store)),
+  ).map((u) => u.id);
 }
 
 export function curriculumStars(store: LessonStore = readLessonStore()): {
@@ -230,4 +266,17 @@ export function curriculumStars(store: LessonStore = readLessonStore()): {
     total += p.maxStars;
   }
   return { earned, total };
+}
+
+/** Trener havolasi: dars parametrlari + natija shu darsga yoziladi. */
+export function lessonTrainerHref(l: Lesson): string {
+  const q = new URLSearchParams({
+    soha: l.soha,
+    persona: l.persona,
+    level: String(l.level),
+    rejim: l.rejim,
+    lesson: l.id,
+  });
+  if (l.focus) q.set("focus", l.focus);
+  return `/trener?${q.toString()}`;
 }
