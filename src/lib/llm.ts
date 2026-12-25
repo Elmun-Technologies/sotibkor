@@ -12,6 +12,8 @@ import OpenAI from "openai";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { PERSONALAR, type PersonaKey } from "./content";
+import { tokenCostMicros } from "./aiCost";
+import { recordAiUsage, type AiKind, type AiUsageMeta } from "./db/aiUsage";
 
 /** Latency byudjeti uchun kichik/tez model; sifat kerak bo'lsa OPENAI_MODEL=gpt-4o. */
 const DEFAULT_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
@@ -88,7 +90,24 @@ function logUsage(
       }
     | null
     | undefined,
+  meta?: AiUsageMeta,
 ): void {
+  if (meta && usage) {
+    const input = usage.prompt_tokens ?? 0;
+    const cached = usage.prompt_tokens_details?.cached_tokens ?? 0;
+    const output = usage.completion_tokens ?? 0;
+    recordAiUsage({
+      ...meta,
+      kind: (["persona", "score"].includes(label) ? label : "complete") as AiKind,
+      provider: "openai",
+      model,
+      inputTokens: input,
+      cachedTokens: cached,
+      outputTokens: output,
+      costMicros: tokenCostMicros(model, { input, cached, output }),
+      latencyMs: Date.now() - startedAt,
+    });
+  }
   const parts = [
     `[llm] ${label}`,
     `model=${model}`,
@@ -123,6 +142,8 @@ export async function* streamPersona(opts: {
   maxTokens?: number;
   /** Klient uzilsa (barge-in, sahifadan chiqish) OpenAI generatsiyasi ham to'xtaydi. */
   signal?: AbortSignal;
+  /** Xarajatni kimga yozish (ai_usage). */
+  usage?: AiUsageMeta;
 }): AsyncGenerator<string, void, unknown> {
   const openai = getClient();
   const model = opts.model ?? DEFAULT_MODEL;
@@ -159,7 +180,7 @@ export async function* streamPersona(opts: {
       }
     }
   } finally {
-    logUsage("persona", model, startedAt, firstTokenAt, usage);
+    logUsage("persona", model, startedAt, firstTokenAt, usage, opts.usage);
   }
 }
 
@@ -213,6 +234,7 @@ export async function completeOnce(opts: {
   json?: boolean;
   temperature?: number;
   label?: string;
+  usage?: AiUsageMeta;
 }): Promise<string> {
   const openai = getClient();
   const model = opts.model ?? DEFAULT_MODEL;
@@ -238,6 +260,6 @@ export async function completeOnce(opts: {
       { maxRetries: 0, timeout: COMPLETE_TIMEOUT_MS }),
     "completeOnce",
   );
-  logUsage(opts.label ?? "complete", model, startedAt, null, res.usage);
+  logUsage(opts.label ?? "complete", model, startedAt, null, res.usage, opts.usage);
   return res.choices[0]?.message?.content ?? "";
 }

@@ -95,6 +95,8 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 
 6. 🟡 **Admin panel va o'z analitikamiz** — `/admin` (faqat `ADMIN_EMAILS`): umumiy (KPI, kunlik grafik, voronka va eng katta yo'qotish), trafik va UTM (source/medium/campaign/content/term, birinchi va oxirgi tashrif, referrer, kirish sahifasi, qurilma), talab (funksiyalar, sohalar, darslar, mijoz turlari; yuqori/past talab), foydalanuvchilar (kogorta, jadval), kompaniyalar va jamoalar, daromad (MRR, ARR, ARPU, tarif/kanal/soha/kompaniya bo'yicha, qo'lda to'lov kiritish), ma'lumotlar qanday yig'ilishi. PostHog/GA/Metrika kerak emas. Migratsiya 0008, hujjat [ANALYTICS.md](ANALYTICS.md). Server hisobi: [SERVER.md](SERVER.md).
 
+8. 🟡 **Arzon model va xarajat hisobi** — persona uchun standart Claude Haiku 5.5 (`LLM_PROVIDER=anthropic`), fikrlash o'chiq (tez birinchi token); har AI so'rovi narxi `ai_usage`da, admin'da yalpi marja. Real kalit bilan sifat va tezlikni sinash kerak.
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).
