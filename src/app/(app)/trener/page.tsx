@@ -557,6 +557,7 @@ export default function TrenerPage() {
             fokus: focus ?? undefined,
             ownProduct: activeOwnProduct ?? undefined,
             scenario: scenario ?? undefined,
+            lesson: lessonRef.current ?? undefined,
             // Server 60 replikadan uzunini rad etadi — persona uchun oxirgi
             // kontekst yetarli.
             history: history.slice(-CHAT_CONTEXT_TURNS),
@@ -791,6 +792,7 @@ export default function TrenerPage() {
           fokus: focus ?? undefined,
           ownProduct: activeOwnProduct ?? undefined,
             scenario: scenario ?? undefined,
+          lesson: lessonRef.current ?? undefined,
           transcript,
           sessionId: sessionId ?? undefined,
         }),

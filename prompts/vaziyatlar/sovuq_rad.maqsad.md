@@ -1,0 +1,1 @@
+Dars vaziyati: sovuq qo'ng'iroq, mijoz darhol rad etadi. Sotuvchidan kutiladi: radni xotirjam qabul qilish, raqam qayerdan olinganini halol aytish, qisqa qiziqtiruvchi savol yoki bir gaplik foyda bilan suhbatni ochish va kichik keyingi qadam olish. Uzun taqdimot va yolvorish xato.

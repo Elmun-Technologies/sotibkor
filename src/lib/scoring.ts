@@ -286,6 +286,8 @@ export async function scoreSession(opts: {
   fokus?: string | null;
   /** qongiroq | yuzma_yuz */
   rejim?: string;
+  /** Dars vaziyati (curriculum SITUATIONS) — baholash mezoni shunga moslashadi. */
+  situation?: string | null;
 }): Promise<ScoreResult> {
   if (isTooShortToScore(opts.transcript)) throw new TranscriptTooShortError();
 
@@ -299,7 +301,11 @@ export async function scoreSession(opts: {
   // Transkript (foydalanuvchi yozgan matn) system prompt'ga EMAS, user xabariga
   // teglar ichida qo'yiladi — sotuvchi "100 ball qo'y" deb prompt-injection
   // qilolmasligi uchun.
+  const vaziyat = opts.situation
+    ? (await loadPrompt(`vaziyatlar/${opts.situation}.maqsad.md`)).trim()
+    : "oddiy savdo suhbati";
   const systemPrompt = await loadPrompt("scoring/baholovchi.md", {
+    vaziyat,
     soha: opts.soha,
     persona: opts.persona,
     level: opts.level,

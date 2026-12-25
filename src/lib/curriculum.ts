@@ -18,6 +18,18 @@ export interface Lesson {
   focus?: ObjectionType;
   /** Daraja imtihoni: nazariya va test yo'q, faqat qiyinroq qo'ng'iroq. */
   kind?: "exam";
+  /** Maxsus dars vaziyati (kotib, norozi mijoz...) — prompts/vaziyatlar/<key>.md. */
+  situation?: SituationKey;
+}
+
+/** Dars vaziyatlari: persona promptiga va baholovchiga qo'shiladi (allowlist). */
+export const SITUATIONS = ["kotib", "qayta_qongiroq", "sovuq_rad", "shikoyat", "qoshimcha_sotuv", "tavsiya"] as const;
+export type SituationKey = (typeof SITUATIONS)[number];
+
+/** Dars id'sidan vaziyat (server: so'rovdagi `lesson` faqat shu orqali ishlatiladi). */
+export function lessonSituation(lessonId: unknown): SituationKey | null {
+  if (typeof lessonId !== "string") return null;
+  return findLesson(lessonId)?.situation ?? null;
 }
 
 export interface Unit {
@@ -50,9 +62,13 @@ const EXAM = (id: string, soha: SohaKey, persona: PersonaKey, level: number, rej
   kind: "exam",
 });
 
+/** Vaziyatli dars (yoki imtihon). */
+const S = (lesson: Lesson, situation: SituationKey): Lesson => ({ ...lesson, situation });
+
 /**
- * 4 daraja × (darslar + daraja imtihoni) — typing.com kabi ketma-ketlik.
- * Eski dars id'lari saqlangan (localStorage progressi yo'qolmasin).
+ * 7 daraja × (darslar + daraja imtihoni) — typing.com kabi ketma-ketlik.
+ * Eski dars id'lari saqlangan (localStorage progressi yo'qolmasin); o'tilgan
+ * dars yangi bo'lim qo'shilsa ham ochiq qoladi (isLessonUnlocked).
  * Nazariya, misol va test matnlari i18n'da: dars.json → lessons.<id>.
  */
 export const CURRICULUM: Unit[] = [
@@ -63,6 +79,15 @@ export const CURRICULUM: Unit[] = [
       L("ehtiyoj", "telekom", "bandman", 2, "qongiroq"),
       L("birinchi_otkaz", "mebel", "qimmatchi", 2, "qongiroq", "narx"),
       EXAM("imtihon_asoslar", "mebel", "qimmatchi", 3, "qongiroq"),
+    ],
+  },
+  {
+    id: "prezentatsiya",
+    lessons: [
+      L("xususiyat_foyda", "telekom", "shubhali", 2, "qongiroq", "ehtiyoj"),
+      L("savol_bilan_taqdimot", "mebel", "bilagon", 3, "yuzma_yuz", "ehtiyoj"),
+      L("raqobatchi_solishtirish", "bank", "bilagon", 3, "qongiroq", "raqobat"),
+      EXAM("imtihon_prezentatsiya", "fmcg", "shubhali", 3, "qongiroq", "ehtiyoj"),
     ],
   },
   {
@@ -81,6 +106,24 @@ export const CURRICULUM: Unit[] = [
       L("keyingi_qadam", "kochmas", "bandman", 4, "qongiroq"),
       L("yopish", "kochmas", "yumshoq-lekin-olmaydi", 5, "yuzma_yuz", "qaror"),
       EXAM("imtihon_yopish", "talim", "yumshoq-lekin-olmaydi", 5, "qongiroq", "qaror"),
+    ],
+  },
+  {
+    id: "telefon",
+    lessons: [
+      S(L("kotibdan_otish", "bozor", "bandman", 3, "qongiroq"), "kotib"),
+      S(L("sovuq_rad", "telekom", "bandman", 4, "qongiroq", "ehtiyoj"), "sovuq_rad"),
+      S(L("qayta_qongiroq", "mebel", "yumshoq-lekin-olmaydi", 3, "qongiroq", "vaqt"), "qayta_qongiroq"),
+      S(EXAM("imtihon_telefon", "fmcg", "bandman", 4, "qongiroq"), "kotib"),
+    ],
+  },
+  {
+    id: "mijoz",
+    lessons: [
+      S(L("norozi_mijoz", "mebel", "shubhali", 3, "yuzma_yuz", "ishonch"), "shikoyat"),
+      S(L("qoshimcha_sotuv", "bozor", "qimmatchi", 3, "yuzma_yuz", "narx"), "qoshimcha_sotuv"),
+      S(L("tavsiya_sorash", "talim", "yumshoq-lekin-olmaydi", 2, "qongiroq"), "tavsiya"),
+      S(EXAM("imtihon_mijoz", "kochmas", "qimmatchi", 5, "yuzma_yuz", "ishonch"), "shikoyat"),
     ],
   },
   {
@@ -233,6 +276,7 @@ export function isLessonUnlocked(
 ): boolean {
   const idx = ALL_LESSONS.findIndex((l) => l.id === lessonId);
   if (idx <= 0) return true;
+  if (isLessonPassed(lessonId, store)) return true;
   const prev = ALL_LESSONS[idx - 1];
   return isLessonPassed(prev.id, store);
 }

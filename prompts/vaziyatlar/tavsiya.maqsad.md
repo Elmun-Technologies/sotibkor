@@ -1,0 +1,1 @@
+Dars vaziyati: mamnun mijozdan tavsiya (referal) yoki sharh so'rash. Sotuvchidan kutiladi: avval natijani mijozning o'z og'zidan eshitish, aniq kimlarni so'rayotganini aytish, mijoz uchun oson yo'l berish va rahmat aytish. Mijoz bir kishi yoki sharhga rozi bo'lsa "closed" true. To'g'ridan-to'g'ri raqam talab qilish xato.
