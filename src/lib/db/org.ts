@@ -1,7 +1,7 @@
 /** Ish beruvchi paneli RPC'lari (service key, faqat server; actor sessiyadan). */
 
 import { getSupabase } from "./client";
-import type { OrgInvite, OrgReport } from "@/lib/org";
+import type { MemberSales, OrgInvite, OrgReport } from "@/lib/org";
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T | null> {
   const db = getSupabase();
@@ -39,5 +39,13 @@ export const setMemberTeam = (actor: string, member: string, teamId: string | nu
 
 export const setMemberRole = (actor: string, member: string, role: "manager" | "member") =>
   rpc<boolean>("org_set_member_role", { p_actor: actor, p_member: member, p_role: role });
+
+export const getMemberSales = (actor: string) => rpc<MemberSales[]>("org_member_sales", { p_actor: actor });
+
+export const attestSales = (actor: string, member: string) =>
+  rpc<unknown>("org_attest_sales", { p_actor: actor, p_member: member });
+
+export const revokeAttestation = (actor: string, member: string) =>
+  rpc<boolean>("org_attest_revoke", { p_actor: actor, p_member: member });
 
 export const createTeam = (actor: string, name: string) => rpc<string>("org_team_create", { p_actor: actor, p_name: name });

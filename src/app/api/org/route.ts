@@ -7,9 +7,9 @@
 
 import { NextRequest } from "next/server";
 import { readJsonBody } from "@/lib/http";
-import { parsePeriod } from "@/lib/org";
+import { parsePeriod, withSales } from "@/lib/org";
 import { clean, orgFailure, orgGuard } from "@/lib/orgApi";
-import { createOrg, getOrgReport, leaveOrg } from "@/lib/db/org";
+import { createOrg, getMemberSales, getOrgReport, leaveOrg } from "@/lib/db/org";
 import { trackServer } from "@/lib/analytics/server";
 
 export const runtime = "nodejs";
@@ -20,6 +20,11 @@ export async function GET(req: NextRequest) {
   const days = parsePeriod(req.nextUrl.searchParams.get("days"));
   try {
     const report = await getOrgReport(g.userId, new Date(Date.now() - days * 86_400_000));
+    if (report?.manager && report.members) {
+      // 0012 qo'llanmagan bo'lsa savdo ustuni bo'sh qoladi, panel ishlayveradi.
+      const sales = await getMemberSales(g.userId).catch(() => null);
+      if (sales) report.members = withSales(report.members, sales);
+    }
     return Response.json({ report, days }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     return orgFailure("GET", err);

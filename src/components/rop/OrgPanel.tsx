@@ -359,7 +359,7 @@ function Manager({
 
       <Card className="overflow-x-auto p-0">
         <h3 className="px-4 pt-4 text-base font-semibold text-foreground">{o.membersTitle}</h3>
-        <table className="mt-2 w-full min-w-[760px] text-left text-sm">
+        <table className="mt-2 w-full min-w-[900px] text-left text-sm">
           <thead className="text-xs text-muted">
             <tr className="border-b border-hair">
               <th className="px-4 py-3 font-medium">{o.colName}</th>
@@ -367,6 +367,7 @@ function Manager({
               <th className="px-3 py-3 text-right font-medium">{o.colFinished}</th>
               <th className="px-3 py-3 text-right font-medium">{o.colAvg}</th>
               <th className="px-3 py-3 text-right font-medium">{o.colBest}</th>
+              <th className="px-3 py-3 font-medium">{o.colSales}</th>
               <th className="px-3 py-3 font-medium">{o.colLast}</th>
               <th className="px-3 py-3 font-medium">{o.colActions}</th>
             </tr>
@@ -379,6 +380,48 @@ function Manager({
         </table>
       </Card>
     </section>
+  );
+}
+
+function SalesCell({
+  m,
+  busy,
+  act,
+}: {
+  m: OrgMember;
+  busy: boolean;
+  act: (url: string, init: RequestInit) => Promise<boolean>;
+}) {
+  const s = m.sales;
+  if (!s) return <span className="text-muted">—</span>;
+  const value = o.salesValue.replace("{deals}", String(s.deals ?? "—")).replace("{customers}", String(s.customers ?? "—"));
+  const attest = () => {
+    const msg = o.attestConfirm
+      .replace("{name}", m.name)
+      .replace("{value}", value)
+      .replace("{period}", s.period ? ` (${s.period})` : "");
+    if (window.confirm(msg)) void act("/api/org/attest", { method: "POST", body: JSON.stringify({ memberId: m.id }) });
+  };
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="tabular-nums text-foreground">{value}</span>
+      {s.attestedCurrent ? (
+        <span className="flex items-center gap-2 text-xs">
+          <span className="text-[color:var(--good)]">✓ {o.attested}</span>
+          <button
+            className="text-muted hover:text-foreground"
+            disabled={busy}
+            onClick={() => void act(`/api/org/attest?id=${m.id}`, { method: "DELETE" })}
+          >
+            {o.attestRevoke}
+          </button>
+        </span>
+      ) : (
+        <button className="self-start text-xs underline underline-offset-2" disabled={busy} onClick={attest}>
+          {s.attestedAt ? o.attestStale : o.attest}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -429,6 +472,9 @@ function MemberRow({
       <td className="px-3 py-3 text-right tabular-nums">{m.finished}</td>
       <td className="px-3 py-3 text-right tabular-nums">{m.finished ? m.avg : "—"}</td>
       <td className="px-3 py-3 text-right tabular-nums">{m.best ?? "—"}</td>
+      <td className="px-3 py-3">
+        <SalesCell m={m} busy={busy} act={act} />
+      </td>
       <td className="px-3 py-3 text-muted">{fmtDate(m.lastActive)}</td>
       <td className="px-3 py-3">
         <div className="flex flex-wrap justify-end gap-2">

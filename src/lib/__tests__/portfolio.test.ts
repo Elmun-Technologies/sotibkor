@@ -54,3 +54,27 @@ describe("portfolio", () => {
     expect(isPortfolioSlug("../etc")).toBe(false);
   });
 });
+
+describe("portfolio verification", () => {
+  it("verifies a unit only when its exam was passed on the platform", async () => {
+    const { CURRICULUM } = await import("@/lib/curriculum");
+    const unit = CURRICULUM[0];
+    const exam = unit.lessons.find((l) => l.kind === "exam")!;
+    const row = (total: number, level = exam.level, persona: string = exam.persona) => ({
+      soha: exam.soha, persona, level, status: "finished", started_at: "2026-12-20T10:00:00Z",
+      scores: { total, strengths: [] },
+    });
+    expect(computeVerifiedStats([row(74)]).verifiedUnits).toEqual([]);
+    expect(computeVerifiedStats([row(90, exam.level, "boshqa")]).verifiedUnits).toEqual([]);
+    expect(computeVerifiedStats([row(80)]).verifiedUnits).toContain(unit.id);
+  });
+
+  it("shows an employer attestation only while the figures are unchanged", async () => {
+    const { currentAttestation } = await import("@/lib/portfolio");
+    const sales = { deals: 40, customers: 300, period: "2026", products: "filtr" };
+    const att = { org_name: "Filtr Savdo", deals: 40, customers: 300, period: "2026", attested_at: "2026-12-25T00:00:00Z" };
+    expect(currentAttestation(att, sales)).toEqual({ orgName: "Filtr Savdo", attestedAt: att.attested_at });
+    expect(currentAttestation(att, { ...sales, deals: 90 })).toBeNull();
+    expect(currentAttestation(null, sales)).toBeNull();
+  });
+});

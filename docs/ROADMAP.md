@@ -97,6 +97,8 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 
 7. 🟡 **Ish beruvchi paneli** — `/rop`da haqiqiy kompaniya: yaratish, taklif havolasi (`/taklif/<kod>`, rozilik sahifasi bilan), jamoalar, xodimni jamoaga o'tkazish, egasi menejer tayinlaydi, xodimni chiqarish. Har xodim bo'yicha davr (7/30/90 kun) natijalari: tugatilgan suhbat, o'rtacha va eng yaxshi ball, voronka bosqichlari, oxirgi faollik, mashq qilmayotganlar, ochiq portfolio havolasi. Ish beruvchi suhbat matnlarini ko'rmaydi. Huquq `users.org_role`da (foydalanuvchi o'zgartira olmaydi). Migratsiya 0011, `/api/org/*`. Baza ulanmagan bo'lsa demo qoladi.
 
+8. 🟡 **Portfolio tasdig'i** — kurs bo'limi platformada imtihon topshirilganda o'zi tasdiqlanadi (shu soha, mijoz turi va darajada 75+ ball, server `sessions`+`scores`dan), qolganlari "sotuvchi ma'lumoti". Savdo raqamlarini kompaniya rahbari panelda tasdiqlaydi (migratsiya 0012): ochiq sahifada "{kompaniya} tasdiqlagan" belgisi, sotuvchi raqamni o'zgartirsa tasdiq yo'qoladi.
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).

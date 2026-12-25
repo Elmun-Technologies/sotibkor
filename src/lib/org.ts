@@ -27,6 +27,22 @@ export interface OrgMember {
   lastActive: string | null;
   funnel: Record<FunnelStage, number>;
   portfolioSlug: string | null;
+  sales?: MemberSales | null;
+}
+
+export interface MemberSales {
+  userId: string;
+  deals: number | null;
+  customers: number | null;
+  period: string;
+  attestedAt: string | null;
+  attestedCurrent: boolean;
+}
+
+/** Hisobot a'zolariga savdo raqamlarini (alohida RPC) qo'shadi. */
+export function withSales(members: OrgMember[], sales: MemberSales[]): OrgMember[] {
+  const by = new Map(sales.map((s) => [s.userId, s]));
+  return members.map((m) => ({ ...m, sales: by.get(m.id) ?? null }));
 }
 
 export interface OrgInvite {
@@ -85,6 +101,9 @@ const ORG_ERRORS: Record<string, number> = {
   owner_has_members: 409,
   cannot_remove: 400,
   user_not_found: 404,
+  no_sales: 400,
+  not_member: 404,
+  cannot_self_attest: 400,
 };
 
 export function orgError(message: string): { code: string; status: number } {
