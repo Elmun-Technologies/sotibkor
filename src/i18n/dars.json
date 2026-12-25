@@ -1,6 +1,6 @@
 {
   "title": "Ta'lim yo'li",
-  "subtitle": "Bosqichma-bosqich sotuv ustaligiga — har dars bir ko'nikma.",
+  "subtitle": "typing.com kabi: har dars — qisqa nazariya, test va AI mijoz bilan mashq. O'tgandan keyin keyingisi ochiladi.",
   "start": "Boshlash",
   "resume": "Davom ettirish",
   "review": "Takrorlash",
@@ -16,54 +16,604 @@
   "weakCta": "Shu bo'yicha mashq qil",
   "units": {
     "asoslar": {
-      "title": "Asoslar",
+      "title": "1-daraja · Asoslar",
       "desc": "Ochilish, ehtiyoj aniqlash, birinchi otkaz"
     },
     "etirozlar": {
-      "title": "E'tirozlar",
-      "desc": "Narx, ishonch va vaqt e'tirozlari bilan ishlash"
+      "title": "2-daraja · E'tirozlar",
+      "desc": "Narx, ishonch, vaqt va \"o'ylab ko'raman\""
+    },
+    "yopish": {
+      "title": "3-daraja · Yopish",
+      "desc": "Keyingi qadam va aniq qaror olish"
     },
     "ustalik": {
-      "title": "Ustalik",
-      "desc": "Bilag'on mijoz, aralash savdo, yopish"
+      "title": "4-daraja · Ustalik",
+      "desc": "Bilag'on mijoz, aralash til, B2B qaror"
     }
   },
   "lessons": {
     "ochilish": {
       "title": "Ochilish va tanishuv",
-      "desc": "Iliq salom, o'zini va kompaniyani tanishtirish"
+      "desc": "Iliq salom, o'zini va kompaniyani tanishtirish",
+      "tips": [
+        "Birinchi 10 soniyada kimligingiz va nega qo'ng'iroq qilganingizni ayting.",
+        "Mijozdan vaqt so'rang: \"Ikki daqiqangiz bormi?\" — bu hurmat.",
+        "Uzun muqaddima va \"ishlaringiz qalay\"ni cho'zmang."
+      ],
+      "example": {
+        "bad": "Assalomu alaykum, yaxshimisiz, ishlaringiz yaxshimi, oilangiz tinchmi, men sizga juda zo'r taklif bilan...",
+        "good": "Assalomu alaykum, Aziz aka. Men Sardor, \"Toza Suv\" kompaniyasidan. Suv filtri bo'yicha qo'ng'iroq qildim — ikki daqiqangiz bormi?"
+      },
+      "quiz": [
+        {
+          "q": "Qo'ng'iroqning birinchi gapida eng muhimi nima?",
+          "options": [
+            "Mahsulotning hamma xususiyatini aytish",
+            "Kimligingiz va qo'ng'iroq sababi",
+            "Mijozning kayfiyatini so'rash"
+          ],
+          "answer": 1,
+          "why": "Mijoz avval kim bilan va nima uchun gaplashayotganini bilishi kerak."
+        },
+        {
+          "q": "Mijoz \"Kim bu?\" dedi. Eng yaxshi javob:",
+          "options": [
+            "Mening ismim Sardor, \"Toza Suv\"dan, filtr bo'yicha qo'ng'iroq qildim",
+            "Sizga juda katta chegirma bor!",
+            "Bizni bilmaysizmi? Mashhur kompaniyamiz"
+          ],
+          "answer": 0,
+          "why": "Qisqa, aniq va hurmatli — ishonch shundan boshlanadi."
+        },
+        {
+          "q": "Nega \"Ikki daqiqangiz bormi?\" deb so'rash kerak?",
+          "options": [
+            "Mijoz baribir yo'q deydi",
+            "Mijozning vaqtini hurmat qilasiz va u tinglashga rozi bo'ladi",
+            "Qo'ng'iroqni uzaytirish uchun"
+          ],
+          "answer": 1,
+          "why": "Rozilik olgan mijoz diqqat bilan tinglaydi."
+        }
+      ]
     },
     "ehtiyoj": {
       "title": "Ehtiyojni aniqlash",
-      "desc": "Ochiq savol bilan mijoz ehtiyojini ochish"
+      "desc": "Ochiq savol bilan mijoz ehtiyojini ochish",
+      "tips": [
+        "Avval so'rang, keyin taklif qiling: 70% vaqt mijoz gapirsin.",
+        "Ochiq savol bering: \"Qanday...?\", \"Nima uchun...?\", \"Qachon...?\"",
+        "Mijoz javobini qisqa takrorlab tasdiqlang, keyin o'sha og'riqqa yechim bering."
+      ],
+      "example": {
+        "bad": "Sizga filtr kerakmi? Kerak bo'lsa ayting.",
+        "good": "Hozir ichimlik suvni qanday ishlatyapsiz? Qaynatasizmi yoki sotib olasizmi?"
+      },
+      "quiz": [
+        {
+          "q": "Qaysi savol ochiq savol?",
+          "options": [
+            "Sizga filtr kerakmi?",
+            "Hozir suvni qanday tozalayapsiz?",
+            "Narxi to'g'ri keladimi?"
+          ],
+          "answer": 1,
+          "why": "Ochiq savolga \"ha/yo'q\" bilan javob berib bo'lmaydi — mijoz gapiradi."
+        },
+        {
+          "q": "Mijoz \"suvni qaynatamiz\" dedi. Keyingi eng yaxshi qadam:",
+          "options": [
+            "Darhol narxni aytish",
+            "Qancha vaqt va gaz ketishini so'rash",
+            "\"Qaynatish yomon\" deb tanqid qilish"
+          ],
+          "answer": 1,
+          "why": "Uning hozirgi yo'lining narxini o'zi his qilsin."
+        },
+        {
+          "q": "Ehtiyoj bosqichida sotuvchi qancha gapirishi kerak?",
+          "options": [
+            "Ko'p — hammasini tushuntirsin",
+            "Kam — asosan savol bersin va tinglasin",
+            "Umuman gapirmasin"
+          ],
+          "answer": 1,
+          "why": "Ehtiyojni mijoz aytadi, sotuvchi savol bilan yo'naltiradi."
+        }
+      ]
     },
     "birinchi_otkaz": {
       "title": "Birinchi otkaz",
-      "desc": "\"Qimmat\" deganda darrov chegirma bermaslik"
+      "desc": "\"Qimmat\" deganda darrov chegirma bermaslik",
+      "tips": [
+        "\"Qimmat\" — ko'pincha \"qiymatni tushunmadim\" degani.",
+        "Darhol chegirma bermang: avval nimaga solishtirayotganini so'rang.",
+        "Narxni foydaga bo'ling: kuniga, oyiga qancha tushadi."
+      ],
+      "example": {
+        "bad": "Mayli, sizga 20% chegirma qilaman.",
+        "good": "Tushunarli. Nimaga solishtiryapsiz? Oyiga hisoblasak, bu kuniga taxminan o'n besh ming so'm chiqadi."
+      },
+      "quiz": [
+        {
+          "q": "Mijoz \"qimmat\" dedi. Birinchi qadam:",
+          "options": [
+            "Chegirma berish",
+            "Nimaga solishtirayotganini so'rash",
+            "Boshqa arzon mahsulot taklif qilish"
+          ],
+          "answer": 1,
+          "why": "Avval e'tirozning asl sababini bilib oling."
+        },
+        {
+          "q": "Narxni qanday aytish qulayroq?",
+          "options": [
+            "Faqat umumiy summa",
+            "Kunlik yoki oylik foydaga bo'lib",
+            "Narxni aytmaslik"
+          ],
+          "answer": 1,
+          "why": "Katta summa bo'linganda tushunarli va arzonroq eshitiladi."
+        },
+        {
+          "q": "Darhol chegirma berish nimaga olib keladi?",
+          "options": [
+            "Mijoz ko'proq hurmat qiladi",
+            "Mijoz \"yana tushadi\" deb o'ylaydi va qiymat pasayadi",
+            "Savdo darrov yopiladi"
+          ],
+          "answer": 1,
+          "why": "Tez chegirma — narx asossiz edi degan signal."
+        }
+      ]
     },
     "narx_etirozi": {
       "title": "Narx e'tirozi",
-      "desc": "Yuzma-yuz savdolashuvda qiymatni himoya qilish"
+      "desc": "Yuzma-yuz savdolashuvda qiymatni himoya qilish",
+      "tips": [
+        "Solishtirish uchun asos bering: arzon variant nimasi bilan farq qiladi.",
+        "Chegirma bersangiz — evaziga biror narsa oling (bugun to'lov, ko'proq hajm).",
+        "Kafolat, xizmat, yetkazib berish — narxga kiradigan qiymatni sanang."
+      ],
+      "example": {
+        "bad": "Bozorda arzon bo'lsa, o'sha yerdan oling.",
+        "good": "To'g'ri, arzonrog'i bor. Farqi — bizda o'rnatish va bir yil filtr almashtirish bepul. Ana shuni hisoblasak, qaysi biri arzon chiqadi?"
+      },
+      "quiz": [
+        {
+          "q": "Mijoz \"bozorda arzon\" dedi. Eng yaxshi javob:",
+          "options": [
+            "Bozordagisi soxta",
+            "Farqini ko'rsatish: kafolat, xizmat, o'rnatish",
+            "Bizda ham shunday narx qilamiz"
+          ],
+          "answer": 1,
+          "why": "Raqibni yomonlamasdan qiymatingizni ko'rsating."
+        },
+        {
+          "q": "Chegirma berishning to'g'ri usuli:",
+          "options": [
+            "So'rashi bilan darrov",
+            "Evaziga shart bilan: bugun to'lov yoki ko'proq hajm",
+            "Hech qachon"
+          ],
+          "answer": 1,
+          "why": "Savdolashuvda har yon berish evazli bo'lishi kerak."
+        },
+        {
+          "q": "Narx e'tirozida qaysi gap xato?",
+          "options": [
+            "Nimaga solishtiryapsiz?",
+            "Kafolat ham narxga kiradi",
+            "Siz baribir tushunmaysiz"
+          ],
+          "answer": 2,
+          "why": "Mijozni kamsitish savdoni tugatadi."
+        }
+      ]
     },
     "ishonch_etirozi": {
       "title": "Ishonch e'tirozi",
-      "desc": "Kafolat va dalil bilan shubhani yengish"
+      "desc": "Kafolat va dalil bilan shubhani yengish",
+      "tips": [
+        "Shubhani tan oling: \"To'g'ri so'rayapsiz\".",
+        "Dalil bering: kafolat, sertifikat, real mijoz misoli.",
+        "Xavfni kamaytiring: sinov muddati, qaytarish, bosqichma-bosqich to'lov."
+      ],
+      "example": {
+        "bad": "Bizga ishonavering, hammasi zo'r bo'ladi.",
+        "good": "To'g'ri so'rayapsiz. Kafolat talonini yozib beramiz, Chilonzorda 300 dan ortiq oilaga o'rnatganmiz — xohlasangiz qo'shningiz raqamini beraman."
+      },
+      "quiz": [
+        {
+          "q": "Mijoz \"aldab qo'ymaysizmi?\" dedi. Eng yaxshi boshlanish:",
+          "options": [
+            "Xafa bo'lish",
+            "Shubhani tan olib, dalil berish",
+            "Mavzuni o'zgartirish"
+          ],
+          "answer": 1,
+          "why": "Tan olish himoyani tushiradi, dalil ishonch beradi."
+        },
+        {
+          "q": "Eng kuchli dalil qaysi?",
+          "options": [
+            "\"Bizga ishoning\"",
+            "Yozma kafolat va real mijoz misoli",
+            "Reklama shiori"
+          ],
+          "answer": 1,
+          "why": "Tekshirsa bo'ladigan dalil so'zdan kuchli."
+        },
+        {
+          "q": "Xavfni kamaytirish usuli:",
+          "options": [
+            "Avval to'liq to'lov",
+            "Sinov muddati yoki qaytarish imkoniyati",
+            "Shartnoma yo'q"
+          ],
+          "answer": 1,
+          "why": "Mijoz yo'qotishdan qo'rqadi — xavfni o'zingizga oling."
+        }
+      ]
     },
     "vaqt_etirozi": {
       "title": "Vaqt e'tirozi",
-      "desc": "\"Vaqtim yo'q\" deganni zich pitch bilan ushlash"
+      "desc": "\"Vaqtim yo'q\" deganni zich pitch bilan ushlash",
+      "tips": [
+        "Bitta gapda qiymat ayting: nima va nima beradi.",
+        "Aniq vaqt taklif qiling: \"Ertaga 10:00 yoki 15:00?\"",
+        "Bosim qilmang — qisqa va hurmatli bo'ling."
+      ],
+      "example": {
+        "bad": "Ko'p vaqtingizni olmayman, endi tushuntiraman: bizning kompaniya 2015-yilda tashkil topgan...",
+        "good": "Bir gapda: filtr suv xarajatingizni oyiga uch baravar kamaytiradi. Ertaga 10:00 yoki 15:00 da ikki daqiqa gaplashsak bo'ladimi?"
+      },
+      "quiz": [
+        {
+          "q": "Mijoz \"vaqtim yo'q\" dedi. Eng yaxshi javob:",
+          "options": [
+            "Uzun tushuntirishni boshlash",
+            "Bir gapda qiymat va aniq vaqt taklifi",
+            "\"Mayli, xayr\" deb qo'yish"
+          ],
+          "answer": 1,
+          "why": "Qisqa qiymat qiziqish uyg'otadi, aniq vaqt keyingi qadamni beradi."
+        },
+        {
+          "q": "Qaysi taklif yaxshiroq?",
+          "options": [
+            "Qachondir telefon qilaman",
+            "Ertaga 10:00 yoki 15:00?",
+            "Bo'sh bo'lganingizda yozing"
+          ],
+          "answer": 1,
+          "why": "Ikki aniq variant tanlashni osonlashtiradi."
+        },
+        {
+          "q": "\"Vaqtim yo'q\" ko'pincha nimani bildiradi?",
+          "options": [
+            "Mijoz haqiqatan band yoki hali qiziqmagan",
+            "Mijoz qo'pol",
+            "Mahsulot yomon"
+          ],
+          "answer": 0,
+          "why": "Vazifangiz — qiziqish uyg'otish yoki qulay vaqt topish."
+        }
+      ]
     },
     "bilagon_mijoz": {
       "title": "Bilag'on mijoz",
-      "desc": "Egoni qondirib, bilim bilan hamkor qilish"
+      "desc": "Egoni qondirib, bilim bilan hamkor qilish",
+      "tips": [
+        "Bilimini tan oling: \"Siz bu sohani yaxshi bilasiz\".",
+        "Bahslashmang — savol bilan yo'naltiring.",
+        "Faqat tekshirib bo'ladigan aniq faktlar bilan gapiring."
+      ],
+      "example": {
+        "bad": "Yo'q, siz noto'g'ri tushunyapsiz, men sizga tushuntiraman.",
+        "good": "Siz bu sohani yaxshi bilasiz. Shunday bo'lsa, sizga qaysi ko'rsatkich muhim — ishlash muddatimi yoki tozalash darajasi? Ikkalasini ham raqam bilan ko'rsataman."
+      },
+      "quiz": [
+        {
+          "q": "Bilag'on mijoz bilan eng yaxshi yondashuv:",
+          "options": [
+            "U bilan bahslashish",
+            "Bilimini tan olib, savol bilan yo'naltirish",
+            "Mavzuni tez yopish"
+          ],
+          "answer": 1,
+          "why": "Hurmat qilingan bilag'on mijoz hamkorga aylanadi."
+        },
+        {
+          "q": "Unga qanday dalil yaxshi ta'sir qiladi?",
+          "options": [
+            "Umumiy maqtov",
+            "Aniq raqam va tekshirsa bo'ladigan fakt",
+            "Hissiy hikoya"
+          ],
+          "answer": 1,
+          "why": "Bilag'on mijoz faktni tekshiradi."
+        },
+        {
+          "q": "Qaysi gap xato?",
+          "options": [
+            "Siz haqsiz, bu muhim nuqta",
+            "Bunga qanday qaraysiz?",
+            "Siz bu narsani tushunmaysiz"
+          ],
+          "answer": 2,
+          "why": "Egoga tegish — suhbat tugadi degani."
+        }
+      ]
     },
     "aralash_savdo": {
       "title": "Aralash savdo",
-      "desc": "Aralash tilli, ikkilanuvchi mijoz bilan"
+      "desc": "Aralash tilli, ikkilanuvchi mijoz bilan",
+      "tips": [
+        "Mijoz tiliga moslashing: u ruscha so'z qo'shsa, siz ham tushunarli bo'ling.",
+        "Ikkilanishni nomlang: \"Ikki variant orasida qoldingizmi?\"",
+        "Qarorni soddalashtiring: ikki variant, bitta tavsiya."
+      ],
+      "example": {
+        "bad": "Bizda o'nta tarif bor, hammasini aytib beraman...",
+        "good": "Ikki variant orasida qoldingizmi? Sizning holatingizga \"Standart\" to'g'ri keladi — sababi oddiy: oilangiz to'rt kishi."
+      },
+      "quiz": [
+        {
+          "q": "Mijoz ikkilanayotgan bo'lsa:",
+          "options": [
+            "Yana ko'p variant ko'rsatish",
+            "Ikki variantga qisqartirib, bittasini tavsiya qilish",
+            "Kutish"
+          ],
+          "answer": 1,
+          "why": "Tanlov ko'p bo'lsa qaror qiyinlashadi."
+        },
+        {
+          "q": "Mijoz ruscha so'z aralashtirsa:",
+          "options": [
+            "Uni tuzatish",
+            "Tushunarli va tabiiy javob berish",
+            "Faqat adabiy tilda gapirish"
+          ],
+          "answer": 1,
+          "why": "Mijozga moslashish ishonch beradi."
+        },
+        {
+          "q": "Tavsiya qanday bo'lishi kerak?",
+          "options": [
+            "Sababsiz",
+            "Mijozning o'z holatiga bog'langan sabab bilan",
+            "Eng qimmatini"
+          ],
+          "answer": 1,
+          "why": "Shaxsiy sabab tavsiyani ishonchli qiladi."
+        }
+      ]
     },
     "yopish": {
       "title": "Yopish (closing)",
-      "desc": "Yashirin e'tirozni ochib, aniq qaror so'rash"
+      "desc": "Yashirin e'tirozni ochib, aniq qaror so'rash",
+      "tips": [
+        "Mijoz signal bersa (narx, muddat so'rasa) — yopishga o'ting.",
+        "To'g'ridan-to'g'ri so'rang: \"Rasmiylashtiramizmi?\"",
+        "Tanlov bering: \"Naqd yoki bo'lib to'laysizmi?\""
+      ],
+      "example": {
+        "bad": "Xo'sh, endi nima qilamiz? Bilmadim, siz ayting.",
+        "good": "Demak, hammasi to'g'ri keldi. Naqd to'laysizmi yoki olti oyga bo'lib?"
+      },
+      "quiz": [
+        {
+          "q": "Mijoz \"qachon o'rnatasiz?\" deb so'radi. Bu:",
+          "options": [
+            "Hali qiziqmagan",
+            "Sotib olish signali — yopishga o'tish vaqti",
+            "E'tiroz"
+          ],
+          "answer": 1,
+          "why": "Muddat yoki to'lov haqidagi savol — tayyorlik belgisi."
+        },
+        {
+          "q": "Yopishning yaxshi usuli:",
+          "options": [
+            "\"O'ylab ko'rasizmi?\"",
+            "\"Naqd yoki bo'lib to'laysizmi?\"",
+            "\"Balki keyin?\""
+          ],
+          "answer": 1,
+          "why": "Tanlov savoli \"ha/yo'q\"dan ko'ra osonroq javob beriladi."
+        },
+        {
+          "q": "Yopishdan oldin nima qilish kerak?",
+          "options": [
+            "Yashirin e'tiroz qolmaganini tekshirish",
+            "Narxni oshirish",
+            "Boshqa mahsulot taklif qilish"
+          ],
+          "answer": 0,
+          "why": "Ochilmagan e'tiroz oxirgi lahzada \"yo'q\" bo'ladi."
+        }
+      ]
+    },
+    "qaror_etirozi": {
+      "title": "\"O'ylab ko'raman\"",
+      "desc": "Yashirin e'tirozni topish: \"xotinim bilan maslahatlashaman\"",
+      "tips": [
+        "\"O'ylab ko'raman\" ortida ko'pincha aytilmagan e'tiroz bor — so'rang.",
+        "Qaror qiluvchini qo'shing: \"Opa bilan birga gaplashsak bo'ladimi?\"",
+        "Aniq keyingi qadam va sana bilan yakunlang."
+      ],
+      "example": {
+        "bad": "Xo'p, o'ylab ko'ring, keyin qo'ng'iroq qilasiz.",
+        "good": "Albatta, maslahatlashing. Faqat ayting-chi, sizni nima o'ylantiryapti — narxmi yoki boshqa narsa? Payshanba kuni opa bilan birga kelsangiz, ikkalangizga ko'rsataman."
+      },
+      "quiz": [
+        {
+          "q": "Mijoz \"o'ylab ko'raman\" dedi. Eng yaxshi qadam:",
+          "options": [
+            "Xayrlashib kutish",
+            "Nimani o'ylab ko'rishini muloyim so'rash",
+            "Bosim qilish: \"bugun olmasangiz bo'lmaydi\""
+          ],
+          "answer": 1,
+          "why": "Yashirin e'tiroz ochilmasa, savdo yopilmaydi."
+        },
+        {
+          "q": "\"Xotinim bilan maslahatlashaman\" desa:",
+          "options": [
+            "Turmush o'rtog'ini ham suhbatga taklif qilish",
+            "\"O'zingiz hal qiling\" deyish",
+            "Narxni tushirish"
+          ],
+          "answer": 0,
+          "why": "Qaror qiluvchi suhbatda bo'lsa, savdo tezlashadi."
+        },
+        {
+          "q": "Suhbatni qanday yakunlash kerak?",
+          "options": [
+            "\"Keyin gaplashamiz\"",
+            "Aniq sana va keyingi qadam bilan",
+            "Hech narsa demasdan"
+          ],
+          "answer": 1,
+          "why": "Aniq kelishuv bo'lmasa, mijoz unutadi."
+        }
+      ]
+    },
+    "keyingi_qadam": {
+      "title": "Keyingi qadam",
+      "desc": "Har suhbatni aniq kelishuv bilan tugatish",
+      "tips": [
+        "Har qo'ng'iroqning maqsadi — keyingi aniq qadam: uchrashuv, o'lchov, demo, to'lov.",
+        "Taklif qiling, so'ramang: \"Ertaga 11:00 da o'lchovchi borsa bo'ladimi?\"",
+        "Kelishuvni takrorlang: kim, qachon, nima qiladi."
+      ],
+      "example": {
+        "bad": "Xo'p, qiziqsangiz telefon qilarsiz.",
+        "good": "Unda shunday qilamiz: ertaga 11:00 da o'lchovchimiz Akmal boradi, manzil — Yunusobod 4. To'g'rimi?"
+      },
+      "quiz": [
+        {
+          "q": "Suhbat oxiridagi eng yaxshi gap:",
+          "options": [
+            "Qiziqsangiz telefon qiling",
+            "Ertaga 11:00 da o'lchovchi borsa bo'ladimi?",
+            "Rahmat, xayr"
+          ],
+          "answer": 1,
+          "why": "Aniq taklif mijozni qaror qilishga olib keladi."
+        },
+        {
+          "q": "Kelishuvni nega takrorlash kerak?",
+          "options": [
+            "Vaqtni cho'zish uchun",
+            "Xatoni oldini olish va mas'uliyat uchun",
+            "Kerak emas"
+          ],
+          "answer": 1,
+          "why": "Takrorlangan kelishuv buzilishi kamroq."
+        },
+        {
+          "q": "Qaysi biri \"keyingi qadam\" emas?",
+          "options": [
+            "Uchrashuv sanasi",
+            "\"O'ylab ko'raman\" deb qolish",
+            "Demo vaqti"
+          ],
+          "answer": 1,
+          "why": "Noaniq holat — qadam emas."
+        }
+      ]
+    },
+    "b2b_qaror": {
+      "title": "B2B: bir nechta qaror qiluvchi",
+      "desc": "Direktor, buxgalter va foydalanuvchini bitta qarorga olib kelish",
+      "tips": [
+        "Kim qaror qiladi, kim pul to'laydi, kim ishlatadi — aniqlang.",
+        "Har biriga o'z tilida qiymat: direktorga foyda, buxgalterga xarajat, xodimga qulaylik.",
+        "Keyingi qadam — hamma qaror qiluvchilar bilan uchrashuv yoki pilot."
+      ],
+      "example": {
+        "bad": "Sizga yoqdimi? Unda shartnoma yuboraman.",
+        "good": "Qarorni yolg'iz qabul qilasizmi yoki direktor va buxgalteriya ham ko'radimi? Ikki haftalik pilot qilib, natijani ularga raqam bilan ko'rsatsak bo'ladimi?"
+      },
+      "quiz": [
+        {
+          "q": "B2B savdoda birinchi aniqlash kerak bo'lgan narsa:",
+          "options": [
+            "Kim qaror qiladi va kim ta'sir qiladi",
+            "Eng arzon tarif",
+            "Kompaniya tarixi"
+          ],
+          "answer": 0,
+          "why": "Noto'g'ri odamga sotish — vaqt yo'qotish."
+        },
+        {
+          "q": "Direktorga qaysi dalil ta'sir qiladi?",
+          "options": [
+            "Interfeys chiroyli",
+            "Foyda va xarajat raqamlari",
+            "Ko'p funksiya"
+          ],
+          "answer": 1,
+          "why": "Direktor natija va pulni ko'radi."
+        },
+        {
+          "q": "Eng yaxshi keyingi qadam:",
+          "options": [
+            "Shartnomani darrov yuborish",
+            "Barcha qaror qiluvchilar bilan uchrashuv yoki pilot",
+            "Chegirma berish"
+          ],
+          "answer": 1,
+          "why": "Hammaning roziligi bo'lmasa, B2B savdo to'xtaydi."
+        }
+      ]
+    },
+    "imtihon_asoslar": {
+      "title": "1-daraja imtihoni",
+      "desc": "Ochilishdan otkazgacha — bitta to'liq qo'ng'iroq"
+    },
+    "imtihon_etirozlar": {
+      "title": "2-daraja imtihoni",
+      "desc": "Ketma-ket bir nechta e'tiroz — qiyin mijoz"
+    },
+    "imtihon_yopish": {
+      "title": "3-daraja imtihoni",
+      "desc": "Suhbatni aniq kelishuv bilan yopish"
+    },
+    "imtihon_ustalik": {
+      "title": "4-daraja imtihoni",
+      "desc": "B2B va bilag'on mijoz — eng yuqori daraja"
     }
-  }
+  },
+  "lessonCta": "Darsni ochish",
+  "exam": "Daraja imtihoni",
+  "examDesc": "Darajadagi hamma ko'nikma bitta qiyinroq qo'ng'iroqda. 75 ball — daraja sertifikati.",
+  "passRule": "O'tish uchun: testda 3 tadan kamida 2 ta to'g'ri va mashqda kamida 75 ball.",
+  "stepTheory": "1. Nazariya",
+  "stepQuiz": "2. Test",
+  "stepPractice": "3. AI mijoz bilan mashq",
+  "exampleBad": "Bunday demang",
+  "exampleGood": "Bunday deng",
+  "quizCheck": "Javobni tekshirish",
+  "quizCorrect": "To'g'ri!",
+  "quizWrong": "Unchalik emas.",
+  "quizResult": "Test natijasi",
+  "quizRetry": "Testni qayta yechish",
+  "quizPassed": "Test o'tildi",
+  "quizNeed": "Mashqqa o'tish uchun testdan o'ting (kamida 2 ta to'g'ri).",
+  "practiceStart": "Mashqni boshlash",
+  "practiceBest": "Eng yaxshi ball",
+  "practiceNeed": "Kamida 75 ball oling",
+  "lessonPassed": "Dars o'tildi",
+  "backToCourse": "Kursga qaytish",
+  "nextLesson": "Keyingi dars",
+  "certificate": "Daraja sertifikati",
+  "levelDone": "daraja o'tildi",
+  "notFound": "Bunday dars topilmadi.",
+  "backToLesson": "Darsga qaytish"
 }

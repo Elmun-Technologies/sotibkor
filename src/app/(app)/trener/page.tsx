@@ -122,6 +122,8 @@ export default function TrenerPage() {
   const [focus, setFocus] = useState<ObjectionType | null>(null);
   // Dars sahifasidan kelgan bo'lsa (?lesson=id) — natija dars progressiga yoziladi.
   const lessonRef = useRef<string | null>(null);
+  // Natija ekranida "Darsga qaytish" havolasi uchun (lessonRef reset'da tozalanadi).
+  const [lessonId, setLessonId] = useState<string | null>(null);
   const callStartRef = useRef<number>(0);
 
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -225,6 +227,7 @@ export default function TrenerPage() {
     if (qlz) setClientLavozim(qlz);
     const ql2 = p.get("lesson");
     lessonRef.current = ql2 && findLesson(ql2) ? ql2 : null;
+    setLessonId(lessonRef.current);
     const qf = p.get("focus");
     setFocus(
       qf && (OBJECTION_TYPES as string[]).includes(qf)
@@ -1062,6 +1065,16 @@ export default function TrenerPage() {
   // result
   return (
     <PageShell title={t.natija.title}>
+      {score && lessonId && (
+        <div className="mb-4 flex justify-end">
+          <a
+            href={`/dars/${lessonId}`}
+            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm font-medium"
+          >
+            ← {t.dars.backToLesson}
+          </a>
+        </div>
+      )}
       {score && <ResultView score={score} transcript={turns} onAgain={reset} />}
     </PageShell>
   );
