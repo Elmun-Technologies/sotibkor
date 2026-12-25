@@ -7,6 +7,7 @@
  */
 
 import { completeOnce, loadPrompt, SCORE_MODEL } from "./llm";
+import type { AiUsageMeta } from "./db/aiUsage";
 import type { ChatTurn } from "./llm";
 import { xpForScore } from "./gamification";
 
@@ -286,6 +287,8 @@ export async function scoreSession(opts: {
   fokus?: string | null;
   /** qongiroq | yuzma_yuz */
   rejim?: string;
+  /** Xarajatni kimga yozish (ai_usage). */
+  usage?: AiUsageMeta;
 }): Promise<ScoreResult> {
   if (isTooShortToScore(opts.transcript)) throw new TranscriptTooShortError();
 
@@ -332,6 +335,7 @@ export async function scoreSession(opts: {
       // Baho barqaror bo'lsin: bir xil suhbat ikki marta 55 va 80 olmasin.
       temperature: 0.2,
       label: "score",
+      usage: opts.usage,
     });
     return finalize(normalizeScore(raw, opts.transcript));
   };

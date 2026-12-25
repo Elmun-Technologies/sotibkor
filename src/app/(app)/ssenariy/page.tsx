@@ -1,6 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics/client";
+import { pushDelete, pushScenario, syncScenarios } from "@/lib/scenarioSync";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getMessages } from "@/i18n";
@@ -167,7 +168,9 @@ export default function SsenariyPage() {
   const [category, setCategory] = useState<string>("");
 
   useEffect(() => {
-    if (ready) setList(getScenarios());
+    if (!ready) return;
+    setList(getScenarios());
+    void syncScenarios().then(setList);
   }, [ready]);
 
   const niches = useMemo(() => searchNiches(query, category || undefined), [query, category]);
@@ -184,6 +187,7 @@ export default function SsenariyPage() {
           onCancel={() => setEditing(null)}
           onSaved={(s, go) => {
             track("scenario_created", { niche: s.nicheKey ?? "custom", category: NICHES.find((n) => n.key === s.nicheKey)?.category });
+            pushScenario(s);
             setList(getScenarios());
             setEditing(null);
             setTab("mine");
@@ -247,6 +251,7 @@ export default function SsenariyPage() {
                       onClick={() => {
                         if (window.confirm(t.ssenariy.deleteConfirm)) {
                           deleteScenario(s.id);
+                          pushDelete(s.id);
                           setList(getScenarios());
                         }
                       }}

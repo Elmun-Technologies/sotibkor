@@ -110,6 +110,10 @@ export async function POST(req: NextRequest) {
           ? body.fokus
           : null,
       rejim: body.rejim === "yuzma_yuz" ? "yuzma_yuz" : "qongiroq",
+      usage: {
+        userId: auth.userId,
+        sessionId: typeof body.sessionId === "string" && UUID_RE.test(body.sessionId) ? body.sessionId : null,
+      },
     });
     if (
       auth.userId &&

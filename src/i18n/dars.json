@@ -615,5 +615,9 @@
   "certificate": "Daraja sertifikati",
   "levelDone": "daraja o'tildi",
   "notFound": "Bunday dars topilmadi.",
-  "backToLesson": "Darsga qaytish"
+  "backToLesson": "Darsga qaytish",
+  "trackLabel": "Darslarni qaysi sohada o'tasiz?",
+  "trackGeneral": "Umumiy (har xil sohalar)",
+  "trackActive": "Mashq sohasi: {niche}",
+  "trackHint": "Mashq siz tanlagan sohaning mahsuloti va mijozi bilan o'tadi; dars ko'nikmasi o'zgarmaydi."
 }
