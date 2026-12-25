@@ -95,6 +95,8 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 
 6. 🟡 **Admin panel va o'z analitikamiz** — `/admin` (faqat `ADMIN_EMAILS`): umumiy (KPI, kunlik grafik, voronka va eng katta yo'qotish), trafik va UTM (source/medium/campaign/content/term, birinchi va oxirgi tashrif, referrer, kirish sahifasi, qurilma), talab (funksiyalar, sohalar, darslar, mijoz turlari; yuqori/past talab), foydalanuvchilar (kogorta, jadval), kompaniyalar va jamoalar, daromad (MRR, ARR, ARPU, tarif/kanal/soha/kompaniya bo'yicha, qo'lda to'lov kiritish), ma'lumotlar qanday yig'ilishi. PostHog/GA/Metrika kerak emas. Migratsiya 0008, hujjat [ANALYTICS.md](ANALYTICS.md). Server hisobi: [SERVER.md](SERVER.md).
 
+7. 🟡 **Ish beruvchi paneli** — `/rop`da haqiqiy kompaniya: yaratish, taklif havolasi (`/taklif/<kod>`, rozilik sahifasi bilan), jamoalar, xodimni jamoaga o'tkazish, egasi menejer tayinlaydi, xodimni chiqarish. Har xodim bo'yicha davr (7/30/90 kun) natijalari: tugatilgan suhbat, o'rtacha va eng yaxshi ball, voronka bosqichlari, oxirgi faollik, mashq qilmayotganlar, ochiq portfolio havolasi. Ish beruvchi suhbat matnlarini ko'rmaydi. Huquq `users.org_role`da (foydalanuvchi o'zgartira olmaydi). Migratsiya 0011, `/api/org/*`. Baza ulanmagan bo'lsa demo qoladi.
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).

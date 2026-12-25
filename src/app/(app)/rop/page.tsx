@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getMessages } from "@/i18n";
 import { PageShell, Card, Button, Eyebrow, AppLoading, Illustration, SampleDataNotice } from "@/components/ui";
 import { useAuthGate } from "@/lib/useAuthGate";
@@ -26,6 +26,11 @@ import {
   removeRopAssignment,
   type RopAssignment,
 } from "@/lib/ropTasks";
+import { OrgPanel, type OrgState } from "@/components/rop/OrgPanel";
+import { memberToTeamRow, type OrgReport } from "@/lib/org";
+
+/** Haqiqiy kompaniyada davr uchun mashq maqsadi (progress chizig'i uchun). */
+const ORG_TARGET = 20;
 
 const t = getMessages();
 
@@ -60,6 +65,17 @@ export default function RopPage() {
   const [focus, setFocus] = useState<ObjectionType>("narx");
   const [target, setTarget] = useState(5);
   const formRef = useRef<HTMLDivElement>(null);
+  const [orgState, setOrgState] = useState<OrgState>("loading");
+  const realOrg = orgState === "manager";
+
+  const handleOrg = useCallback((state: OrgState, report: OrgReport | null) => {
+    setOrgState(state);
+    if (state === "manager" && report?.members) {
+      const rows = report.members.map((m) => memberToTeamRow(m, ORG_TARGET));
+      setTeam(rows);
+      setMember((cur) => (rows.some((r) => r.name === cur) ? cur : rows[0]?.name ?? ""));
+    }
+  }, []);
 
   useEffect(() => {
     if (ready) setRole(getUser()?.role ?? "menejer");
@@ -68,6 +84,11 @@ export default function RopPage() {
   useEffect(() => {
     if (!ready) return;
     setAssignments(getRopAssignments());
+  }, [ready]);
+
+  // Demo ma'lumot faqat haqiqiy kompaniya bo'lmaganda.
+  useEffect(() => {
+    if (!ready || orgState === "loading" || orgState === "manager") return;
     fetch("/api/team-stats")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { team?: TeamRow[] } | null) => {
@@ -77,7 +98,7 @@ export default function RopPage() {
         }
       })
       .catch(() => {});
-  }, [ready]);
+  }, [ready, orgState]);
 
   const rankedTeam = useMemo(() => rankByScore(team), [team]);
   const avgScore = useMemo(() => teamAvgScore(team), [team]);
@@ -120,9 +141,10 @@ export default function RopPage() {
   if (!ready) return <AppLoading />;
 
   // ---------- Menejer ko'rinishi: rol ajratilgan, demo o'tish ----------
-  if (role !== "rop") {
+  if (role !== "rop" && !realOrg) {
     return (
       <PageShell title={t.rop.title}>
+        <OrgPanel onChange={handleOrg} />
         <Card className="flex flex-col items-center gap-4 py-12 text-center">
           <Illustration
             name="team"
@@ -145,9 +167,10 @@ export default function RopPage() {
 
   return (
     <PageShell title={t.rop.title} lead={t.rop.subtitle}>
-      <SampleDataNotice />
+      <OrgPanel onChange={handleOrg} />
+      {!realOrg && <SampleDataNotice />}
       {/* Demo rol belgisi + menejerga qaytish */}
-      <div className="mb-4 flex items-center justify-between gap-3">
+      {!realOrg && <div className="mb-4 flex items-center justify-between gap-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface2 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--accent)]" />
           {t.rop.demoBadge}
@@ -159,7 +182,7 @@ export default function RopPage() {
         >
           {t.rop.demoBackMenejer}
         </button>
-      </div>
+      </div>}
 
       {/* Umumiy jamoa statistikasi */}
       <Card className="mb-6 flex flex-col gap-5">
