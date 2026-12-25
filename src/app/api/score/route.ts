@@ -19,6 +19,7 @@ import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "
 import { SOHALAR, isPersonaKey, isSohaKey } from "@/lib/content";
 import { OBJECTION_TYPES } from "@/lib/coach";
 import { buildOwnProduct, describeOwnProduct } from "@/lib/ownProduct";
+import { buildScenario, describeScenario } from "@/lib/scenario";
 import { parseTurns, readJsonBody } from "@/lib/http";
 import { rememberScore } from "@/lib/scoreCache";
 
@@ -37,6 +38,7 @@ interface ScoreBody {
   rejim?: string;
   fokus?: string;
   ownProduct?: unknown;
+  scenario?: unknown;
 }
 
 export async function POST(req: NextRequest) {
@@ -89,14 +91,19 @@ export async function POST(req: NextRequest) {
     return Response.json({ ...mockScore(transcript), provider: "mock" });
   }
 
-  const own = buildOwnProduct(body.ownProduct);
+  const scenario = buildScenario(body.scenario);
+  const own = scenario ? null : buildOwnProduct(body.ownProduct);
   try {
     const result = await scoreSession({
       soha: body.soha,
       persona: body.persona,
       level: body.level,
       transcript,
-      mahsulot: own ? describeOwnProduct(own) : SOHALAR[body.soha].mahsulot,
+      mahsulot: scenario
+        ? describeScenario(scenario)
+        : own
+          ? describeOwnProduct(own)
+          : SOHALAR[body.soha].mahsulot,
       fokus:
         typeof body.fokus === "string" &&
         (OBJECTION_TYPES as string[]).includes(body.fokus)

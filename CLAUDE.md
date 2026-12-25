@@ -39,6 +39,8 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **`users` jadvali** — brauzer faqat profil ustunlarini yozadi (0006 migratsiya). `trial_used`, `xp`, `level` faqat server/RPC orqali.
 - **Persona fayllari o'zgarmas bo'lsin** — `prompts/personas/<nom>.md` ichida `{{...}}` yo'q; vaziyat (soha, mahsulot, daraja, ism, til) `_vaziyat.md`da va prompt oxirida turadi. Shunda OpenAI bir xil prefiksni keshlaydi (arzon + tez birinchi token). Tartib: persona → `_ovoz.md` → `_vaziyat.md` → `_mahsulot.md` → `_fokus.md`.
 - **Baholovchi JSON rejimida** — `normalizeScore` kichik og'ishlarni tuzatadi (total yig'indidan, to'qilgan iqtiboslar tashlanadi); qayta so'rov faqat buzuq JSON'da. Juda qisqa suhbat LLM'siz 422 `transcript_too_short`.
+- **O'zbek imlosi** — LLM/STT matni `src/lib/uzText.ts` orqali o'tadi (h/x, apostrof, kirill). Yangi so'z qo'shganda to'g'ri x-so'zlarni (xarid, xamir, xavotir, zaxira, taxminan) buzmasligini test bilan tekshiring.
+- **Aisha v1 STT webm qabul qilmaydi** — Chrome yozuvi klientda `src/lib/wav.ts` bilan 16 kHz wav'ga o'giriladi.
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura
@@ -50,7 +52,8 @@ docs/                  — ARCHITECTURE, PERSONAS, SCORING, ROADMAP
 prompts/personas/      — har persona alohida .md
 prompts/scoring/       — baholovchi.md
 src/app/               — Next.js sahifalar (App Router)
-src/lib/               — aisha.ts (STT/TTS), llm.ts (OpenAI streaming), scoring.ts
+src/lib/               — aisha.ts (STT/TTS), llm.ts (OpenAI streaming), llmAnthropic.ts (Claude persona), uzText.ts (o'zbek imlo/TTS), scenario.ts (ssenariy konstruktori), scoring.ts
+src/data/niches.json   — tayyor nishalar kutubxonasi (yangi soha = bitta yozuv, kod emas)
 .github/workflows/     — CI
 Dockerfile              — Dokploy/Docker production build
 ```
@@ -66,7 +69,7 @@ Dockerfile              — Dokploy/Docker production build
 ## Skills (`.claude/skills/`)
 
 - **persona-yaratish** — yangi persona qo'shish
-- **soha-qoshish** — yangi soha (mahsulot, otkazlar, seed) qo'shish
+- **soha-qoshish** — yangi soha (mahsulot, otkazlar, seed) qo'shish. Tayyor nisha (ssenariy shabloni) uchun `src/data/niches.json` ga bitta yozuv qo'shish kifoya.
 - **voice-test** — Aisha.ai aylanasini test + latency o'lchash
 - **release-check** — deploy oldi checklist
 

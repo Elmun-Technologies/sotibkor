@@ -76,5 +76,8 @@
   "scoreTooShort": "Suhbat juda qisqa — baholash uchun kamida 2–3 gap ayting va mijoz e'tiroziga javob bering.",
   "productSource": "Mahsulot",
   "productSample": "Soha namunasi",
-  "productOwn": "Mening mahsulotim"
+  "productOwn": "Mening mahsulotim",
+  "scenarioActive": "Ssenariy bo'yicha mashq",
+  "scenarioEdit": "Tahrirlash",
+  "scenarioClear": "Olib tashlash"
 }
