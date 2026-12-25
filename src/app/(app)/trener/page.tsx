@@ -1,6 +1,7 @@
 "use client";
 
 import { pickWebVoice } from "@/lib/webSpeech";
+import { needsWav, toWav16k } from "@/lib/wav";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { getMessages } from "@/i18n";
@@ -644,10 +645,12 @@ export default function TrenerPage() {
         if (sessionIdRef.current) {
           uploadClip(sessionIdRef.current, "sotuvchi", clipRef.current++, blob);
         }
-        const form = new FormData();
-        form.append("audio", blob, `rec.${audioExt(mime)}`);
         // To'liq aylana (TTFB) shu paytdan boshlanadi — sotuvchi gapirib bo'ldi.
         const micStop = performance.now();
+        // Chrome webm yozadi, Aisha STT esa wav/mp3/ogg/m4a oladi — o'giramiz.
+        const sttBlob = needsWav(mime) ? await toWav16k(blob) : blob;
+        const form = new FormData();
+        form.append("audio", sttBlob, `rec.${audioExt(sttBlob.type || mime)}`);
         try {
           const res = await fetchWithTimeout(
             "/api/stt",

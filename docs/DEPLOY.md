@@ -51,7 +51,7 @@ CLICK_SERVICE_ID=
 CLICK_SECRET_KEY=
 ```
 
-OpenAI, Aisha va Supabase qiymatlari yetishmasa tegishli funksiya live rejimga o'tmaydi (`/api/health`da readiness `false`). Aisha uchun haqiqiy HTTPS `AISHA_BASE_URL` va endpoint/auth formatini egasi tasdiqlashi shart. `PAYME_*`/`CLICK_*` qiymatlari hozircha ishlatilmaydi: checkout/webhook integratsiyasi hali mavjud emas. To'liq ro'yxat va izohlar: [`.env.example`](../.env.example).
+OpenAI, Aisha va Supabase qiymatlari yetishmasa tegishli funksiya live rejimga o'tmaydi (`/api/health`da readiness `false`). Aisha: rasmiy hujjat bo'yicha `AISHA_BASE_URL=https://back.aisha.group`, auth `X-Api-Key`, ovoz `Gulnoza` (kod shunga moslangan); real kalit bilan smoke-test kerak. `PAYME_*`/`CLICK_*` qiymatlari hozircha ishlatilmaydi: checkout/webhook integratsiyasi hali mavjud emas. To'liq ro'yxat va izohlar: [`.env.example`](../.env.example).
 
 **Muhim:** `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY` build-arg sifatida berilmasa, keyinchalik faqat runtime env qo'shib qayta ishga tushirish YETARLI EMAS — build vaqtida qayta build qilinishi kerak (Dokploy'da "Rebuild").
 
