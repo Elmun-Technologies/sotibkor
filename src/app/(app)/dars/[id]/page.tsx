@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -9,6 +10,7 @@ import { useAuthGate } from "@/lib/useAuthGate";
 import {
   LESSON_PASS_SCORE,
   QUIZ_PASS,
+  unitOf,
   findLesson,
   isLessonUnlocked,
   lessonProgress,
@@ -122,6 +124,7 @@ export default function LessonPage() {
     if (!ready || !lesson) return;
     setProgress(lessonProgress(lesson.id));
     setUnlocked(isLessonUnlocked(lesson.id));
+    track("lesson_opened", { lesson: lesson.id, unit: unitOf(lesson.id)?.id });
   }, [ready, lesson]);
 
   if (!ready) return <AppLoading />;
@@ -212,6 +215,7 @@ export default function LessonPage() {
                 items={text.quiz}
                 onDone={(c) => {
                   recordQuizResult(lesson.id, c);
+                  if (c >= QUIZ_PASS) track("quiz_passed", { lesson: lesson.id, correct: c });
                   setProgress(lessonProgress(lesson.id));
                 }}
               />

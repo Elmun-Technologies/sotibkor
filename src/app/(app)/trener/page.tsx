@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { pickWebVoice } from "@/lib/webSpeech";
 import { needsWav, toWav16k } from "@/lib/wav";
 import { getScenario, type Scenario } from "@/lib/scenario";
@@ -37,7 +38,7 @@ import { uploadClip } from "@/lib/archiveClient";
 import { markFirstSessionDone, markPlanDayDone } from "@/lib/progress";
 import { recordChallengeScore } from "@/lib/challenge";
 import { addSession, weakestBreakdown } from "@/lib/localSessions";
-import { findLesson, recordLessonResult } from "@/lib/curriculum";
+import { findLesson, isLessonPassed, recordLessonResult, unitOf } from "@/lib/curriculum";
 import {
   OBJECTION_TYPES,
   interestScore,
@@ -822,11 +823,15 @@ export default function TrenerPage() {
       if (isChallengeRef.current) recordChallengeScore(data.total);
       // Dars progressi: avval hech narsa yozilmasdi va 5–9 darslar abadiy yopiq edi.
       if (lessonRef.current) {
+        const wasPassed = isLessonPassed(lessonRef.current);
         recordLessonResult(
           lessonRef.current,
           data.total,
           (Date.now() - callStartRef.current) / 1000,
         );
+        if (!wasPassed && isLessonPassed(lessonRef.current)) {
+          track("lesson_passed", { lesson: lessonRef.current, unit: unitOf(lessonRef.current)?.id, score: data.total });
+        }
       }
       // Sessiyani orqa fonda saqlaymiz. Demo rejimda sessionId yo'q — so'rov
       // baribir 400 qaytarardi, yubormaymiz.
@@ -871,7 +876,14 @@ export default function TrenerPage() {
       const res = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "create", soha, persona, level }),
+        body: JSON.stringify({
+          action: "create",
+          soha,
+          persona,
+          level,
+          niche: scenario ? scenario.nicheKey ?? "custom" : undefined,
+          lesson: lessonRef.current ?? undefined,
+        }),
       });
       if (res.status === 402) {
         setTrialExhausted(true);
@@ -898,7 +910,7 @@ export default function TrenerPage() {
     } finally {
       setStarting(false);
     }
-  }, [soha, persona, level, commitTurns]);
+  }, [soha, persona, level, commitTurns, scenario]);
 
   const reset = () => {
     stopEverything();

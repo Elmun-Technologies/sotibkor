@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -101,6 +102,7 @@ export default function OnboardingPage() {
       spheres,
       onboarded: true,
     });
+    track("onboarding_completed", { spheres });
     router.push(nextUrl());
   };
 

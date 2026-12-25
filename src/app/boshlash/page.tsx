@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -99,6 +100,7 @@ function RoleStep() {
         company: company.trim() || undefined,
         team: isRop ? team.trim() || undefined : undefined,
       });
+      track("signup_completed", { role });
       const next = safeNext(searchParams.get("next"));
       router.push(`/onboarding?next=${encodeURIComponent(next)}`);
     } catch {
@@ -205,6 +207,7 @@ function BoshlashForm() {
 
   const google = async () => {
     setGoogleBusy(true);
+    track("signup_started", { method: "google" });
     try {
       await signInWithGoogle(nextUrl());
     } catch {

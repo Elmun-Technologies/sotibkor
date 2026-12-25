@@ -66,7 +66,7 @@ Qo'shimcha qadam — domen Contabo'da bo'lgani uchun:
 
 ## Ma'lumotlar bazasi migratsiyasi
 
-Deploydan oldin (bir marta), production Supabase loyihasiga `supabase/migrations/` ichidagi **0001–0007 migratsiyalarini tartib bilan** qo'llang (0007 — sotuvchi portfoliosi). `0006_users_column_grants.sql` brauzerning `trial_used`/`xp`ni o'zgartirishini yopadi. Ayniqsa `0005_secure_sessions.sql` shart: sessiya yaratishdagi trial limit va yakuniy transcript/score yozuvi RPC orqali atomik bajariladi. Barcha migratsiyalardan keyin `/api/health` va sessiya oqimini tekshiring. Dashboard → SQL Editor bo'yicha batafsil ko'rsatma: [`supabase/README.md`](../supabase/README.md#migratsiyalar).
+Deploydan oldin (bir marta), production Supabase loyihasiga `supabase/migrations/` ichidagi **0001–0008 migratsiyalarini tartib bilan** qo'llang (0007 — sotuvchi portfoliosi, 0008 — o'z analitikamiz va to'lovlar). `0006_users_column_grants.sql` brauzerning `trial_used`/`xp`ni o'zgartirishini yopadi. Ayniqsa `0005_secure_sessions.sql` shart: sessiya yaratishdagi trial limit va yakuniy transcript/score yozuvi RPC orqali atomik bajariladi. Barcha migratsiyalardan keyin `/api/health` va sessiya oqimini tekshiring. Dashboard → SQL Editor bo'yicha batafsil ko'rsatma: [`supabase/README.md`](../supabase/README.md#migratsiyalar).
 
 ## Lokal Docker build bilan tekshirish (Dokploy'ga yuborishdan oldin)
 
