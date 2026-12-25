@@ -79,5 +79,10 @@
   "productOwn": "Mening mahsulotim",
   "scenarioActive": "Ssenariy bo'yicha mashq",
   "scenarioEdit": "Tahrirlash",
-  "scenarioClear": "Olib tashlash"
+  "scenarioClear": "Olib tashlash",
+  "liveOff": "Jonli suhbatni yoqish",
+  "liveOn": "Jonli suhbat: yoqilgan",
+  "liveConnecting": "Ulanmoqda…",
+  "liveListening": "Gapiravering, eshityapman. Mijozni bo'lib gapirsangiz, u to'xtaydi.",
+  "liveFailed": "Jonli rejim ulanmadi — mikrofon tugmasi bilan davom eting."
 }

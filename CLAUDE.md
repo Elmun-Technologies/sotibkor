@@ -46,6 +46,7 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **Yangi soha = `niches.json`ga bitta yozuv** — kalit `a-z0-9-`, kamida 2 e'tiroz, matn `normalizeUzbek`dan o'zgarmasdan o'tishi kerak (`nichesSync.test.ts` tekshiradi).
 - **Kompaniya huquqi faqat `users.org_role`** — `users.role` (menejer/rop) ni foydalanuvchi o'zi o'zgartira oladi (0006 grant), shuning uchun ruxsat tekshiruvida ishlatilmaydi. Hamma org amali `org_*` SQL funksiyalarida, actor sessiyadan olinadi.
 - **Dars vaziyati faqat curriculum'dan** — so'rovda `lesson` id keladi, server `lessonSituation()` bilan `SITUATIONS` allowlistidan kalit oladi; yangi vaziyat = `prompts/vaziyatlar/<key>.md` + `<key>.maqsad.md` + `SITUATIONS`ga qo'shish (test tekshiradi).
+- **Jonli STT tokeni ikki joyda** — `src/lib/realtimeToken.ts` (imzo) va `realtime/stt-proxy.mjs` (tekshiruv) bir xil formatda; birini o'zgartirsangiz ikkinchisini ham o'zgartiring (`realtime.test.ts` tekshiradi). Proksi Next'dan import qilinmaydi, shuning uchun Dockerfile `ws`ni aniq nusxalaydi.
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura
@@ -62,7 +63,8 @@ src/data/niches.json   — tayyor nishalar kutubxonasi (yangi soha = bitta yozuv
 src/lib/analytics/     — o'z analitikamiz: events (lug'at, tozalash), client (cookie sk_aid, /api/t), server (RPC), report (hisob), sample (demo)
 src/app/admin/         — platforma admin paneli (ADMIN_EMAILS)
 .github/workflows/     — CI
-Dockerfile              — Dokploy/Docker production build
+Dockerfile              — Dokploy/Docker production build (scripts/start.mjs: Next + jonli STT proksisi)
+realtime/stt-proxy.mjs  — Aisha realtime STT WebSocket proksisi (3001)
 ```
 
 ## Hujjatlar
