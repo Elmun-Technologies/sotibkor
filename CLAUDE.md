@@ -41,6 +41,8 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **Baholovchi JSON rejimida** — `normalizeScore` kichik og'ishlarni tuzatadi (total yig'indidan, to'qilgan iqtiboslar tashlanadi); qayta so'rov faqat buzuq JSON'da. Juda qisqa suhbat LLM'siz 422 `transcript_too_short`.
 - **O'zbek imlosi** — LLM/STT matni `src/lib/uzText.ts` orqali o'tadi (h/x, apostrof, kirill). Yangi so'z qo'shganda to'g'ri x-so'zlarni (xarid, xamir, xavotir, zaxira, taxminan) buzmasligini test bilan tekshiring.
 - **Aisha v1 STT webm qabul qilmaydi** — Chrome yozuvi klientda `src/lib/wav.ts` bilan 16 kHz wav'ga o'giriladi.
+- **Analitika hodisalari ruxsat ro'yxatidan** — yangi hodisa `src/lib/analytics/events.ts` dagi `EVENTS`ga qo'shiladi (nom + ruxsat etilgan maydonlar) va `admin.json` → `demand.events`ga nomi. Ro'yxatda yo'q hodisa jimgina tashlanadi. Hisobot SQL'da (`admin_analytics`, 0008); yangi bo'lim = SQL + `report.ts` turi + `sample.ts` demo.
+- **Next.js page fayli faqat default export** — yordamchi funksiya yoki hook'ni `page.tsx`dan eksport qilib bo'lmaydi (build yiqiladi); ularni `src/components/...` yoki `src/lib/...`ga chiqaring.
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura
@@ -54,6 +56,8 @@ prompts/scoring/       — baholovchi.md
 src/app/               — Next.js sahifalar (App Router)
 src/lib/               — aisha.ts (STT/TTS), llm.ts (OpenAI streaming), llmAnthropic.ts (Claude persona), uzText.ts (o'zbek imlo/TTS), scenario.ts (ssenariy konstruktori), scoring.ts
 src/data/niches.json   — tayyor nishalar kutubxonasi (yangi soha = bitta yozuv, kod emas)
+src/lib/analytics/     — o'z analitikamiz: events (lug'at, tozalash), client (cookie sk_aid, /api/t), server (RPC), report (hisob), sample (demo)
+src/app/admin/         — platforma admin paneli (ADMIN_EMAILS)
 .github/workflows/     — CI
 Dockerfile              — Dokploy/Docker production build
 ```

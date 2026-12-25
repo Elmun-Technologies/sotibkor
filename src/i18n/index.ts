@@ -39,6 +39,7 @@ import rop from "./rop.json";
 import biznes from "./biznes.json";
 import ssenariy from "./ssenariy.json";
 import portfolio from "./portfolio.json";
+import admin from "./admin.json";
 
 export type Locale = "uz" | "ru";
 export const DEFAULT_LOCALE: Locale = "uz";
@@ -76,6 +77,7 @@ const messages = {
   biznes,
   ssenariy,
   portfolio,
+  admin,
 } as const;
 
 export type Messages = typeof messages;

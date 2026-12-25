@@ -93,6 +93,8 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 4. ✅ **Sotuvchi portfoliosi** — `/portfolio` (tahrirlash) va `/p/<slug>` (ochiq, noindex). Tasdiqlangan: server suhbatlari va ballari. Sotuvchi ma'lumoti (belgi bilan): real savdo, kurs darajalari. Standart yopiq, havolani qayta yaratib bekor qilish mumkin, telefon/email avtomatik olib tashlanadi. Migratsiya 0007.
 5. 🟡 **UI/animatsiya** — brendbuk qo'llandi: nom "Sotibkor", "Dialog" belgisi (nav, favicon, ilova ikonkalari, OG rasm), Inter + Onest + IBM Plex Mono, brend tokenlari (`--accent` #2EE27F, matnda `--accent-text`), dars/daraja o'tilganda animatsiya. Keyingi: ekranlarni vizual ko'rib sayqallash (brauzerda tekshirish kerak).
 
+6. 🟡 **Admin panel va o'z analitikamiz** — `/admin` (faqat `ADMIN_EMAILS`): umumiy (KPI, kunlik grafik, voronka va eng katta yo'qotish), trafik va UTM (source/medium/campaign/content/term, birinchi va oxirgi tashrif, referrer, kirish sahifasi, qurilma), talab (funksiyalar, sohalar, darslar, mijoz turlari; yuqori/past talab), foydalanuvchilar (kogorta, jadval), kompaniyalar va jamoalar, daromad (MRR, ARR, ARPU, tarif/kanal/soha/kompaniya bo'yicha, qo'lda to'lov kiritish), ma'lumotlar qanday yig'ilishi. PostHog/GA/Metrika kerak emas. Migratsiya 0008, hujjat [ANALYTICS.md](ANALYTICS.md). Server hisobi: [SERVER.md](SERVER.md).
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).

@@ -10,6 +10,7 @@ import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "
 import { readJsonBody } from "@/lib/http";
 import { buildPortfolioInput } from "@/lib/portfolio";
 import { getOwnPortfolio, saveOwnPortfolio } from "@/lib/db/portfolio";
+import { trackServer } from "@/lib/analytics/server";
 
 export const runtime = "nodejs";
 
@@ -40,6 +41,7 @@ export async function PUT(req: NextRequest) {
     const saved = await saveOwnPortfolio(auth.userId, buildPortfolioInput(parsed.data), {
       regenerateSlug: parsed.data?.regenerateSlug === true,
     });
+    if (saved?.isPublic) void trackServer("portfolio_published", { userId: auth.userId, path: "/portfolio" });
     return saved ? Response.json(saved) : dbMissing();
   } catch (err) {
     console.error("[api/portfolio] xato:", err instanceof Error ? err.message : err);

@@ -21,6 +21,7 @@ import { SOHALAR, isPersonaKey, isSohaKey } from "@/lib/content";
 import { readJsonBody, parseTurns } from "@/lib/http";
 import { validateScoreResult } from "@/lib/scoring";
 import { xpForScore } from "@/lib/gamification";
+import { trackServer } from "@/lib/analytics/server";
 
 export const runtime = "nodejs";
 
@@ -34,6 +35,8 @@ interface SessionBody {
   score?: unknown;
   durationMs?: unknown;
   status?: unknown;
+  niche?: unknown;
+  lesson?: unknown;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -116,6 +119,11 @@ export async function POST(req: NextRequest) {
       if (!sessionId) {
         return Response.json({ error: "session_create_failed" }, { status: 503 });
       }
+      void trackServer("training_started", {
+        userId,
+        path: "/trener",
+        props: { soha: body.soha, persona: body.persona, level, niche: body.niche, lesson: body.lesson },
+      });
       return Response.json({ persisted: true, sessionId, demo: false });
     } catch (err) {
       if (err instanceof SessionCreateError && err.code === "trial_exhausted") {
@@ -211,6 +219,17 @@ export async function POST(req: NextRequest) {
       return Response.json({ error: "session_finish_failed" }, { status: 503 });
     }
 
+    void trackServer("training_completed", {
+      userId,
+      path: "/trener",
+      props: {
+        soha: meta.soha,
+        persona: meta.persona,
+        score: score.total,
+        closed: score.closed,
+        durationSec: durationMs === null ? undefined : Math.round(durationMs / 1000),
+      },
+    });
     const { focusObjection } = recommend(parsedTurns.turns, score.breakdown);
     void saveWeakObjection(userId, focusObjection);
   } else {
