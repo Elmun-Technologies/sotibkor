@@ -172,6 +172,13 @@ export default function PortfolioPage() {
           <div>
             <h2 className="text-xl font-semibold">{P.salesTitle}</h2>
             <p className="text-sm text-muted">{P.salesHint}</p>
+            {state.kind === "ok" && state.data.salesAttestation ? (
+              <p className="mt-2 text-sm font-medium text-[color:var(--good)]">
+                ✓ {P.attestedBy.replace("{org}", state.data.salesAttestation.orgName).replace("{date}", state.data.salesAttestation.attestedAt.slice(0, 10))}
+              </p>
+            ) : (
+              <p className="mt-2 text-xs text-muted">{P.attestOwnHint}</p>
+            )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">

@@ -40,6 +40,7 @@ import biznes from "./biznes.json";
 import ssenariy from "./ssenariy.json";
 import portfolio from "./portfolio.json";
 import admin from "./admin.json";
+import org from "./org.json";
 
 export type Locale = "uz" | "ru";
 export const DEFAULT_LOCALE: Locale = "uz";
@@ -78,6 +79,7 @@ const messages = {
   ssenariy,
   portfolio,
   admin,
+  org,
 } as const;
 
 export type Messages = typeof messages;

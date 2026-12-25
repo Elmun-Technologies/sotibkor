@@ -13,6 +13,9 @@ import { hasAisha } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readBodyWithinLimit } from "@/lib/http";
 
+import { estimateAudioSeconds, sttCostMicros } from "@/lib/aiCost";
+import { recordAiUsage } from "@/lib/db/aiUsage";
+
 export const runtime = "nodejs";
 
 // Bitta ovozli xabar bunchalik katta bo'lmaydi (xarajat/DoS himoyasi).
@@ -75,6 +78,16 @@ export async function POST(req: NextRequest) {
       audio: await file.arrayBuffer(),
       mimeType: file.type || "audio/webm",
       language: "uz",
+    });
+    const seconds = estimateAudioSeconds(file.size, file.type || "audio/webm");
+    recordAiUsage({
+      userId: auth.userId,
+      kind: "stt",
+      provider: "aisha",
+      model: "stt-v1",
+      audioSeconds: seconds,
+      costMicros: sttCostMicros(seconds),
+      latencyMs: Date.now() - started,
     });
     return Response.json({
       ...result,

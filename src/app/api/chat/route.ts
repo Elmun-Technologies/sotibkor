@@ -207,11 +207,13 @@ export async function POST(req: NextRequest) {
               dynamic,
               history: trimHistory(history),
               signal: req.signal,
+              usage: { userId: auth.userId },
             })
           : streamPersona({
               systemPrompt: [stable, dynamic].filter(Boolean).join("\n\n"),
               history: trimHistory(history),
               signal: req.signal,
+              usage: { userId: auth.userId },
             }),
       );
     } else {

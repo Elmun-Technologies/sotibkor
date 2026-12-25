@@ -15,7 +15,7 @@
   "strengths": "Kuchli tomonlari",
   "courseTitle": "Kurs darajalari",
   "courseHint": "Shu qurilmadagi kurs progressidan olinadi.",
-  "salesTitle": "Real savdo (sotuvchi ma'lumoti)",
+  "salesTitle": "Real savdo natijalari",
   "salesHint": "Siz kiritasiz. Ochiq sahifada \"sotuvchi ma'lumoti, tasdiqlanmagan\" deb ko'rsatiladi.",
   "deals": "Yopilgan bitimlar soni",
   "customers": "Gaplashgan mijozlar soni",
@@ -45,5 +45,10 @@
   "poweredBy": "Sotibkor — sotuvchilar uchun AI trenajyor",
   "notPublic": "Bu profil yopiq yoki mavjud emas.",
   "levelsPassed": "daraja o'tilgan",
-  "noData": "—"
+  "noData": "—",
+  "unitVerified": "platformada imtihon topshirilgan",
+  "unitSelf": "sotuvchi ma'lumoti",
+  "attestedBy": "{org} tasdiqlagan · {date}",
+  "attestedHint": "Raqamlarni sotuvchining ish beruvchisi Sotibkor orqali tasdiqlagan.",
+  "attestOwnHint": "Kompaniyangiz rahbari Sotibkor'dagi panel orqali bu raqamlarni tasdiqlashi mumkin. Raqamni o'zgartirsangiz, tasdiq qayta kerak bo'ladi."
 }
