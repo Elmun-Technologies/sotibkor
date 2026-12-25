@@ -2,6 +2,7 @@
 
 import { pickWebVoice } from "@/lib/webSpeech";
 import { needsWav, toWav16k } from "@/lib/wav";
+import { getScenario, type Scenario } from "@/lib/scenario";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { getMessages } from "@/i18n";
@@ -109,6 +110,9 @@ export default function TrenerPage() {
     }
   }, []);
   const activeOwnProduct = useOwnProduct ? ownProduct : null;
+  // O'zi sozlagan ssenariy (/ssenariy → /trener?ssenariy=id): istalgan soha,
+  // mahsulot, mijoz va e'tirozlar. Bo'lsa — o'z mahsuloti va soha namunasi o'rniga.
+  const [scenario, setScenario] = useState<Scenario | null>(null);
   // Ssenariy presetidan kelgan mijoz ismi/lavozimi (masalan /qongiroq'dan) —
   // bo'lmasa persona standart ismiga (defaultName) tushamiz.
   const [clientName, setClientName] = useState<string | null>(null);
@@ -193,6 +197,17 @@ export default function TrenerPage() {
   useEffect(() => {
     if (!ready) return;
     const p = new URLSearchParams(window.location.search);
+    const sid = p.get("ssenariy");
+    if (sid) {
+      const sc = getScenario(sid);
+      if (sc) {
+        setScenario(sc);
+        setSoha(sc.soha);
+        setPersona(sc.persona);
+        personaTouchedRef.current = true;
+      }
+      return; // daraja va rejimni sotuvchi sozlash ekranida tanlaydi
+    }
     const qs = p.get("soha");
     const qp = p.get("persona");
     if (!qs || !qp || !isSohaKey(qs) || !isPersonaKey(qp)) return;
@@ -225,7 +240,8 @@ export default function TrenerPage() {
   // preset kelgan bo'lsa (?persona=...) — bunga tegmaymiz.
   useEffect(() => {
     if (!ready) return;
-    if (new URLSearchParams(window.location.search).get("persona")) return;
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("persona") || sp.get("ssenariy")) return;
     fetch("/api/session")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { weakObjection?: ObjectionType | null } | null) => {
@@ -523,6 +539,7 @@ export default function TrenerPage() {
             mijozIsmi: effectiveClientName,
             fokus: focus ?? undefined,
             ownProduct: activeOwnProduct ?? undefined,
+            scenario: scenario ?? undefined,
             // Server 60 replikadan uzunini rad etadi — persona uchun oxirgi
             // kontekst yetarli.
             history: history.slice(-CHAT_CONTEXT_TURNS),
@@ -584,6 +601,7 @@ export default function TrenerPage() {
     },
     [
       activeOwnProduct,
+      scenario,
       soha,
       persona,
       level,
@@ -755,6 +773,7 @@ export default function TrenerPage() {
           rejim,
           fokus: focus ?? undefined,
           ownProduct: activeOwnProduct ?? undefined,
+            scenario: scenario ?? undefined,
           transcript,
           sessionId: sessionId ?? undefined,
         }),
@@ -829,6 +848,7 @@ export default function TrenerPage() {
       setScoring(false);
     }
   }, [
+    scenario,
     soha,
     persona,
     level,
@@ -908,6 +928,28 @@ export default function TrenerPage() {
   if (stage === "setup") {
     return (
       <PageShell>
+        {scenario && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                {t.trener.scenarioActive}
+              </p>
+              <p className="truncate font-semibold">{scenario.title}</p>
+            </div>
+            <div className="flex gap-2">
+              <a href="/ssenariy" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm">
+                {t.trener.scenarioEdit}
+              </a>
+              <button
+                type="button"
+                onClick={() => setScenario(null)}
+                className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm"
+              >
+                {t.trener.scenarioClear}
+              </button>
+            </div>
+          </div>
+        )}
         <SetupPanel
           soha={soha}
           persona={persona}
@@ -978,7 +1020,7 @@ export default function TrenerPage() {
           clientLavozim={clientLavozim}
           persona={persona}
           personaLabel={t.personalar[persona]}
-          sohaLabel={t.sohalar[soha]}
+          sohaLabel={scenario ? scenario.industry : t.sohalar[soha]}
           rejimLabel={
             rejim === "qongiroq"
               ? t.trener.rejimQongiroq

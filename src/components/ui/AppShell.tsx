@@ -22,6 +22,7 @@ type IconKey =
   | "chat"
   | "rop"
   | "dars"
+  | "ssenariy"
   | "arxiv"
   | "analitika"
   | "reyting"
@@ -111,6 +112,14 @@ function Icon({ name }: { name: IconKey }) {
           <path d="M7 10.5V15c0 1.1 2.2 2 5 2s5-.9 5-2v-4.5" />
         </svg>
       );
+    case "ssenariy":
+      return (
+        <svg {...common}>
+          <path d="M5 4.5h10l4 4V19.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" />
+          <path d="M8 11h8M8 15h5" />
+          <path d="M14.5 4.5v4h4" />
+        </svg>
+      );
     case "arxiv":
       return (
         <svg {...common}>
@@ -176,6 +185,7 @@ const NAV: NavItem[] = [
   { href: "/drill", label: t.nav.drill, icon: "drill" },
   { href: "/chat", label: t.nav.chat, icon: "chat" },
   { href: "/dars", label: t.nav.dars, icon: "dars" },
+  { href: "/ssenariy", label: t.nav.ssenariy, icon: "ssenariy" },
   { href: "/arxiv", label: t.nav.arxiv, icon: "arxiv" },
   { href: "/analitika", label: t.nav.analitika, icon: "analitika" },
   { href: "/reyting", label: t.nav.reyting, icon: "reyting" },

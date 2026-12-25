@@ -32,6 +32,7 @@ import { parseTurns, readJsonBody } from "@/lib/http";
 import { OBJECTION_TYPES } from "@/lib/coach";
 import { cleanPersonaStream } from "@/lib/personaText";
 import { buildOwnProduct, type OwnProductInput } from "@/lib/ownProduct";
+import { buildScenario, scenarioPromptVars } from "@/lib/scenario";
 import { getMessages } from "@/i18n";
 
 export const runtime = "nodejs";
@@ -47,6 +48,8 @@ interface ChatBody {
   fokus?: string;
   /** Foydalanuvchining o'z mahsuloti (profil) — bo'lsa soha namunasi o'rniga ishlatiladi. */
   ownProduct?: OwnProductInput;
+  /** Foydalanuvchi sozlagan ssenariy (istalgan soha) — bo'lsa mahsulot o'rniga ishlatiladi. */
+  scenario?: unknown;
   history: ChatTurn[];
 }
 
@@ -164,7 +167,8 @@ export async function POST(req: NextRequest) {
         (OBJECTION_TYPES as string[]).includes(body.fokus)
           ? body.fokus
           : null;
-      const own = buildOwnProduct(body.ownProduct);
+      const scenario = buildScenario(body.scenario);
+      const own = scenario ? null : buildOwnProduct(body.ownProduct);
       // Tartib muhim: o'zgarmas qismlar (persona xarakteri + ovoz qoidalari)
       // BOSHIDA turadi — OpenAI bir xil prefiksni keshlaydi (arzonroq va tezroq
       // birinchi token). Har qo'ng'iroqda o'zgaradigan vaziyat oxirida.
@@ -174,14 +178,18 @@ export async function POST(req: NextRequest) {
         // Tirik nutq + imlo qoidalari (h/x, kalka taqiqi) — o'zgarmas, keshlanadi.
         loadPrompt("personas/_til.md"),
         loadPrompt("personas/_vaziyat.md", {
-          soha: getMessages().sohalar[body.soha] ?? body.soha,
-          mahsulot: own ? own.product : SOHALAR[body.soha].mahsulot,
+          soha: scenario ? scenario.industry : (getMessages().sohalar[body.soha] ?? body.soha),
+          mahsulot: scenario ? scenario.product : own ? own.product : SOHALAR[body.soha].mahsulot,
           level,
           rejim: REJIM_MATN[rejim],
           til_rejimi: TIL_REJIM_MATN[tilRejimi],
           mijoz_ismi: mijozIsmi,
         }),
-        own ? loadPrompt("personas/_mahsulot.md", own) : Promise.resolve(""),
+        scenario
+          ? loadPrompt("personas/_ssenariy.md", scenarioPromptVars(scenario))
+          : own
+            ? loadPrompt("personas/_mahsulot.md", own)
+            : Promise.resolve(""),
         fokus ? loadPrompt("personas/_fokus.md", { fokus }) : Promise.resolve(""),
       ]);
       // Birinchi uchtasi (persona, ovoz, til) o'zgarmas — kesh prefiksi.
