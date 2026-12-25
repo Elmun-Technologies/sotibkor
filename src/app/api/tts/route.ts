@@ -13,6 +13,9 @@ import { hasAisha } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readJsonBody } from "@/lib/http";
 
+import { ttsCostMicros } from "@/lib/aiCost";
+import { recordAiUsage } from "@/lib/db/aiUsage";
+
 export const runtime = "nodejs";
 
 // Bitta gap bunchalik uzun bo'lmaydi (xarajat/DoS himoyasi).
@@ -61,7 +64,18 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await textToSpeech({ text: prepareForTts(body.text), voice: body.voice as string | undefined });
+    const ttsText = prepareForTts(body.text);
+    const started = Date.now();
+    const result = await textToSpeech({ text: ttsText, voice: body.voice as string | undefined });
+    recordAiUsage({
+      userId: auth.userId,
+      kind: "tts",
+      provider: "aisha",
+      model: process.env.AISHA_TTS_VOICE || "Gulnoza",
+      chars: ttsText.length,
+      costMicros: ttsCostMicros(ttsText.length),
+      latencyMs: Date.now() - started,
+    });
     return new Response(result.audio, {
       headers: { "Content-Type": result.mimeType, "Cache-Control": "no-store" },
     });
