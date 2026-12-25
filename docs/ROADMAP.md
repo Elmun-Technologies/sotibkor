@@ -90,7 +90,7 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 1. ✅ **Odamdek o'zbekcha AI** — `_til.md` (tirik nutq, AI iboralari taqiqi, kalka misollari, h/x imlosi), `uzText.ts` (oqimda h/x, apostrof, kirill tuzatish; TTS uchun raqam → so'z), standart til rejimi `sof_ozbek`, brauzer ovozi zaxirasida turk ovozi. Claude provider (`LLM_PROVIDER=anthropic`) — persona uchun A/B. Real kalit bilan sinov kutilmoqda.
 2. ✅ **O'z trenajyorini sozlash** — `/ssenariy`: konstruktor (soha, mahsulot, narx, ustunlik, mijoz, 8 tagacha e'tiroz, maqsad, xarakter), 40 ta tayyor nisha (`src/data/niches.json`, 10 kategoriya), `/trener?ssenariy=id`. Hozircha localStorage; Supabase'ga ko'chirish keyin.
 3. ✅ **Bosqichma-bosqich kurs** — 4 daraja, 12 dars + 4 daraja imtihoni. Har dars `/dars/<id>`: nazariya (3 qoida + yomon/yaxshi misol) → 3 savollik test → AI bilan mashq. O'tish: test ≥ 2/3 va mashq ≥ 75; keyingi dars shundan keyin ochiladi. Imtihon o'tilsa — daraja (`passedUnits`, portfolio uchun).
-4. ⬜ **Sotuvchi portfoliosi** — ish beruvchi ko'radigan ochiq profil (opt-in), natijalar va tasdiqlangan savdo statistikasi.
+4. ✅ **Sotuvchi portfoliosi** — `/portfolio` (tahrirlash) va `/p/<slug>` (ochiq, noindex). Tasdiqlangan: server suhbatlari va ballari. Sotuvchi ma'lumoti (belgi bilan): real savdo, kurs darajalari. Standart yopiq, havolani qayta yaratib bekor qilish mumkin, telefon/email avtomatik olib tashlanadi. Migratsiya 0007.
 5. ⬜ **UI/animatsiya** — brendbuk (logo "Dialog", tokenlar, motion) asosida.
 
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)

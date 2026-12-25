@@ -347,6 +347,17 @@ export default function ProfilPage() {
         ))}
       </div>
       </Reveal>
+
+      {/* Portfolio — ish beruvchi uchun ochiq profil */}
+      <Reveal>
+        <Card className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight">{t.portfolio.title}</h2>
+            <p className="mt-1 max-w-xl text-sm text-muted">{t.portfolio.lead}</p>
+          </div>
+          <Button href="/portfolio">{t.portfolio.title} →</Button>
+        </Card>
+      </Reveal>
     </PageShell>
   );
 }
