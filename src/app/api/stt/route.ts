@@ -8,6 +8,7 @@
 
 import { NextRequest } from "next/server";
 import { speechToText } from "@/lib/aisha";
+import { normalizeUzbek } from "@/lib/uzText";
 import { hasAisha } from "@/lib/config";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readBodyWithinLimit } from "@/lib/http";
@@ -77,6 +78,9 @@ export async function POST(req: NextRequest) {
     });
     return Response.json({
       ...result,
+      // STT ba'zan "xozir"/kirill/turli apostrof qaytaradi — model va baholovchi
+      // toza o'zbekcha matnni ko'rsin.
+      text: normalizeUzbek(result.text),
       latencyMs: result.latencyMs ?? Date.now() - started,
     });
   } catch (err) {

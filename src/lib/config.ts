@@ -11,6 +11,19 @@ const readPositiveNumber = (v: string | undefined, fallback: number): number => 
 
 export const hasOpenAI = (): boolean => !!process.env.OPENAI_API_KEY;
 
+export const hasAnthropic = (): boolean => !!process.env.ANTHROPIC_API_KEY;
+
+/**
+ * Mijoz personasi qaysi LLM'da ishlaydi. LLM_PROVIDER=anthropic va kalit bo'lsa
+ * Claude, aks holda OpenAI (kalit bo'lsa), bo'lmasa mock.
+ */
+export const personaProvider = (): "anthropic" | "openai" | "mock" => {
+  if (process.env.LLM_PROVIDER === "anthropic" && hasAnthropic()) return "anthropic";
+  if (hasOpenAI()) return "openai";
+  if (hasAnthropic() && process.env.LLM_PROVIDER !== "openai") return "anthropic";
+  return "mock";
+};
+
 /** Aisha uchun kalit bilan birga tasdiqlangan HTTP(S) endpoint ham shart. */
 export const hasAisha = (): boolean => {
   if (!process.env.AISHA_API_KEY || !process.env.AISHA_BASE_URL) return false;

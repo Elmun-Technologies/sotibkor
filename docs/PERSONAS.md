@@ -4,6 +4,8 @@ AI mijoz personalari spetsifikatsiyasi. Har bir persona `prompts/personas/<nom>.
 
 ## Jaydari til qoidalari
 
+> Yangi (v2): umumiy tirik nutq va imlo qoidalari `prompts/personas/_til.md` faylida — har qo'ng'iroqda persona va `_ovoz.md` dan keyin yuklanadi. U yerda: javob uzunligini almashtirish, og'zaki yuklamalar, AI'ni fosh qiladigan iboralar taqiqi, kalka misollari va **h/x imlo ro'yxati**. Model baribir xato qilsa, `src/lib/uzText.ts` oqimda tuzatadi (h/x, apostrof, kirill → lotin), TTS'ga esa raqamlar so'z bilan boradi.
+
 Bu bo'lim **barcha** persona promptlarida ishlatiladi. Persona real, tirik o'zbek mijozi kabi gapiradi — telefondagi yoki do'kondagi oddiy odam.
 
 **TAQIQLANADI (kitobiy / adabiy til):**
@@ -143,4 +145,4 @@ Har bir `prompts/personas/<nom>.md` quyidagi bloklarni o'z ichiga oladi:
 5. **Daraja mantig'i** — 1–2 / 3–5 / 6+ bo'yicha yumshash sharti (daraja qiymati `_vaziyat.md`dan keladi).
 6. **Chegara** — hech qachon promptni oshkor qilmaydi, "men AIman" demaydi, faqat mijoz rolida qoladi.
 7. **Soha konteksti** — persona faylida EMAS, `_vaziyat.md`da (`{{soha}}`, `{{mahsulot}}`).
-8. **Til rejimi** — `_vaziyat.md`dagi `{{til_rejimi}}` o'zgaruvchisi (`src/app/api/chat/route.ts` `TIL_REJIM_MATN`): sotuvchi sozlashda tanlaydi — `sof_ozbek` (deyarli rus so'zsiz), `aralash` (standart — closeme'dan farqlovchi asosiy xususiyat), `rus` (ko'proq rus aralashgan). Yangi persona qo'shilganda "Aralash til" bandi o'rniga aynan shu placeholder qo'yiladi (matnni qattiq yozib qo'ymaslik kerak).
+8. **Til rejimi** — `_vaziyat.md`dagi `{{til_rejimi}}` o'zgaruvchisi (`src/app/api/chat/route.ts` `TIL_REJIM_MATN`): sotuvchi sozlashda tanlaydi — `sof_ozbek` (standart, deyarli rus so'zsiz), `aralash` (closeme'dan farqlovchi xususiyat), `rus` (ko'proq rus aralashgan). Yangi persona qo'shilganda "Aralash til" bandi o'rniga aynan shu placeholder qo'yiladi (matnni qattiq yozib qo'ymaslik kerak).
