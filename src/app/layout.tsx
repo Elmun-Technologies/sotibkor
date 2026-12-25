@@ -8,15 +8,28 @@ import { SupabaseSessionSync } from "@/components/auth/SupabaseSessionSync";
 // Tanlov bo'lmasa data-theme qo'yilmaydi — CSS system afzalligini ishlatadi.
 const themeInit = `(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`;
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+// Brendbuk shriftlari (Google Fonts, OFL; lotin to'plami — oʻ/gʻ uchun U+02BB bor):
+// Inter — matn, Onest — sarlavha, IBM Plex Mono — raqam va yorliqlar.
+const fontText = localFont({
+  src: "./fonts/Inter-Variable.woff2",
+  variable: "--font-text",
+  weight: "400 700",
+  display: "swap",
 });
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+const fontDisplay = localFont({
+  src: "./fonts/Onest-Variable.woff2",
+  variable: "--font-display",
+  weight: "400 700",
+  display: "swap",
+});
+const fontData = localFont({
+  src: [
+    { path: "./fonts/IBMPlexMono-400.woff2", weight: "400" },
+    { path: "./fonts/IBMPlexMono-500.woff2", weight: "500" },
+    { path: "./fonts/IBMPlexMono-600.woff2", weight: "600" },
+  ],
+  variable: "--font-data",
+  display: "swap",
 });
 
 const t = getMessages();
@@ -31,7 +44,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `${t.app.name} — ${t.app.tagline}`,
     description: t.app.comingSoonDesc,
   },
@@ -68,7 +81,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${fontText.variable} ${fontDisplay.variable} ${fontData.variable} antialiased`}
       >
         <SupabaseSessionSync />
         {children}

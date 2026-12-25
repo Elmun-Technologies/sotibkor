@@ -230,23 +230,15 @@ function SidebarInner({
         onClick={onNavigate}
         className="flex items-center gap-2.5 px-2"
       >
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink text-onink">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d="M4.5 5.5c0 8 6 14 14 14" />
-            <path d="M14 3c3.9 0 7 3.1 7 7" />
-            <path d="M14 7c1.7 0 3 1.3 3 3" />
-          </svg>
-        </span>
+        {/* Brend belgisi — "Dialog" (docs/brand/brandbook.md) */}
+        <svg width="36" height="36" viewBox="0 0 96 96" aria-hidden className="shrink-0">
+          <rect width="96" height="96" rx="24" fill="var(--ink)" />
+          <path d="M29 12H49A17 17 0 0 1 66 29V29A17 17 0 0 1 49 46H15A3 3 0 0 1 12 43V29A17 17 0 0 1 29 12Z" fill="var(--on-ink)" />
+          <path d="M47 50H81A3 3 0 0 1 84 53V67A17 17 0 0 1 67 84H47A17 17 0 0 1 30 67V67A17 17 0 0 1 47 50Z" fill="#2EE27F" />
+          <rect x="45" y="62" width="6" height="8" rx="3" fill="#0B0B0D" />
+          <rect x="54" y="58" width="6" height="16" rx="3" fill="#0B0B0D" />
+          <rect x="63" y="62" width="6" height="8" rx="3" fill="#0B0B0D" />
+        </svg>
         <span className="font-mono text-[12px] font-bold uppercase leading-tight tracking-[0.08em]">
           {t.nav.brand}
         </span>

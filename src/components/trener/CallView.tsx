@@ -416,7 +416,7 @@ export function CallView(p: CallViewProps) {
             >
               <span
                 className={`shrink-0 font-mono text-[10px] uppercase tracking-wider ${
-                  isSeller ? "text-foreground/50" : "text-[color:var(--accent)]"
+                  isSeller ? "text-foreground/50" : "text-[color:var(--accent-text)]"
                 }`}
                 style={{ width: 56, paddingTop: 3 }}
               >
@@ -439,7 +439,7 @@ export function CallView(p: CallViewProps) {
             aria-hidden="true"
           >
             <span
-              className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[color:var(--accent)]"
+              className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[color:var(--accent-text)]"
               style={{ width: 56, paddingTop: 3 }}
             >
               {t.trener.client}

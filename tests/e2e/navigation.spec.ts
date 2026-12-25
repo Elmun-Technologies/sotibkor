@@ -40,7 +40,7 @@ test.describe("Sahifalararo navigatsiya (menejer)", () => {
         new RegExp(path.replace("/", "\\/") + "($|\\?)"),
       );
       // Ilova qobig'i (sidebar/logotip) ko'rinadi — sahifa sindirmaydi.
-      await expect(page.getByText("Sotuvchi Trainer").first()).toBeVisible();
+      await expect(page.getByText("Sotibkor").first()).toBeVisible();
       // Kamida bitta sarlavha mavjud.
       await expect(page.locator("h1, h2").first()).toBeVisible();
 
@@ -67,7 +67,7 @@ test.describe("Sahifalararo navigatsiya (menejer)", () => {
     if (await dark.isVisible().catch(() => false)) await dark.click();
     else if (await light.isVisible().catch(() => false)) await light.click();
     // Hech narsa buzilmaydi.
-    await expect(page.getByText("Sotuvchi Trainer").first()).toBeVisible();
+    await expect(page.getByText("Sotibkor").first()).toBeVisible();
   });
 });
 
@@ -82,7 +82,7 @@ test.describe("ROP roli", () => {
 
     await page.goto("/rop");
     await expect(page).toHaveURL(/\/rop($|\?)/);
-    await expect(page.getByText("Sotuvchi Trainer").first()).toBeVisible();
+    await expect(page.getByText("Sotibkor").first()).toBeVisible();
     await expect(page.getByRole("note")).toContainText("Demo ma'lumotlari");
 
     expect(pageErrors).toEqual([]);

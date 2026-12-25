@@ -8,7 +8,7 @@ Sotuvchilar uchun ovozli AI trenajor: sotuvchi soha tanlaydi, AI mijoz rolini o'
 - **Supabase** (Postgres + Auth)
 - **Aisha.ai** (`mo.aisha.group`) — o'zbek STT/TTS
 - **OpenAI API** (`gpt-4o-mini`, sifat kerak bo'lsa `gpt-4o`) — mijoz personasi + baholovchi
-- **Tailwind + Framer Motion** — dark mode asosiy, neon aksentlar
+- **Tailwind + Framer Motion** — brendbuk v1.0 (`docs/brand/`): Inter matn, Onest sarlavha, IBM Plex Mono raqamlar; yashil `--accent` #2EE27F faqat fon/nuqta uchun, matnda `--accent-text`
 - **Payme / Click** subscription (keyingi bosqichlarda)
 - **Dokploy** (Contabo, self-hosted) — Docker orqali joylash. Batafsil: [docs/DEPLOY.md](docs/DEPLOY.md).
 

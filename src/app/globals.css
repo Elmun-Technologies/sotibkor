@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * Sotuvchi Trainer — "editorial" dizayn tizimi.
+ * Sotibkor — "editorial" dizayn tizimi (brendbuk v1.0).
  * Yorug' asosiy (yumshoq kulrang fon + oq kartalar + qora aksent),
  * yirik qalin tipografiya, katta radiuslar, pill teglar, gradient art panellar.
  * Dark theme token asosida to'liq ishlaydi (<html data-theme>).
@@ -12,10 +12,11 @@
 /* ---- LIGHT (default) ---- */
 :root,
 :root[data-theme="light"] {
-  --bg: #e8e8ec;
+  /* Brendbuk v1.0 tokenlari (docs/brand/tokens.css) */
+  --bg: #ececef;
   --surface: #ffffff;
-  --surface-2: #f2f2f5;
-  --fg: #0d0d10;
+  --surface-2: #f5f5f7;
+  --fg: #0b0b0d;
   --muted: #6d6d76; /* WCAG AA uchun to'qroq (avval #86868e — kichik matnda yiqilardi) */
   --faint: #75757e; /* WCAG AA (4.5:1) uchun to'qroq — avval #8a8a93 ~3.4:1 edi */
   --border: rgba(15, 15, 25, 0.1);
@@ -27,7 +28,9 @@
   --on-ink: #f6f6f8;
   --on-ink-muted: #a6a6ae;
 
-  --accent: #16c66a; /* nozik yashil nuqta/aksent (reference) */
+  --accent: #2ee27f; /* brend yashili — fon/nuqta uchun; matnda --accent-text */
+  --accent-text: #0a7a43; /* oq fonda o'qiladigan yashil (WCAG AA) */
+  --accent-soft: #ddf9e9;
   --good: #12a150;
   --warn: #b8760a;
   --bad: #e0393b; /* qizil — e'tiborsiz/xato/past qiziqish */
@@ -66,6 +69,8 @@
   --on-ink-muted: #55555e;
 
   --accent: #2ee27f;
+  --accent-text: #2ee27f;
+  --accent-soft: rgba(46, 226, 127, 0.14);
   --good: #2ee27f;
   --warn: #f2b23a;
   --bad: #ff5a5c;
@@ -125,7 +130,7 @@
 body {
   color: var(--fg);
   background: var(--bg);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-text), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -141,6 +146,12 @@ body {
 }
 
 /* ---- Tipografiya yordamchilari ---- */
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display), var(--font-text), Arial, sans-serif;
+}
 .display {
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -148,7 +159,7 @@ body {
   text-wrap: balance;
 }
 .eyebrow {
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-data), monospace;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.72rem;

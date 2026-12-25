@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { getMessages } from "@/i18n";
-import { PageShell, Card, Button, AppLoading, ProgressBar, Reveal } from "@/components/ui";
+import { PageShell, Card, Button, AppLoading, ProgressBar, Reveal, UnlockCelebration } from "@/components/ui";
 import { useAuthGate } from "@/lib/useAuthGate";
 import {
   LESSON_PASS_SCORE,
@@ -166,6 +166,13 @@ export default function LessonPage() {
         )}
         {progress?.passed && <span className="text-sm font-semibold">✓ {t.dars.lessonPassed}</span>}
       </div>
+      {progress?.passed && (
+        <UnlockCelebration
+          storageKey={`lesson_${lesson.id}`}
+          title={exam ? t.dars.certificate : t.dars.lessonPassed}
+          subtitle={next ? `${t.dars.nextLesson}: ${LT[next.id]?.title ?? next.id}` : undefined}
+        />
+      )}
       <p className="mb-6 text-sm text-muted">{exam ? t.dars.examDesc : t.dars.passRule}</p>
 
       <div className="flex flex-col gap-6">
