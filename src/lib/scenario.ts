@@ -188,8 +188,38 @@ export function getScenarios(): Scenario[] {
   }
 }
 
+/** `niche:<key>` — kutubxona sohasidan to'g'ridan-to'g'ri ssenariy (dars yo'li uchun). */
+export const NICHE_ID_PREFIX = "niche:";
+
 export function getScenario(id: string): Scenario | null {
+  if (id.startsWith(NICHE_ID_PREFIX)) {
+    const n = NICHES.find((x) => x.key === id.slice(NICHE_ID_PREFIX.length));
+    return n ? scenarioFromNiche(n, id) : null;
+  }
   return getScenarios().find((s) => s.id === id) ?? null;
+}
+
+const TRACK_KEY = "sotibkor_track_niche";
+
+/** Darslar qaysi sohada o'tilishi (foydalanuvchi tanlovi). Bo'lmasa null — umumiy dars. */
+export function getTrackNiche(): Niche | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const key = localStorage.getItem(TRACK_KEY);
+    return NICHES.find((n) => n.key === key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function setTrackNiche(key: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (key && NICHES.some((n) => n.key === key)) localStorage.setItem(TRACK_KEY, key);
+    else localStorage.removeItem(TRACK_KEY);
+  } catch {
+    /* e'tiborsiz */
+  }
 }
 
 export function saveScenario(s: Scenario): Scenario {

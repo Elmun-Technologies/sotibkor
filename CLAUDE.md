@@ -43,6 +43,7 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **Aisha v1 STT webm qabul qilmaydi** — Chrome yozuvi klientda `src/lib/wav.ts` bilan 16 kHz wav'ga o'giriladi.
 - **Analitika hodisalari ruxsat ro'yxatidan** — yangi hodisa `src/lib/analytics/events.ts` dagi `EVENTS`ga qo'shiladi (nom + ruxsat etilgan maydonlar) va `admin.json` → `demand.events`ga nomi. Ro'yxatda yo'q hodisa jimgina tashlanadi. Hisobot SQL'da (`admin_analytics`, 0008); yangi bo'lim = SQL + `report.ts` turi + `sample.ts` demo.
 - **Next.js page fayli faqat default export** — yordamchi funksiya yoki hook'ni `page.tsx`dan eksport qilib bo'lmaydi (build yiqiladi); ularni `src/components/...` yoki `src/lib/...`ga chiqaring.
+- **Yangi soha = `niches.json`ga bitta yozuv** — kalit `a-z0-9-`, kamida 2 e'tiroz, matn `normalizeUzbek`dan o'zgarmasdan o'tishi kerak (`nichesSync.test.ts` tekshiradi).
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura

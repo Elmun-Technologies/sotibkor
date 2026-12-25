@@ -18,7 +18,7 @@ export const EVENTS = {
   onboarding_completed: ["spheres"],
   training_started: ["niche", "soha", "persona", "level", "lesson", "scenario"],
   training_completed: ["niche", "soha", "persona", "score", "closed", "durationSec"],
-  lesson_opened: ["lesson", "unit"],
+  lesson_opened: ["lesson", "unit", "niche"],
   quiz_passed: ["lesson", "correct"],
   lesson_passed: ["lesson", "unit", "score"],
   scenario_created: ["niche", "category"],
