@@ -95,7 +95,6 @@ export async function POST(req: NextRequest) {
       latencyMs: Date.now() - started,
     });
     return Response.json({
-      text: result.text,
       provider: result.provider,
       // STT ba'zan "xozir"/kirill/turli apostrof qaytaradi — model va baholovchi
       // toza o'zbekcha matnni ko'rsin.
