@@ -328,11 +328,12 @@ export default function TrenerPage() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
+          // Server ovozni persona bo'yicha tanlaydi (admin → Sozlamalar → ovozlar).
+          body: JSON.stringify({ text, persona }),
         },
         VOICE_TIMEOUTS.tts,
       ),
-    [],
+    [persona],
   );
 
   const playSentence = useCallback(

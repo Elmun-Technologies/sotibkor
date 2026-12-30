@@ -10,6 +10,7 @@
 
 import { getSupabase } from "@/lib/db/client";
 import { decryptSecret, encryptSecret, lastFour, masterSecret } from "./crypto";
+import { configDiff, defaultConfig, mergeConfig, type AppConfig, type ConfigError } from "./config";
 import {
   SECRET_DEFS,
   SECRET_KEYS,
@@ -37,7 +38,12 @@ interface Snapshot {
   rows: Map<SecretKey, SecretRow>;
   /** Shifr ochilmagan yozuvlar (asosiy sir almashtirilgan bo'lishi mumkin). */
   broken: Set<SecretKey>;
+  /** Paneldagi ish sozlamalari (app_settings "runtime"), tekshirilmagan xom qiymat. */
+  config: unknown;
+  configMeta: { updatedAt: string; updatedBy: string | null } | null;
 }
+
+const CONFIG_KEY = "runtime";
 
 export interface SettingsActor {
   id: string | null;
@@ -53,22 +59,34 @@ export function secretsStorageReady(): boolean {
 }
 
 function emptySnapshot(ttl: number): Snapshot {
-  return { at: Date.now(), ttl, values: new Map(), rows: new Map(), broken: new Set() };
+  return { at: Date.now(), ttl, values: new Map(), rows: new Map(), broken: new Set(), config: null, configMeta: null };
 }
 
 async function readSnapshot(): Promise<Snapshot> {
   const db = getSupabase();
   const master = masterSecret();
-  if (!db || !master) return emptySnapshot(TTL_MS);
-  const { data, error } = await db
-    .from("app_secrets")
-    .select("name, ciphertext, last4, updated_at, updated_by_email");
+  if (!db) return emptySnapshot(TTL_MS);
+  const [secretsRes, configRes] = await Promise.all([
+    master
+      ? db.from("app_secrets").select("name, ciphertext, last4, updated_at, updated_by_email")
+      : Promise.resolve({ data: [] as SecretRow[], error: null }),
+    db.from("app_settings").select("value, updated_at, updated_by_email").eq("key", CONFIG_KEY).maybeSingle(),
+  ]);
+  const error = secretsRes.error ?? configRes.error;
   if (error) {
-    console.error("[settings] kalitlarni o'qib bo'lmadi:", error.message);
+    console.error("[settings] sozlamalarni o'qib bo'lmadi:", error.message);
     return emptySnapshot(ERROR_TTL_MS);
   }
   const snap = emptySnapshot(TTL_MS);
-  for (const row of (data ?? []) as SecretRow[]) {
+  if (configRes.data) {
+    snap.config = configRes.data.value;
+    snap.configMeta = {
+      updatedAt: String(configRes.data.updated_at),
+      updatedBy: (configRes.data.updated_by_email as string | null) ?? null,
+    };
+  }
+  if (!master) return snap;
+  for (const row of (secretsRes.data ?? []) as SecretRow[]) {
     if (!(SECRET_KEYS as readonly string[]).includes(row.name)) continue;
     const key = row.name as SecretKey;
     snap.rows.set(key, row);
@@ -183,6 +201,50 @@ export async function deleteSecret(key: SecretKey, actor: SettingsActor): Promis
   if (error) throw new Error(error.message);
   invalidateSettingsCache();
   await writeAudit(actor, "secret_remove", key, {});
+}
+
+/** Amaldagi ish sozlamalari: standart (env) ustiga paneldagi qiymat. Noto'g'ri maydon standartda qoladi. */
+export async function getAppConfig(): Promise<AppConfig> {
+  const snap = await getSnapshot();
+  const merged = mergeConfig(snap.config, defaultConfig(), false);
+  return merged.ok ? merged.value : defaultConfig();
+}
+
+export async function appConfigMeta(): Promise<{ updatedAt: string; updatedBy: string | null } | null> {
+  return (await getSnapshot()).configMeta;
+}
+
+export class ConfigValidationError extends Error {
+  constructor(
+    public code: ConfigError,
+    public field: string,
+  ) {
+    super(`${code}: ${field}`);
+  }
+}
+
+/** Paneldan kelgan o'zgarishni tekshiradi, saqlaydi va farqini auditga yozadi. */
+export async function saveAppConfig(input: unknown, actor: SettingsActor): Promise<AppConfig> {
+  const db = getSupabase();
+  if (!db) throw new SettingsStorageUnavailable();
+  const prev = await getAppConfig();
+  const merged = mergeConfig(input, prev, true);
+  if (!merged.ok) throw new ConfigValidationError(merged.error, merged.field);
+  const { error } = await db.from("app_settings").upsert(
+    {
+      key: CONFIG_KEY,
+      value: merged.value,
+      updated_at: new Date().toISOString(),
+      updated_by: actor.id,
+      updated_by_email: actor.email,
+    },
+    { onConflict: "key" },
+  );
+  if (error) throw new Error(error.message);
+  invalidateSettingsCache();
+  const changes = configDiff(prev, merged.value);
+  if (changes.length) await writeAudit(actor, "config_set", CONFIG_KEY, { summary: changes.join("; ").slice(0, 900) });
+  return merged.value;
 }
 
 /** Audit yozuvi. Hech qachon kalit qiymatini o'z ichiga olmaydi — chaqiruvchi faqat xavfsiz maydon beradi. */

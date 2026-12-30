@@ -11,7 +11,7 @@ export interface AiUsageMeta {
 
 export interface AiUsageRow extends AiUsageMeta {
   kind: AiKind;
-  provider: "openai" | "anthropic" | "aisha";
+  provider: "openai" | "anthropic" | "aisha" | "elevenlabs" | "voicelab";
   model: string;
   inputTokens?: number;
   cachedTokens?: number;

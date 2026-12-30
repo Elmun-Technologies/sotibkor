@@ -1,19 +1,22 @@
 /**
- * POST /api/tts — matn → audio (Aisha.ai TTS).
- * Kirish: { text, voice? }.
+ * POST /api/tts — matn → audio. Provayder (Aisha / ElevenLabs / VoiceLab) va har
+ * persona ovozi admin paneldan tanlanadi.
+ * Kirish: { text, persona? } — ovozni server persona bo'yicha tanlaydi
+ * (klient ixtiyoriy ovoz nomi yubora olmaydi: xarajat va suiiste'mol himoyasi).
  *
  * AISHA_API_KEY bo'lsa — real Aisha (TODO #1), audio qaytaradi.
  * Bo'lmasa — 501, klient brauzer Web Speech API (SpeechSynthesis) fallback'iga o'tadi.
  */
 
 import { NextRequest } from "next/server";
-import { textToSpeech } from "@/lib/aisha";
 import { prepareForTts } from "@/lib/uzText";
-import { aishaCreds, loadCreds } from "@/lib/settings/runtime";
+import { loadCreds } from "@/lib/settings/runtime";
+import { getAppConfig } from "@/lib/settings/store";
+import { isPersonaKey } from "@/lib/content";
+import { synthesize, ttsCostMicros, ttsReady } from "@/lib/voice";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readJsonBody } from "@/lib/http";
 
-import { ttsCostMicros } from "@/lib/aiCost";
 import { recordAiUsage } from "@/lib/db/aiUsage";
 
 export const runtime = "nodejs";
@@ -24,12 +27,13 @@ const MAX_TEXT_LEN = 2000;
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  const aisha = aishaCreds(await loadCreds());
-  if (!aisha) {
+  const [creds, cfg] = await Promise.all([loadCreds(), getAppConfig()]);
+  const provider = cfg.tts.provider;
+  if (provider === "browser" || !ttsReady(provider, cfg, creds)) {
     return Response.json(
       {
-        error: "aisha_not_configured",
-        message: "Aisha TTS sozlanmagan. Web Speech fallback.",
+        error: "tts_not_configured",
+        message: "Server TTS sozlanmagan (admin → Sozlamalar). Web Speech fallback.",
       },
       { status: 501 },
     );
@@ -46,7 +50,7 @@ export async function POST(req: NextRequest) {
   );
   if (limited) return limited;
 
-  const parsed = await readJsonBody<{ text?: unknown; voice?: unknown }>(req, 16 * 1024);
+  const parsed = await readJsonBody<{ text?: unknown; persona?: unknown }>(req, 16 * 1024);
   if (!parsed.ok) {
     return Response.json({ error: parsed.error }, { status: parsed.status });
   }
@@ -60,21 +64,19 @@ export async function POST(req: NextRequest) {
   if (body.text.length > MAX_TEXT_LEN) {
     return Response.json({ error: "Matn juda uzun." }, { status: 413 });
   }
-  if (body.voice !== undefined && (typeof body.voice !== "string" || body.voice.length > 80)) {
-    return Response.json({ error: "voice noto'g'ri." }, { status: 400 });
-  }
+  const role = isPersonaKey(body.persona) ? body.persona : null;
 
   try {
     const ttsText = prepareForTts(body.text);
     const started = Date.now();
-    const result = await textToSpeech({ text: ttsText, voice: body.voice as string | undefined }, aisha);
+    const result = await synthesize({ provider, text: ttsText, role, cfg, creds });
     recordAiUsage({
       userId: auth.userId,
       kind: "tts",
-      provider: "aisha",
-      model: process.env.AISHA_TTS_VOICE || "Gulnoza",
+      provider: result.provider,
+      model: result.model,
       chars: ttsText.length,
-      costMicros: ttsCostMicros(ttsText.length),
+      costMicros: ttsCostMicros(cfg, result.provider, ttsText.length),
       latencyMs: Date.now() - started,
     });
     return new Response(result.audio, {

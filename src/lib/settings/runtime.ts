@@ -4,11 +4,11 @@
  * API route'lar shu modul orqali bazadagi kalitlarni ham ko'radi.
  */
 
-import { hasSupabaseAuth } from "@/lib/config";
 import { AISHA_DEFAULT_BASE_URL, type AishaCreds } from "@/lib/aisha";
 import { getSecrets } from "./store";
 import { masterSecret, realtimeSecretFrom } from "./crypto";
 import type { SecretKey } from "./catalog";
+import { MODEL_SUGGESTIONS, type AppConfig, type LlmProvider } from "./config";
 
 export type Creds = Partial<Record<SecretKey, string>>;
 
@@ -53,32 +53,35 @@ export function personaProviderFor(
   return "mock";
 }
 
+export interface LlmChoice {
+  provider: LlmProvider;
+  model: string;
+  apiKey: string;
+}
+
+function keyFor(provider: LlmProvider, creds: Creds): string | undefined {
+  return provider === "anthropic" ? creds.anthropic_api_key : creds.openai_api_key;
+}
+
+/**
+ * Paneldagi tanlov (persona yoki baholovchi). Tanlangan provayder kaliti bo'lmasa
+ * ikkinchisi o'z standart modeli bilan (suhbat to'xtab qolmasin), ikkalasi ham
+ * bo'lmasa null (mock rejim).
+ */
+export function llmChoice(cfg: AppConfig, role: "persona" | "score", creds: Creds): LlmChoice | null {
+  const want = cfg[role];
+  const key = keyFor(want.provider, creds);
+  if (key) return { provider: want.provider, model: want.model, apiKey: key };
+  const other: LlmProvider = want.provider === "anthropic" ? "openai" : "anthropic";
+  const otherKey = keyFor(other, creds);
+  if (otherKey) return { provider: other, model: MODEL_SUGGESTIONS[other][0], apiKey: otherKey };
+  return null;
+}
+
 /** Jonli STT token imzosi: alohida REALTIME_STT_SECRET yoki asosiy sirdan olingan. */
 export function realtimeSecret(): string | null {
   const explicit = process.env.REALTIME_STT_SECRET || "";
   if (explicit.length >= 32) return explicit;
   const master = masterSecret();
   return master ? realtimeSecretFrom(master) : null;
-}
-
-/** Ommaviy holat (health, readiness) — qiymatlar emas, faqat "bor/yo'q". */
-export async function providerReadiness(): Promise<{
-  openai: boolean;
-  anthropic: boolean;
-  aisha: boolean;
-  elevenlabs: boolean;
-  voicelab: boolean;
-  voice: boolean;
-}> {
-  const creds = await loadCreds();
-  const llm = personaProviderFor(creds) !== "mock";
-  const aisha = !!aishaCreds(creds);
-  return {
-    openai: !!creds.openai_api_key,
-    anthropic: !!creds.anthropic_api_key,
-    aisha,
-    elevenlabs: !!creds.elevenlabs_api_key,
-    voicelab: !!creds.voicelab_api_key,
-    voice: llm && aisha && hasSupabaseAuth(),
-  };
 }

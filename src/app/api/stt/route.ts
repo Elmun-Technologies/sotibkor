@@ -1,5 +1,6 @@
 /**
- * POST /api/stt — audio → matn (Aisha.ai STT).
+ * POST /api/stt — audio → matn. Provayder admin paneldan tanlanadi
+ * (Aisha / ElevenLabs / VoiceLab / brauzer), kalit ham paneldan.
  * Kirish: multipart/form-data, "audio" fayli.
  *
  * AISHA_API_KEY bo'lsa — real Aisha (TODO #1). Bo'lmasa — 501, klient text/Web
@@ -7,13 +8,14 @@
  */
 
 import { NextRequest } from "next/server";
-import { speechToText } from "@/lib/aisha";
 import { normalizeUzbek } from "@/lib/uzText";
-import { aishaCreds, loadCreds } from "@/lib/settings/runtime";
+import { loadCreds } from "@/lib/settings/runtime";
+import { getAppConfig } from "@/lib/settings/store";
+import { sttCostMicros, sttReady, transcribe } from "@/lib/voice";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readBodyWithinLimit } from "@/lib/http";
 
-import { estimateAudioSeconds, sttCostMicros } from "@/lib/aiCost";
+import { estimateAudioSeconds } from "@/lib/aiCost";
 import { recordAiUsage } from "@/lib/db/aiUsage";
 
 export const runtime = "nodejs";
@@ -24,13 +26,13 @@ const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  const aisha = aishaCreds(await loadCreds());
-  if (!aisha) {
+  const [creds, cfg] = await Promise.all([loadCreds(), getAppConfig()]);
+  const provider = cfg.stt.provider;
+  if (provider === "browser" || !sttReady(provider, creds)) {
     return Response.json(
       {
-        error: "aisha_not_configured",
-        message:
-          "Aisha STT sozlanmagan. AISHA_API_KEY qo'shing yoki matn kiritish rejimidan foydalaning.",
+        error: "stt_not_configured",
+        message: "Server STT sozlanmagan (admin → Sozlamalar). Brauzer/matn rejimi.",
       },
       { status: 501 },
     );
@@ -75,23 +77,26 @@ export async function POST(req: NextRequest) {
 
   const started = Date.now();
   try {
-    const result = await speechToText({
+    const result = await transcribe({
+      provider,
       audio: await file.arrayBuffer(),
       mimeType: file.type || "audio/webm",
-      language: "uz",
-    }, aisha);
+      cfg,
+      creds,
+    });
     const seconds = estimateAudioSeconds(file.size, file.type || "audio/webm");
     recordAiUsage({
       userId: auth.userId,
       kind: "stt",
-      provider: "aisha",
-      model: "stt-v1",
+      provider: result.provider,
+      model: result.model,
       audioSeconds: seconds,
-      costMicros: sttCostMicros(seconds),
+      costMicros: sttCostMicros(cfg, result.provider, seconds),
       latencyMs: Date.now() - started,
     });
     return Response.json({
-      ...result,
+      text: result.text,
+      provider: result.provider,
       // STT ba'zan "xozir"/kirill/turli apostrof qaytaradi — model va baholovchi
       // toza o'zbekcha matnni ko'rsin.
       text: normalizeUzbek(result.text),

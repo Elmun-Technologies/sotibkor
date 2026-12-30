@@ -20,11 +20,11 @@ import { recordAiUsage, type AiUsageMeta } from "./db/aiUsage";
  * eng arzon ($0.10 / $0.50 har 1 mln token). Sifat kerak bo'lsa env'da
  * ANTHROPIC_MODEL=claude-sonnet-5-6 yoki claude-opus-5-6.
  */
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+const DEFAULT_MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
 /** Server tomoni zaxira (fallbacks) faqat shu oilalarda bor; Haiku'da yo'q. */
-const SUPPORTS_FALLBACK = /^claude-(opus|sonnet|fable)-5/.test(MODEL);
+const supportsFallback = (model: string) => /^claude-(opus|sonnet|fable)-5/.test(model);
 /** Haiku'da fikrlashni o'chiramiz: persona javobi qisqa, birinchi token tezroq keladi. */
-const DISABLE_THINKING = MODEL.startsWith("claude-haiku") && process.env.ANTHROPIC_THINKING !== "on";
+const disableThinking = (model: string) => model.startsWith("claude-haiku") && process.env.ANTHROPIC_THINKING !== "on";
 /** Qisqa replikalar uchun past "effort" — birinchi token tezroq keladi. */
 const EFFORT = (process.env.ANTHROPIC_EFFORT || "low") as "low" | "medium" | "high";
 /**
@@ -68,8 +68,13 @@ export async function* streamPersonaClaude(opts: {
   usage?: AiUsageMeta;
   /** Admin paneldagi kalit (bo'lmasa env). */
   apiKey?: string;
+  /** Admin paneldagi model (bo'lmasa env/Haiku). */
+  model?: string;
 }): AsyncGenerator<string, void, unknown> {
   const anthropic = getAnthropicClient(opts.apiKey);
+  const MODEL = opts.model || DEFAULT_MODEL;
+  const SUPPORTS_FALLBACK = supportsFallback(MODEL);
+  const DISABLE_THINKING = disableThinking(MODEL);
   const startedAt = Date.now();
   let firstTokenAt: number | null = null;
 
@@ -129,4 +134,62 @@ export async function* streamPersonaClaude(opts: {
         .join(" "),
     );
   }
+}
+
+/**
+ * Bir martalik (streaming emas) chaqiruv — baholovchi Claude'da ishlaganda.
+ * JSON rejimi yo'q: prompt JSON talab qiladi, javobdan birinchi "{" dan oxirgi
+ * "}" gacha olinadi (normalizeScore qolganini tuzatadi, buzuq bo'lsa qayta so'raladi).
+ */
+export async function completeOnceClaude(opts: {
+  systemPrompt: string;
+  userContent: string;
+  model: string;
+  maxTokens?: number;
+  /** Qabul qilinadi, lekin yuborilmaydi (Claude 5.x'da qo'llab-quvvatlanmaydi). */
+  temperature?: number;
+  json?: boolean;
+  label?: string;
+  usage?: AiUsageMeta;
+  apiKey?: string;
+}): Promise<string> {
+  const anthropic = getAnthropicClient(opts.apiKey);
+  const startedAt = Date.now();
+  const res = await anthropic.messages.create(
+    {
+      model: opts.model,
+      // Haiku'da fikrlash o'chiq; Sonnet/Opus 5.6'da o'chirib bo'lmaydi va fikrlash
+      // tokenlari ham max_tokens'ga kiradi — JSON kesilib qolmasin.
+      max_tokens: disableThinking(opts.model) ? (opts.maxTokens ?? 1024) : Math.max(opts.maxTokens ?? 1024, 8000),
+      ...(disableThinking(opts.model) ? { thinking: { type: "disabled" as const } } : {}),
+      // temperature yuborilmaydi: joriy Claude modellari uni rad etadi (400).
+      system: opts.systemPrompt,
+      messages: [{ role: "user", content: opts.userContent }],
+    },
+    { timeout: Number(process.env.ANTHROPIC_SCORE_TIMEOUT_MS) || 45_000, maxRetries: 1 },
+  );
+  const text = res.content
+    .map((b) => (b.type === "text" ? b.text : ""))
+    .join("")
+    .trim();
+  const u = res.usage;
+  if (opts.usage) {
+    const cached = u.cache_read_input_tokens ?? 0;
+    const input = (u.input_tokens ?? 0) + cached + (u.cache_creation_input_tokens ?? 0);
+    recordAiUsage({
+      ...opts.usage,
+      kind: opts.label === "score" ? "score" : "complete",
+      provider: "anthropic",
+      model: opts.model,
+      inputTokens: input,
+      cachedTokens: cached,
+      outputTokens: u.output_tokens ?? 0,
+      costMicros: tokenCostMicros(opts.model, { input, cached, output: u.output_tokens ?? 0 }),
+      latencyMs: Date.now() - startedAt,
+    });
+  }
+  if (!opts.json) return text;
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? text.slice(start, end + 1) : text;
 }

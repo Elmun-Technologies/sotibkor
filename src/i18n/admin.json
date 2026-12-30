@@ -429,6 +429,72 @@
         "config_set": "Sozlama o'zgardi",
         "test": "Sinov"
       }
+    },
+    "providers": {
+      "title": "Ovoz va AI tanlovi",
+      "lead": "Qaysi xizmat ishlashini tanlang — kod o'zgarmaydi. Tanlangan xizmatning kaliti bo'lmasa suhbat o'zi ikkinchi LLM'ga yoki brauzer ovoziga o'tadi.",
+      "llmTitle": "Til modeli (LLM)",
+      "voiceTitle": "Nutq (STT / TTS)",
+      "voicesTitle": "Ovozlar (har persona uchun)",
+      "voicesLead": "Bo'sh qoldirilsa umumiy ovoz ishlaydi. Aisha'da o'rnatilgan ovoz — Gulnoza, o'z ovozingiz bo'lsa uning raqami (voice_id).",
+      "tuningTitle": "Xizmat sozlamalari",
+      "pricesTitle": "Narxlar (xarajat hisobi uchun, $)",
+      "pricesLead": "Standart qiymatlar rasmiy narx sahifalaridan (2026-12). VoiceLab STT narxi ochiq emas — taxmin, shartnomangiz bo'yicha tuzating.",
+      "persona": "Mijoz personasi",
+      "score": "Baholovchi",
+      "provider": "Xizmat",
+      "model": "Model",
+      "stt": "Nutqni matnga (STT)",
+      "tts": "Matnni nutqqa (TTS)",
+      "realtime": "Jonli suhbat (tugmasiz)",
+      "realtimeHint": "Hozircha faqat Aisha realtime (o'z proksimiz orqali).",
+      "ttsFor": "Ovozlar qaysi xizmat uchun",
+      "loadVoices": "Ovozlarni yuklash",
+      "loadingVoices": "Yuklanmoqda…",
+      "voicesLoaded": "{n} ta ovoz topildi",
+      "voicesFailed": "Ovozlarni olib bo'lmadi: {error}",
+      "roleDefault": "Umumiy ovoz",
+      "aishaMood": "Aisha kayfiyati (Gulnoza)",
+      "speed": "Tezlik (0.5–2, bo'sh — standart)",
+      "elevenTts": "ElevenLabs TTS modeli",
+      "elevenStt": "ElevenLabs STT modeli",
+      "voicelabTts": "VoiceLab TTS modeli",
+      "voicelabAuto": "Ovozga qarab (standart)",
+      "noKey": "kalit kiritilmagan",
+      "noVoice": "ovoz tanlanmagan",
+      "save": "Saqlash",
+      "saving": "Saqlanmoqda…",
+      "saved": "Saqlandi",
+      "lastSaved": "Oxirgi o'zgarish: {who}, {when}",
+      "names": {
+        "anthropic": "Claude (Anthropic)",
+        "openai": "OpenAI",
+        "aisha": "Aisha",
+        "elevenlabs": "ElevenLabs",
+        "voicelab": "VoiceLab",
+        "browser": "Brauzer ovozi (bepul, sifati past)",
+        "off": "O'chiq"
+      },
+      "prices": {
+        "usdUzs": "1 $ = so'm",
+        "aishaSttUsdPerMin": "Aisha STT, $/daqiqa",
+        "aishaTtsUsdPer1k": "Aisha TTS, $/1000 belgi",
+        "elevenlabsSttUsdPerMin": "ElevenLabs STT, $/daqiqa",
+        "elevenlabsTtsUsdPer1k": "ElevenLabs TTS, $/1000 belgi",
+        "voicelabSttUsdPerMin": "VoiceLab STT, $/daqiqa",
+        "voicelabTtsUsdPer1k": "VoiceLab TTS, $/1000 belgi"
+      },
+      "errors": {
+        "bad_shape": "Sozlama shakli noto'g'ri.",
+        "bad_provider": "Noma'lum xizmat tanlangan.",
+        "bad_model": "Model nomi noto'g'ri (kichik harf, raqam, - . _).",
+        "bad_voice": "Ovoz identifikatori noto'g'ri.",
+        "bad_speed": "Tezlik 0.5 va 2 orasida bo'lishi kerak.",
+        "bad_price": "Narx noto'g'ri.",
+        "storage_unavailable": "Baza ulanmagan — saqlab bo'lmaydi.",
+        "sample_mode": "Namuna rejimida saqlanmaydi.",
+        "default": "Saqlab bo'lmadi. Qayta urinib ko'ring."
+      }
     }
   }
 }
