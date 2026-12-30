@@ -7,6 +7,7 @@ import { AdminGate, PageHeader, adminFetch } from "@/components/admin/AdminShell
 import { SecretsPanel } from "@/components/admin/settings/SecretsPanel";
 import { AuditPanel } from "@/components/admin/settings/AuditPanel";
 import { ProvidersPanel } from "@/components/admin/settings/ProvidersPanel";
+import { ComparePanel } from "@/components/admin/settings/ComparePanel";
 import type { AppConfig } from "@/lib/settings/config";
 import { fill } from "@/components/admin/labels";
 
@@ -78,6 +79,7 @@ export default function SettingsPage() {
               readOnly={data.sample || !data.storage.database}
               onSaved={reload}
             />
+            <ComparePanel config={data.config} />
             <AuditPanel entries={data.audit} />
           </div>
         )}

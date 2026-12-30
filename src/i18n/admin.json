@@ -495,6 +495,95 @@
         "sample_mode": "Namuna rejimida saqlanmaydi.",
         "default": "Saqlab bo'lmadi. Qayta urinib ko'ring."
       }
+    },
+    "compare": {
+      "title": "Ovoz xizmatlarini solishtirish",
+      "lead": "Rasmiy sahifalardan (2026-12-30). \"?\" belgisi — manbada yo'q yoki tasdiqlanmagan. Tanlov sizniki; pastdagi A/B sinov bilan eshitib ko'ring.",
+      "cols": {
+        "name": "Xizmat",
+        "uzbek": "O'zbek tili",
+        "stt": "STT (nutq → matn)",
+        "realtime": "Jonli STT",
+        "tts": "TTS (matn → nutq)",
+        "price": "Narx",
+        "notes": "Izoh"
+      },
+      "sources": "Manbalar",
+      "rows": [
+        {
+          "key": "aisha",
+          "name": "Aisha (back.aisha.group)",
+          "uzbek": "Asosiy til — o'zbek uchun qurilgan (uz, ru, en).",
+          "stt": "Sinxron v1 (qisqa audio, darrov javob) va asinxron v2.",
+          "realtime": "Bor — WebSocket, qisman matn; kodimizda ishlaydi (o'z proksimiz).",
+          "tts": "Gulnoza + kayfiyat; o'z ovozingiz (voice_id). Bir so'rovda ≤1000 belgi.",
+          "price": "STT 425 so'm/daq (~$0.033), TTS 1 so'm/belgi (~$0.078/1000).",
+          "notes": "Kalit voicelab.uz/app'da beriladi. Kechikish raqami e'lon qilinmagan (?)."
+        },
+        {
+          "key": "voicelab",
+          "name": "VoiceLab (api.voicelab.uz)",
+          "uzbek": "O'zbek asosiy; TTS 33 til, STT uz/ru/en.",
+          "stt": "Faqat asinxron yuklash (ish + natijani so'rash) — navbatli suhbatda sekinroq.",
+          "realtime": "Bor: commit va jonli oqim (qisman matn ~0.5 s, yakuniy 0.4–0.55 s). Bizda hali ulanmagan.",
+          "tts": "Lison v1/v2 modellari, 24 kHz WAV; jonli TTS WebSocket ham bor. O'zbek ovozlari ro'yxati API'dan (?).",
+          "price": "Kredit: 1 belgi = 1 kredit; Pro $90/1.2M ≈ $0.075/1000 belgi (?). STT daqiqa narxi ochiq emas (?).",
+          "notes": "Aisha bilan bir ekotizim (bir akkaunt), lekin boshqa API va modellar."
+        },
+        {
+          "key": "elevenlabs",
+          "name": "ElevenLabs",
+          "uzbek": "TTS: eleven_v4, v4_turbo, v3 (multilingual_v2 va flash'da yo'q). STT: Scribe — o'zbek \"Good\" guruhida (WER 10–20%).",
+          "stt": "Scribe v2/v3, sinxron javob.",
+          "realtime": "Scribe v2 Realtime ~150 ms (model ichidagi). Bizda hali ulanmagan.",
+          "tts": "v4 Turbo ~100 ms (model ichidagi), katta ovozlar kutubxonasi. O'zbek talaffuzi sifati — eshitib ko'ring (?).",
+          "price": "TTS v4 Turbo $0.04/1000, v4 $0.08/1000; STT $0.20/soat, jonli $0.22/soat.",
+          "notes": "Obunangiz bor. Server AQSh/Yevropada — O'zbekistondan tarmoq kechikishi qo'shiladi (?)."
+        },
+        {
+          "key": "azure",
+          "name": "Microsoft Azure AI Speech",
+          "uzbek": "uz-UZ: jonli va paket STT ✅.",
+          "stt": "Bor (real-time + batch).",
+          "realtime": "Bor (SDK oqimi).",
+          "tts": "uz-UZ neyron ovozlar: Madina, Sardor (Microsoft blogi; joriy ro'yxat qayta tekshirilmagan ?).",
+          "price": "Tekshirilmagan (?).",
+          "notes": "Kuchli muqobil, lekin alohida akkaunt va adapter kerak."
+        },
+        {
+          "key": "yandex",
+          "name": "Yandex SpeechKit",
+          "uzbek": "uz-UZ TTS va STT (2023 dan).",
+          "stt": "Bor.",
+          "realtime": "Bor (TTS ham realtime).",
+          "tts": "3 ta ayol ovozi: nigora, zamira, yulduz (rollar: neutral, strict, friendly).",
+          "price": "Tekshirilmagan (?).",
+          "notes": "Faqat ayol ovozlari; alohida adapter kerak."
+        }
+      ],
+      "recommendTitle": "Tavsiya (tanlov sizniki)",
+      "recommend": [
+        "STT va jonli suhbat uchun Aisha'ni qoldiring: sinxron, eng arzon (~$0.033/daq), mahalliy, kodda tayyor. ElevenLabs Scribe — zaxira STT.",
+        "TTS'ni A/B bilan tanlang: bir xil o'zbekcha gapni Aisha (Gulnoza), ElevenLabs (v4 Turbo) va VoiceLab (Lison v2) da eshiting. Odamdek eshitilishi — trenajyorning asosiy qiymati.",
+        "VoiceLab STT hozir asinxron, shuning uchun navbatli suhbatda Aisha'dan sekinroq bo'ladi; uning jonli oqimi keyin ulanishi mumkin.",
+        "Uchalasi ham yoqmasa — Azure (Madina/Sardor) yoki Yandex (nigora...) uchun adapter qo'shamiz."
+      ],
+      "ab": {
+        "title": "A/B sinov — bir xil gapni eshiting",
+        "lead": "Har tugma haqiqiy so'rov yuboradi (bir necha so'm/sent). Ovoz bo'sh bo'lsa umumiy ovoz ishlatiladi.",
+        "text": "Matn",
+        "sample": "Assalomu alaykum! Narxingiz qimmatroq ekan, boshqa joyda arzonroq ko'rdim. Nima uchun sizdan olishim kerak?",
+        "voice": "Ovoz",
+        "play": "Eshitish",
+        "playing": "Tayyorlanmoqda…",
+        "result": "{ms} ms · {chars} belgi · ~${cost}",
+        "errors": {
+          "missing_key": "kalit yo'q",
+          "voice_missing": "ovoz tanlanmagan",
+          "text": "matn bo'sh yoki juda uzun (≤300)",
+          "default": "ovoz olinmadi"
+        }
+      }
     }
   }
 }
