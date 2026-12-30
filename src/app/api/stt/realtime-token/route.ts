@@ -17,7 +17,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  const config = realtimeSttConfig();
+  const config = await realtimeSttConfig();
   if (!config) return Response.json({ error: "realtime_not_configured" }, { status: 501 });
   const auth = await requireAuthenticatedUser();
   if (auth.response) return auth.response;

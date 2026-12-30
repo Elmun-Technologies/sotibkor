@@ -19,16 +19,20 @@
  *  - Latency kritik: STT ~500ms, TTS birinchi chunk ~500ms byudjeti.
  */
 
-function getBaseUrl(): string {
-  const url = process.env.AISHA_BASE_URL;
-  if (!url) {
-    throw new Error(
-      "AISHA_BASE_URL sozlanmagan. Rasmiy Aisha hujjatidan (yoki dashboard'dan) " +
-        "haqiqiy API manzilini oling va muhit fayliga qo'shing — bu klient " +
-        "hech qanday manzilni o'zi taxmin qilmaydi.",
-    );
-  }
-  return url;
+/** Rasmiy hujjatdagi manzil (aisha.group/llms-api.txt): admin panel yoki env almashtiradi. */
+export const AISHA_DEFAULT_BASE_URL = "https://back.aisha.group";
+
+/**
+ * Kalit va manzil: admin paneldan (src/lib/settings) keladi, bo'lmasa env.
+ * Chaqiruvchi bermasa eski xatti-harakat — env'dan o'qiladi.
+ */
+export interface AishaCreds {
+  apiKey?: string;
+  baseUrl?: string;
+}
+
+function getBaseUrl(creds?: AishaCreds): string {
+  return creds?.baseUrl || process.env.AISHA_BASE_URL || AISHA_DEFAULT_BASE_URL;
 }
 const STT_PATH = process.env.AISHA_STT_PATH || "/api/v1/stt/post/";
 const TTS_PATH = process.env.AISHA_TTS_PATH || "/api/v1/tts/post/";
@@ -97,16 +101,16 @@ export interface TtsResult {
   latencyMs?: number;
 }
 
-function getApiKey(): string {
-  const key = process.env.AISHA_API_KEY;
+function getApiKey(creds?: AishaCreds): string {
+  const key = creds?.apiKey || process.env.AISHA_API_KEY;
   if (!key) {
-    throw new Error("AISHA_API_KEY sozlanmagan (muhit faylini tekshiring).");
+    throw new Error("Aisha kaliti sozlanmagan (admin → Sozlamalar yoki AISHA_API_KEY).");
   }
   return key;
 }
 
-function authHeader(): Record<string, string> {
-  const key = getApiKey();
+function authHeader(creds?: AishaCreds): Record<string, string> {
+  const key = getApiKey(creds);
   if (AUTH_SCHEME === "bearer") return { Authorization: `Bearer ${key}` };
   if (AUTH_SCHEME === "raw") return { Authorization: key };
   return { "X-Api-Key": key, "Accept-Language": "uz" };
@@ -126,7 +130,7 @@ function extFor(mime: string): string {
  * Nutqni matnga (STT). O'zbek tili.
  * POST {base}/api/v1/stt/post/ (multipart `audio`, `language`) → { transcript }.
  */
-export async function speechToText(req: SttRequest): Promise<SttResult> {
+export async function speechToText(req: SttRequest, creds?: AishaCreds): Promise<SttResult> {
   const started = Date.now();
   const blob =
     req.audio instanceof Blob
@@ -140,10 +144,10 @@ export async function speechToText(req: SttRequest): Promise<SttResult> {
   form.append("has_offset", "false");
 
   const res = await fetchDeadline(
-    `${getBaseUrl()}${STT_PATH}`,
+    `${getBaseUrl(creds)}${STT_PATH}`,
     {
       method: "POST",
-      headers: authHeader(), // multipart Content-Type'ni fetch o'zi qo'yadi
+      headers: authHeader(creds), // multipart Content-Type'ni fetch o'zi qo'yadi
       body: form,
     },
     STT_TIMEOUT_MS,
@@ -175,15 +179,15 @@ export async function speechToText(req: SttRequest): Promise<SttResult> {
  * Matnni nutqqa (TTS). Streaming pipeline'da bir gap/bo'lak uzatiladi.
  * POST {base}/api/v1/tts/post/ (multipart) → { audio_path } → .wav yuklab olinadi.
  */
-export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
+export async function textToSpeech(req: TtsRequest, creds?: AishaCreds): Promise<TtsResult> {
   const started = Date.now();
   const voice = req.voice ?? DEFAULT_VOICE;
 
   const res = await fetchDeadline(
-    `${getBaseUrl()}${TTS_PATH}`,
+    `${getBaseUrl(creds)}${TTS_PATH}`,
     {
       method: "POST",
-      headers: authHeader(), // multipart Content-Type'ni fetch o'zi qo'yadi
+      headers: authHeader(creds), // multipart Content-Type'ni fetch o'zi qo'yadi
       body: buildTtsForm(clampTts(req.text), voice),
     },
     TTS_TIMEOUT_MS,
@@ -209,10 +213,10 @@ export async function textToSpeech(req: TtsRequest): Promise<TtsResult> {
     };
     const rawUrl = data.audio_path ?? data.url ?? data.result?.url;
     if (rawUrl) {
-      const url = resolveMediaUrl(rawUrl);
+      const url = resolveMediaUrl(rawUrl, getBaseUrl(creds));
       const audioRes = await fetchDeadline(
         url,
-        { headers: authHeader() },
+        { headers: authHeader(creds) },
         TTS_TIMEOUT_MS,
         "TTS-audio",
       );

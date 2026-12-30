@@ -24,7 +24,7 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 
 1. **i18n** — barcha UI matnlari i18n fayllarda (`uz` asosiy, `ru` keyinroq). Komponentga matn hardcode qilish **taqiqlanadi**.
 2. **Promptlar** — barcha LLM promptlar FAQAT `/prompts` papkada `.md` fayl sifatida turadi. Kod ichiga (string literal) prompt yozish **taqiqlanadi**; kod promptni fayldan o'qiydi.
-3. **API keylar** — faqat `.env` dan (`process.env`). Kodga, testga, commitga key yozish **taqiqlanadi**. `.env*` git'ga tushmaydi. `block-env-access.sh` hook `.env` o'qish/commitni bloklaydi.
+3. **API keylar** — provayder kalitlari admin paneldan (`/admin/sozlamalar`, shifrlangan `app_secrets`), zaxira — `.env` (`process.env`). Kod kalitni faqat `src/lib/settings` orqali oladi (`getSecret`/`loadCreds`), to'g'ridan-to'g'ri `process.env.*_API_KEY` o'qimaydi. Serverda faqat Supabase, domen va `SETTINGS_ENCRYPTION_KEY` qoladi. Kodga, testga, commitga key yozish **taqiqlanadi**. `.env*` git'ga tushmaydi. `block-env-access.sh` hook `.env` o'qish/commitni bloklaydi.
 4. **Latency** — STT+LLM+TTS aylanasi kritik metrika (< 2s). Har bir o'zgarish latency'ga ta'sirini hisobga oladi; og'ir sinxron ish kritik yo'lga qo'shilmaydi.
 5. **Streaming** — LLM chaqiruvlar streaming ishlatadi. Birinchi to'liq gap tayyor bo'lishi bilan TTS'ga uzatiladi (butun javobni kutmaydi).
 6. **Jaydari til** — persona promptlari kitobiy adabiy til ishlatmaydi. Qoidalar: [docs/PERSONAS.md](docs/PERSONAS.md#jaydari-til-qoidalari).
@@ -47,6 +47,8 @@ To'liq aylana **< 2 soniya** bo'lishi shart. Byudjet: STT ~500ms, LLM first-toke
 - **Kompaniya huquqi faqat `users.org_role`** — `users.role` (menejer/rop) ni foydalanuvchi o'zi o'zgartira oladi (0006 grant), shuning uchun ruxsat tekshiruvida ishlatilmaydi. Hamma org amali `org_*` SQL funksiyalarida, actor sessiyadan olinadi.
 - **Dars vaziyati faqat curriculum'dan** — so'rovda `lesson` id keladi, server `lessonSituation()` bilan `SITUATIONS` allowlistidan kalit oladi; yangi vaziyat = `prompts/vaziyatlar/<key>.md` + `<key>.maqsad.md` + `SITUATIONS`ga qo'shish (test tekshiradi).
 - **Jonli STT tokeni ikki joyda** — `src/lib/realtimeToken.ts` (imzo) va `realtime/stt-proxy.mjs` (tekshiruv) bir xil formatda; birini o'zgartirsangiz ikkinchisini ham o'zgartiring (`realtime.test.ts` tekshiradi). Proksi Next'dan import qilinmaydi, shuning uchun Dockerfile `ws`ni aniq nusxalaydi.
+- **Kalit shifri ikki joyda** — `src/lib/settings/crypto.ts` (Next) va `realtime/stt-proxy.mjs` (proksi Aisha kalitini bazadan o'qiydi) bir xil format (`v1.<iv>.<ct>.<tag>`, HKDF "secrets", AAD = kalit nomi). Birini o'zgartirsangiz ikkinchisini ham (`settings.test.ts` tekshiradi). `SETTINGS_ENCRYPTION_KEY` almashsa bazadagi kalitlar ochilmaydi — admin panelda qayta kiritiladi.
+- **Sozlamalar keshi 30 soniya** — admin kalitni almashtirsa shu jarayonda darrov, boshqa nusxalarda ≤30 s'da kuchga kiradi. Kalit o'qish xatosi ilovani to'xtatmaydi: env zaxirasiga tushadi.
 - **Async generator xatosi birinchi `next()`da chiqadi** — streaming route'da birinchi bo'lakni Response qaytarishdan oldin oling, aks holda xato "200 + bo'sh body" bo'ladi.
 
 ## Struktura

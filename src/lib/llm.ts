@@ -32,20 +32,25 @@ function numberOr(raw: string | undefined, fallback: number): number {
   return raw && Number.isFinite(n) ? n : fallback;
 }
 
-let client: OpenAI | null = null;
+// Kalit admin paneldan almashtirilishi mumkin — klient kalit bo'yicha keshlanadi.
+const clients = new Map<string, OpenAI>();
 
-function getClient(): OpenAI {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error("OPENAI_API_KEY sozlanmagan (.env.local ni tekshiring).");
+function getClient(apiKeyOverride?: string): OpenAI {
+  const apiKey = apiKeyOverride || process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error("OpenAI kaliti sozlanmagan (admin → Sozlamalar yoki OPENAI_API_KEY).");
   }
+  let client = clients.get(apiKey);
   if (!client) {
+    if (clients.size >= 4) clients.clear();
     client = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
+      apiKey,
       // Osilgan ulanish (VPN) kritik yo'lni ushlab qolmasin: butun so'rovga
       // qat'iy deadline. Streaming persona chaqiruvida qayta-urinishlar (retry)
       // latency qo'shadi — u yerda alohida maxRetries:0 beriladi.
       timeout: Number(process.env.OPENAI_TIMEOUT_MS) || 15000,
     });
+    clients.set(apiKey, client);
   }
   return client;
 }
@@ -144,8 +149,10 @@ export async function* streamPersona(opts: {
   signal?: AbortSignal;
   /** Xarajatni kimga yozish (ai_usage). */
   usage?: AiUsageMeta;
+  /** Admin paneldagi kalit (bo'lmasa env). */
+  apiKey?: string;
 }): AsyncGenerator<string, void, unknown> {
-  const openai = getClient();
+  const openai = getClient(opts.apiKey);
   const model = opts.model ?? DEFAULT_MODEL;
   const startedAt = Date.now();
   const stream = await openai.chat.completions.create(
@@ -235,8 +242,10 @@ export async function completeOnce(opts: {
   temperature?: number;
   label?: string;
   usage?: AiUsageMeta;
+  /** Admin paneldagi kalit (bo'lmasa env). */
+  apiKey?: string;
 }): Promise<string> {
-  const openai = getClient();
+  const openai = getClient(opts.apiKey);
   const model = opts.model ?? DEFAULT_MODEL;
   const startedAt = Date.now();
   const res = await withRetry(

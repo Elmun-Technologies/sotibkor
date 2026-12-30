@@ -291,6 +291,8 @@ export async function scoreSession(opts: {
   usage?: AiUsageMeta;
   /** Dars vaziyati (curriculum SITUATIONS) — baholash mezoni shunga moslashadi. */
   situation?: string | null;
+  /** Admin paneldagi OpenAI kaliti (bo'lmasa env). */
+  apiKey?: string;
 }): Promise<ScoreResult> {
   if (isTooShortToScore(opts.transcript)) throw new TranscriptTooShortError();
 
@@ -342,6 +344,7 @@ export async function scoreSession(opts: {
       temperature: 0.2,
       label: "score",
       usage: opts.usage,
+      apiKey: opts.apiKey,
     });
     return finalize(normalizeScore(raw, opts.transcript));
   };

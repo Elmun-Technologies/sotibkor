@@ -103,6 +103,8 @@ Sprint rejasi: [docs/SPRINT-GAMIFICATION.md](SPRINT-GAMIFICATION.md) (rollar, ac
 
 10. 🟡 **Jonli suhbat** — tugmasiz gaplashish: Aisha realtime STT (WebSocket) o'z proksimiz orqali (`realtime/stt-proxy.mjs`, kalit brauzerga chiqmaydi), 16 kHz PCM AudioWorklet, qisman matn ekranda, segment tugaganda AI javob beradi. Persona gapirayotganda audio yuborilmaydi; sotuvchi gapira boshlasa persona darrov to'xtaydi (barge-in) va gapning boshi yo'qolmaydi (300 ms pre-roll). Real Aisha kaliti bilan sinov kutilmoqda.
 
+11. 🟡 **Sozlamalar admin paneldan** (2026-12-30) — provayder kalitlari (Aisha, VoiceLab, ElevenLabs, Claude, OpenAI) `/admin/sozlamalar`dan kiritiladi: AES-256-GCM bilan shifrlanib `app_secrets`da (migratsiya 0013), panelda faqat oxirgi 4 belgi, "Sinash" tugmasi (eng kichik haqiqiy so'rov + kechikish), o'zgarishlar jurnali (`settings_audit`). Serverda faqat Supabase, domen va `SETTINGS_ENCRYPTION_KEY`. Kalit o'qish: baza → env zaxirasi, 30 s kesh; jonli STT proksisi ham kalitni bazadan oladi. Real Supabase bilan sinov kutilmoqda.
+
 ## Production tayyorgarligi — bug-fix to'plami (2026-12-16)
 
 To'liq audit (~70 topilma) natijasida 4 ta PR: #35 → #36 → #37 → #38 (ketma-ket, stacked).

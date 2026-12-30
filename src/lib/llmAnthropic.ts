@@ -33,18 +33,24 @@ const EFFORT = (process.env.ANTHROPIC_EFFORT || "low") as "low" | "medium" | "hi
  */
 const MAX_TOKENS = Number(process.env.ANTHROPIC_PERSONA_MAX_TOKENS) || 1024;
 
-let client: Anthropic | null = null;
+// Kalit admin paneldan almashtirilishi mumkin — klient kalit bo'yicha keshlanadi.
+const clients = new Map<string, Anthropic>();
 
-function getClient(): Anthropic {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    throw new Error("ANTHROPIC_API_KEY sozlanmagan (muhit faylini tekshiring).");
+export function getAnthropicClient(apiKeyOverride?: string): Anthropic {
+  const apiKey = apiKeyOverride || process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) {
+    throw new Error("Claude kaliti sozlanmagan (admin → Sozlamalar yoki ANTHROPIC_API_KEY).");
   }
+  let client = clients.get(apiKey);
   if (!client) {
+    if (clients.size >= 4) clients.clear();
     client = new Anthropic({
+      apiKey,
       timeout: Number(process.env.ANTHROPIC_TIMEOUT_MS) || 15000,
       // Kritik yo'l: qayta urinish latency qo'shadi, xatoda klient zaxiraga o'tadi.
       maxRetries: 0,
     });
+    clients.set(apiKey, client);
   }
   return client;
 }
@@ -60,8 +66,10 @@ export async function* streamPersonaClaude(opts: {
   history: ChatTurn[];
   signal?: AbortSignal;
   usage?: AiUsageMeta;
+  /** Admin paneldagi kalit (bo'lmasa env). */
+  apiKey?: string;
 }): AsyncGenerator<string, void, unknown> {
-  const anthropic = getClient();
+  const anthropic = getAnthropicClient(opts.apiKey);
   const startedAt = Date.now();
   let firstTokenAt: number | null = null;
 

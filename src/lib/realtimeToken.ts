@@ -7,6 +7,8 @@
  */
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { realtimeSecret } from "@/lib/settings/runtime";
+import { getSecret } from "@/lib/settings/store";
 
 export interface RealtimeClaims {
   u: string; // user id
@@ -46,10 +48,15 @@ export function verifyRealtimeToken(token: string, secret: string, now = Date.no
   }
 }
 
-/** Jonli STT yoqilganmi (server tomoni): secret + Aisha kaliti + brauzer manzili. */
-export function realtimeSttConfig(): { url: string; secret: string } | null {
+/**
+ * Jonli STT yoqilganmi (server tomoni): imzo siri + Aisha kaliti + brauzer manzili.
+ * Sir: REALTIME_STT_SECRET yoki SETTINGS_ENCRYPTION_KEY'dan olingan (proksi ham xuddi
+ * shunday oladi). Aisha kaliti admin paneldan yoki env'dan.
+ */
+export async function realtimeSttConfig(): Promise<{ url: string; secret: string } | null> {
   const url = process.env.NEXT_PUBLIC_REALTIME_STT_URL || "";
-  const secret = process.env.REALTIME_STT_SECRET || "";
-  if (!url || secret.length < 32 || !process.env.AISHA_API_KEY) return null;
+  const secret = realtimeSecret();
+  if (!url || !secret) return null;
+  if (!(await getSecret("aisha_api_key"))) return null;
   return { url, secret };
 }
