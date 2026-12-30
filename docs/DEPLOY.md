@@ -48,7 +48,7 @@ ADMIN_EMAILS=siz@gmail.com                       # /admin kimga ochiq
 **Provayder kalitlari serverda emas, admin panelda:** `/admin/sozlamalar` → Aisha,
 VoiceLab, ElevenLabs, Claude, OpenAI kalitlari kiritiladi (AES-256-GCM bilan
 shifrlanib `app_secrets` jadvalida saqlanadi, panelda faqat oxirgi 4 belgi ko'rinadi),
-har birining yonida "Sinash" tugmasi bor. `SETTINGS_ENCRYPTION_KEY` almashtirilsa
+har birining yonida "Sinash" tugmasi bor. Shu sahifada qaysi LLM, STT, TTS va jonli STT ishlashi, har persona ovozi va narxlar tanlanadi — qayta deploy kerak emas (≤30 s'da kuchga kiradi). `SETTINGS_ENCRYPTION_KEY` almashtirilsa
 bazadagi kalitlar ochilmay qoladi — panel ogohlantiradi, kalitlarni qayta kiritish kerak.
 Shuning uchun bu sirni xavfsiz joyda (parol menejeri) zaxiralang.
 

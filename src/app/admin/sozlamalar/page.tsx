@@ -6,6 +6,8 @@ import type { AuditEntry, SecretKey, SecretStatus } from "@/lib/settings/catalog
 import { AdminGate, PageHeader, adminFetch } from "@/components/admin/AdminShell";
 import { SecretsPanel } from "@/components/admin/settings/SecretsPanel";
 import { AuditPanel } from "@/components/admin/settings/AuditPanel";
+import { ProvidersPanel } from "@/components/admin/settings/ProvidersPanel";
+import type { AppConfig } from "@/lib/settings/config";
 import { fill } from "@/components/admin/labels";
 
 const t = getMessages().admin.settings;
@@ -15,6 +17,8 @@ interface SettingsResponse {
   storage: { database: boolean; master: boolean };
   secrets: SecretStatus[];
   broken: SecretKey[];
+  config: AppConfig;
+  configMeta: { updatedAt: string; updatedBy: string | null } | null;
   audit: AuditEntry[];
 }
 
@@ -65,6 +69,15 @@ export default function SettingsPage() {
               </div>
             )}
             <SecretsPanel secrets={data.secrets} readOnly={readOnly} onChanged={reload} />
+            <ProvidersPanel
+              // Saqlangandan keyin serverdagi yangi qiymat bilan qayta boshlanadi.
+              key={data.configMeta?.updatedAt ?? "default"}
+              config={data.config}
+              meta={data.configMeta}
+              secrets={data.secrets}
+              readOnly={data.sample || !data.storage.database}
+              onSaved={reload}
+            />
             <AuditPanel entries={data.audit} />
           </div>
         )}

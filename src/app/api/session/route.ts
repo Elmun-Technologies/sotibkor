@@ -5,7 +5,8 @@
 
 import { NextRequest } from "next/server";
 import { hasSupabase } from "@/lib/config";
-import { loadCreds } from "@/lib/settings/runtime";
+import { llmChoice, loadCreds } from "@/lib/settings/runtime";
+import { getAppConfig } from "@/lib/settings/store";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import {
   saveSession,
@@ -173,11 +174,12 @@ export async function POST(req: NextRequest) {
     let serverScore = takeScore(userId, body.sessionId);
     if (!serverScore) {
       try {
-        const openaiKey = (await loadCreds()).openai_api_key;
+        const [creds, cfg] = await Promise.all([loadCreds(), getAppConfig()]);
+        const llm = llmChoice(cfg, "score", creds);
         serverScore =
-          openaiKey && isSohaKey(meta.soha) && isPersonaKey(meta.persona)
+          llm && isSohaKey(meta.soha) && isPersonaKey(meta.persona)
             ? await scoreSession({
-                apiKey: openaiKey,
+                llm,
                 soha: meta.soha,
                 persona: meta.persona,
                 level: meta.level,

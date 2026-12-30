@@ -7,6 +7,7 @@
  */
 
 import { completeOnce, loadPrompt, SCORE_MODEL } from "./llm";
+import { completeOnceClaude } from "./llmAnthropic";
 import type { AiUsageMeta } from "./db/aiUsage";
 import type { ChatTurn } from "./llm";
 import { xpForScore } from "./gamification";
@@ -291,8 +292,8 @@ export async function scoreSession(opts: {
   usage?: AiUsageMeta;
   /** Dars vaziyati (curriculum SITUATIONS) — baholash mezoni shunga moslashadi. */
   situation?: string | null;
-  /** Admin paneldagi OpenAI kaliti (bo'lmasa env). */
-  apiKey?: string;
+  /** Admin paneldagi tanlov: provayder, model, kalit (bo'lmasa env'dagi OpenAI). */
+  llm?: { provider: "openai" | "anthropic"; model: string; apiKey: string };
 }): Promise<ScoreResult> {
   if (isTooShortToScore(opts.transcript)) throw new TranscriptTooShortError();
 
@@ -334,18 +335,20 @@ export async function scoreSession(opts: {
 
   const call = async (promptFile: string) => {
     const userContent = await loadPrompt(promptFile, { transkript });
-    const raw = await completeOnce({
+    const common = {
       systemPrompt,
       userContent,
-      model: SCORE_MODEL,
       maxTokens: 1200,
       json: true,
       // Baho barqaror bo'lsin: bir xil suhbat ikki marta 55 va 80 olmasin.
       temperature: 0.2,
       label: "score",
       usage: opts.usage,
-      apiKey: opts.apiKey,
-    });
+    };
+    const raw =
+      opts.llm?.provider === "anthropic"
+        ? await completeOnceClaude({ ...common, model: opts.llm.model, apiKey: opts.llm.apiKey })
+        : await completeOnce({ ...common, model: opts.llm?.model ?? SCORE_MODEL, apiKey: opts.llm?.apiKey });
     return finalize(normalizeScore(raw, opts.transcript));
   };
 

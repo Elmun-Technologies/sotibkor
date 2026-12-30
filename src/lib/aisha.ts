@@ -93,6 +93,10 @@ export interface TtsRequest {
   text: string;
   voice?: string;
   format?: string;
+  /** Gulnoza kayfiyati (admin paneldan); bo'lmasa env/Neutral. */
+  mood?: string;
+  /** 0.5–2.0; bo'lmasa env/standart. */
+  speed?: number | null;
 }
 
 export interface TtsResult {
@@ -188,7 +192,7 @@ export async function textToSpeech(req: TtsRequest, creds?: AishaCreds): Promise
     {
       method: "POST",
       headers: authHeader(creds), // multipart Content-Type'ni fetch o'zi qo'yadi
-      body: buildTtsForm(clampTts(req.text), voice),
+      body: buildTtsForm(clampTts(req.text), voice, { mood: req.mood, speed: req.speed }),
     },
     TTS_TIMEOUT_MS,
     "TTS",
@@ -259,7 +263,11 @@ function audioMime(raw: string | null, url = ""): string {
 }
 
 /** Aisha TTS form: o'rnatilgan model (Gulnoza + mood) yoki o'z ovozi (voice_id). */
-export function buildTtsForm(text: string, voice: string): FormData {
+export function buildTtsForm(
+  text: string,
+  voice: string,
+  opts: { mood?: string; speed?: number | null } = {},
+): FormData {
   const form = new FormData();
   form.append("transcript", text);
   form.append("language", "uz");
@@ -267,9 +275,10 @@ export function buildTtsForm(text: string, voice: string): FormData {
     form.append("voice_id", voice);
   } else {
     form.append("model", voice || "Gulnoza");
-    form.append("mood", TTS_MOOD);
+    form.append("mood", opts.mood || TTS_MOOD);
   }
-  if (TTS_SPEED) form.append("speed", TTS_SPEED);
+  const speed = opts.speed ? String(opts.speed) : TTS_SPEED;
+  if (speed) form.append("speed", speed);
   return form;
 }
 

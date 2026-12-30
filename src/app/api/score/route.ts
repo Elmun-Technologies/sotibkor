@@ -14,7 +14,8 @@ import {
   TranscriptTooShortError,
 } from "@/lib/scoring";
 import type { ChatTurn } from "@/lib/llm";
-import { loadCreds } from "@/lib/settings/runtime";
+import { llmChoice, loadCreds } from "@/lib/settings/runtime";
+import { getAppConfig } from "@/lib/settings/store";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { SOHALAR, isPersonaKey, isSohaKey } from "@/lib/content";
 import { OBJECTION_TYPES } from "@/lib/coach";
@@ -46,8 +47,9 @@ interface ScoreBody {
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  const creds = await loadCreds();
-  const live = !!creds.openai_api_key;
+  const [creds, cfg] = await Promise.all([loadCreds(), getAppConfig()]);
+  const llm = llmChoice(cfg, "score", creds);
+  const live = !!llm;
   const auth = live ? await requireAuthenticatedUser() : { userId: null, response: null };
   if (auth.response) return auth.response;
   const limited = rateLimitResponse(
@@ -98,7 +100,7 @@ export async function POST(req: NextRequest) {
   const own = scenario ? null : buildOwnProduct(body.ownProduct);
   try {
     const result = await scoreSession({
-      apiKey: creds.openai_api_key,
+      llm: llm ?? undefined,
       soha: body.soha,
       persona: body.persona,
       level: body.level,

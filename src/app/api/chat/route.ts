@@ -14,7 +14,8 @@ import {
   loadPrompt,
   type ChatTurn,
 } from "@/lib/llm";
-import { loadCreds, personaProviderFor } from "@/lib/settings/runtime";
+import { llmChoice, loadCreds } from "@/lib/settings/runtime";
+import { getAppConfig } from "@/lib/settings/store";
 import { streamPersonaClaude } from "@/lib/llmAnthropic";
 import {
   rateLimitResponse,
@@ -96,8 +97,9 @@ const TIL_REJIM_MATN: Record<string, string> = {
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  const creds = await loadCreds();
-  const provider = personaProviderFor(creds);
+  const [creds, cfg] = await Promise.all([loadCreds(), getAppConfig()]);
+  const llm = llmChoice(cfg, "persona", creds);
+  const provider = llm?.provider ?? "mock";
   const live = provider !== "mock";
   const auth = live
     ? await requireAuthenticatedUser()
@@ -209,14 +211,16 @@ export async function POST(req: NextRequest) {
               history: trimHistory(history),
               signal: req.signal,
               usage: { userId: auth.userId },
-              apiKey: creds.anthropic_api_key,
+              apiKey: llm?.apiKey,
+              model: llm?.model,
             })
           : streamPersona({
               systemPrompt: [stable, dynamic].filter(Boolean).join("\n\n"),
               history: trimHistory(history),
               signal: req.signal,
               usage: { userId: auth.userId },
-              apiKey: creds.openai_api_key,
+              apiKey: llm?.apiKey,
+              model: llm?.model,
             }),
       );
     } else {
