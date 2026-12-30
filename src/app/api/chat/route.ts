@@ -14,7 +14,7 @@ import {
   loadPrompt,
   type ChatTurn,
 } from "@/lib/llm";
-import { personaProvider } from "@/lib/config";
+import { loadCreds, personaProviderFor } from "@/lib/settings/runtime";
 import { streamPersonaClaude } from "@/lib/llmAnthropic";
 import {
   rateLimitResponse,
@@ -96,7 +96,8 @@ const TIL_REJIM_MATN: Record<string, string> = {
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  const provider = personaProvider();
+  const creds = await loadCreds();
+  const provider = personaProviderFor(creds);
   const live = provider !== "mock";
   const auth = live
     ? await requireAuthenticatedUser()
@@ -208,12 +209,14 @@ export async function POST(req: NextRequest) {
               history: trimHistory(history),
               signal: req.signal,
               usage: { userId: auth.userId },
+              apiKey: creds.anthropic_api_key,
             })
           : streamPersona({
               systemPrompt: [stable, dynamic].filter(Boolean).join("\n\n"),
               history: trimHistory(history),
               signal: req.signal,
               usage: { userId: auth.userId },
+              apiKey: creds.openai_api_key,
             }),
       );
     } else {

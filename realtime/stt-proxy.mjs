@@ -10,18 +10,23 @@
  * proksi tokenni tekshiradi (HMAC, muddat, bir martalik) → Aisha'ga ulanadi →
  * PCM 16 kHz audio va {"event":"end"} yuqoriga, transkript JSON pastga uzatiladi.
  *
- * Env: REALTIME_STT_SECRET (>=32 belgi), AISHA_API_KEY, REALTIME_PORT (3001),
+ * Aisha kaliti: admin panelda kiritilgan bo'lsa bazadan (app_secrets, shifrlangan —
+ * src/lib/settings/crypto.ts bilan bir xil format), bo'lmasa AISHA_API_KEY env.
+ * Imzo siri: REALTIME_STT_SECRET yoki SETTINGS_ENCRYPTION_KEY'dan olingan (Next ham shunday).
+ *
+ * Env: SETTINGS_ENCRYPTION_KEY, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_KEY,
+ * REALTIME_STT_SECRET (ixtiyoriy, >=32 belgi), AISHA_API_KEY (zaxira), REALTIME_PORT (3001),
  * AISHA_REALTIME_URL (wss://back.aisha.group/api/v1/stt/realtime),
  * REALTIME_MAX_SECONDS (900), REALTIME_MAX_CONNECTIONS (200), REALTIME_ALLOWED_ORIGINS.
  */
 
 import http from "node:http";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createDecipheriv, createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
 
 const PORT = Number(process.env.REALTIME_PORT || 3001);
-const SECRET = process.env.REALTIME_STT_SECRET || "";
-const KEY = process.env.AISHA_API_KEY || "";
+const MASTER = (process.env.SETTINGS_ENCRYPTION_KEY || "").trim();
+const SECRET = resolveSecret(process.env.REALTIME_STT_SECRET, MASTER);
 const UPSTREAM = process.env.AISHA_REALTIME_URL || "wss://back.aisha.group/api/v1/stt/realtime";
 const MAX_SECONDS = Number(process.env.REALTIME_MAX_SECONDS || 900);
 const MAX_CONNECTIONS = Number(process.env.REALTIME_MAX_CONNECTIONS || 200);
@@ -33,6 +38,67 @@ const ORIGINS = new Set(
     .map((s) => s.trim().replace(/\/$/, ""))
     .filter(Boolean),
 );
+
+const SETTINGS_SALT = "sotibkor-settings-v1";
+
+function deriveKey(master, purpose) {
+  return Buffer.from(hkdfSync("sha256", master, SETTINGS_SALT, purpose, 32));
+}
+
+/** realtimeSecret() (src/lib/settings/runtime.ts) bilan bir xil. */
+export function resolveSecret(explicit, master) {
+  if (explicit && explicit.length >= 32) return explicit;
+  if (master && master.length >= 32) return deriveKey(master, "realtime-stt").toString("hex");
+  return "";
+}
+
+/** decryptSecret() (src/lib/settings/crypto.ts) bilan bir xil format: v1.<iv>.<ct>.<tag>. */
+export function decryptSecret(name, payload, master) {
+  try {
+    const [version, ivB64, ctB64, tagB64] = String(payload).split(".");
+    if (version !== "v1" || !ivB64 || !ctB64 || !tagB64) return null;
+    const iv = Buffer.from(ivB64, "base64url");
+    const tag = Buffer.from(tagB64, "base64url");
+    if (iv.length !== 12 || tag.length !== 16) return null;
+    const d = createDecipheriv("aes-256-gcm", deriveKey(master, "secrets"), iv);
+    d.setAAD(Buffer.from(name, "utf8"));
+    d.setAuthTag(tag);
+    return Buffer.concat([d.update(Buffer.from(ctB64, "base64url")), d.final()]).toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Aisha kaliti manbasi: bazadan (Supabase REST, service key) o'qiydi va 60 soniya
+ * keshlaydi; bazada bo'lmasa yoki o'qib bo'lmasa env zaxirasi.
+ */
+export function createKeySource({ supabaseUrl, serviceKey, master, envKey, fetchImpl = fetch, ttlMs = 60_000 }) {
+  let cached = null;
+  let at = 0;
+  return async function getKey() {
+    if (cached !== null && Date.now() - at < ttlMs) return cached || envKey || "";
+    let value = "";
+    if (supabaseUrl && serviceKey && master && master.length >= 32) {
+      try {
+        const res = await fetchImpl(
+          `${supabaseUrl.replace(/\/$/, "")}/rest/v1/app_secrets?name=eq.aisha_api_key&select=ciphertext`,
+          { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } },
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          const ct = Array.isArray(rows) && rows[0] && rows[0].ciphertext;
+          if (ct) value = decryptSecret("aisha_api_key", ct, master) || "";
+        }
+      } catch (err) {
+        console.error("[stt-proxy] kalitni bazadan o'qib bo'lmadi:", err instanceof Error ? err.message : err);
+      }
+    }
+    cached = value;
+    at = Date.now();
+    return value || envKey || "";
+  };
+}
 
 export function verifyToken(token, secret, now = Date.now()) {
   if (typeof token !== "string" || token.length > 600) return null;
@@ -78,10 +144,16 @@ export function filterUpstreamMessage(raw) {
 }
 
 function start() {
-  if (SECRET.length < 32 || !KEY) {
-    console.log("[stt-proxy] REALTIME_STT_SECRET yoki AISHA_API_KEY yo'q — jonli STT o'chiq.");
+  if (SECRET.length < 32) {
+    console.log("[stt-proxy] SETTINGS_ENCRYPTION_KEY (yoki REALTIME_STT_SECRET) yo'q — jonli STT o'chiq.");
     return;
   }
+  const getKey = createKeySource({
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+    serviceKey: process.env.SUPABASE_SERVICE_KEY || "",
+    master: MASTER,
+    envKey: process.env.AISHA_API_KEY || "",
+  });
   const usedNonces = new Map(); // nonce -> exp
   const perUser = new Map();
   let open = 0;
@@ -117,12 +189,13 @@ function start() {
     for (const [n, e] of usedNonces) if (e < now) usedNonces.delete(n);
   }, 60_000).unref();
 
-  wss.on("connection", (client, claims) => {
+  wss.on("connection", async (client, claims) => {
     open += 1;
     perUser.set(claims.u, (perUser.get(claims.u) || 0) + 1);
-    const upstream = new WebSocket(`${UPSTREAM}?format=pcm&token=${encodeURIComponent(KEY)}`);
     const pending = [];
     let closed = false;
+    // Kalit kutilayotganda kelgan audio ham navbatga tushadi (pastdagi handler).
+    let upstream = { readyState: WebSocket.CONNECTING, send() {}, close() {} };
     const timer = setTimeout(() => shutdown(1000, "max_duration"), MAX_SECONDS * 1000);
 
     function shutdown(code, reason) {
@@ -141,6 +214,26 @@ function start() {
       } catch {}
     }
 
+    client.on("message", (data, isBinary) => {
+      // Matn sifatida faqat {"event":"end"} o'tadi; qolgan hammasi audio (binary).
+      if (!isBinary) {
+        if (String(data).trim() !== '{"event":"end"}') return;
+      }
+      if (upstream.readyState === WebSocket.OPEN) upstream.send(data, { binary: isBinary });
+      else if (upstream.readyState === WebSocket.CONNECTING && pending.length < 50) pending.push({ data, binary: isBinary });
+    });
+    client.on("close", () => shutdown(1000, "client_closed"));
+    client.on("error", () => shutdown(1011, "client_error"));
+
+    const key = await getKey();
+    if (closed) return;
+    if (!key) {
+      if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify({ type: "error", code: "not_configured" }));
+      shutdown(1011, "not_configured");
+      return;
+    }
+    upstream = new WebSocket(`${UPSTREAM}?format=pcm&token=${encodeURIComponent(key)}`);
+
     upstream.on("open", () => {
       for (const m of pending.splice(0)) upstream.send(m.data, { binary: m.binary });
     });
@@ -154,17 +247,6 @@ function start() {
       if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify({ type: "error", code: "upstream_unavailable" }));
       shutdown(1011, "upstream_error");
     });
-
-    client.on("message", (data, isBinary) => {
-      // Matn sifatida faqat {"event":"end"} o'tadi; qolgan hammasi audio (binary).
-      if (!isBinary) {
-        if (String(data).trim() !== '{"event":"end"}') return;
-      }
-      if (upstream.readyState === WebSocket.OPEN) upstream.send(data, { binary: isBinary });
-      else if (upstream.readyState === WebSocket.CONNECTING && pending.length < 50) pending.push({ data, binary: isBinary });
-    });
-    client.on("close", () => shutdown(1000, "client_closed"));
-    client.on("error", () => shutdown(1011, "client_error"));
   });
 
   server.listen(PORT, "0.0.0.0", () => console.log(`[stt-proxy] :${PORT}/ws/stt tayyor`));

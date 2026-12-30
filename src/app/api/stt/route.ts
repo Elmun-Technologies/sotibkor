@@ -9,7 +9,7 @@
 import { NextRequest } from "next/server";
 import { speechToText } from "@/lib/aisha";
 import { normalizeUzbek } from "@/lib/uzText";
-import { hasAisha } from "@/lib/config";
+import { aishaCreds, loadCreds } from "@/lib/settings/runtime";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readBodyWithinLimit } from "@/lib/http";
 
@@ -24,7 +24,8 @@ const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  if (!hasAisha()) {
+  const aisha = aishaCreds(await loadCreds());
+  if (!aisha) {
     return Response.json(
       {
         error: "aisha_not_configured",
@@ -78,7 +79,7 @@ export async function POST(req: NextRequest) {
       audio: await file.arrayBuffer(),
       mimeType: file.type || "audio/webm",
       language: "uz",
-    });
+    }, aisha);
     const seconds = estimateAudioSeconds(file.size, file.type || "audio/webm");
     recordAiUsage({
       userId: auth.userId,

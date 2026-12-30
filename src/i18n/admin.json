@@ -9,7 +9,8 @@
     "users": "Foydalanuvchilar",
     "companies": "Kompaniyalar",
     "revenue": "Daromad",
-    "data": "Ma'lumotlar"
+    "data": "Ma'lumotlar",
+    "settings": "Sozlamalar"
   },
   "range": {
     "label": "Davr",
@@ -357,5 +358,77 @@
       "Eski hodisalar 13 oydan keyin tozalanadi (analytics_purge)."
     ],
     "eventsTitle": "Yig'iladigan hodisalar"
+  },
+  "settings": {
+    "title": "Sozlamalar",
+    "lead": "Provayder kalitlari va ovoz/AI tanlovi shu yerdan boshqariladi. Serverda faqat Supabase, domen va shifrlash siri qoladi.",
+    "storage": {
+      "noMaster": "SETTINGS_ENCRYPTION_KEY sozlanmagan — kalitlarni bazaga saqlab bo'lmaydi. Serverga kamida 32 belgili sir qo'shing (openssl rand -hex 32) va qayta ishga tushiring.",
+      "noDb": "Baza ulanmagan — kalitlar faqat muhit (env) faylidan o'qiladi.",
+      "sample": "Namuna rejimi: baza ulanmagan, o'zgartirishlar saqlanmaydi.",
+      "broken": "Bu kalitlarning shifrini ochib bo'lmadi (shifrlash siri almashganmi?). Qayta kiriting: {keys}."
+    },
+    "secrets": {
+      "title": "Provayder kalitlari",
+      "lead": "Kalit shifrlanib bazada saqlanadi, panelda faqat oxirgi 4 belgisi ko'rinadi. Bazada bo'lmasa server muhitidagi qiymat ishlaydi.",
+      "names": {
+        "aisha_api_key": "Aisha (STT/TTS)",
+        "voicelab_api_key": "VoiceLab",
+        "elevenlabs_api_key": "ElevenLabs",
+        "anthropic_api_key": "Claude (Anthropic)",
+        "openai_api_key": "OpenAI"
+      },
+      "source": {
+        "db": "Panelda",
+        "env": "Server env",
+        "none": "Kiritilmagan"
+      },
+      "placeholder": "Yangi kalitni joylang",
+      "getKey": "Kalit olish",
+      "save": "Saqlash",
+      "replace": "Almashtirish",
+      "remove": "O'chirish",
+      "removeConfirm": "Kalit paneldan o'chirilsinmi? Server env'da qiymat bo'lsa, o'sha ishlay boshlaydi.",
+      "test": "Sinash",
+      "testing": "Sinalmoqda…",
+      "saved": "Saqlandi (…{last4})",
+      "removed": "O'chirildi",
+      "updated": "{who}, {when}",
+      "ok": "Ishlayapti · {ms} ms",
+      "fail": "Xato: {error}",
+      "errors": {
+        "secret_empty": "Kalit bo'sh.",
+        "secret_too_short": "Kalit juda qisqa.",
+        "secret_too_long": "Kalit juda uzun.",
+        "secret_bad_chars": "Kalitda bo'shliq yoki ortiqcha belgi bor.",
+        "storage_unavailable": "Saqlab bo'lmaydi: baza yoki SETTINGS_ENCRYPTION_KEY yo'q.",
+        "sample_mode": "Namuna rejimida saqlanmaydi.",
+        "default": "Amalni bajarib bo'lmadi. Qayta urinib ko'ring."
+      },
+      "probeErrors": {
+        "missing_key": "kalit yo'q",
+        "unauthorized": "kalit noto'g'ri (401)",
+        "forbidden": "ruxsat yo'q (403)",
+        "rate_limited": "limit tugagan (429)",
+        "timeout": "javob kelmadi",
+        "network": "ulanib bo'lmadi"
+      }
+    },
+    "audit": {
+      "title": "O'zgarishlar jurnali",
+      "lead": "Kim, qachon, nimani o'zgartirgani. Kalit qiymatlari yozilmaydi.",
+      "when": "Vaqt",
+      "who": "Kim",
+      "action": "Amal",
+      "target": "Nima",
+      "detail": "Tafsilot",
+      "empty": "Hali o'zgarish yo'q.",
+      "actions": {
+        "secret_set": "Kalit kiritildi",
+        "secret_remove": "Kalit o'chirildi",
+        "config_set": "Sozlama o'zgardi",
+        "test": "Sinov"
+      }
+    }
   }
 }

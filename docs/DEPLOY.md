@@ -41,17 +41,22 @@ Bu ikkovi bo'lmasa — Google orqali kirish tugmasi butunlay yashiriladi (`hasSu
 
 ```
 SUPABASE_SERVICE_KEY=<service_role key>
-OPENAI_API_KEY=<key>
-OPENAI_MODEL=gpt-4o-mini          # ixtiyoriy, sifat kerak bo'lsa gpt-4o
-AISHA_API_KEY=<key>
-PAYME_MERCHANT_ID=
-PAYME_KEY=
-CLICK_MERCHANT_ID=
-CLICK_SERVICE_ID=
-CLICK_SECRET_KEY=
+SETTINGS_ENCRYPTION_KEY=<openssl rand -hex 32>   # admin paneldagi kalitlarni shifrlaydi
+ADMIN_EMAILS=siz@gmail.com                       # /admin kimga ochiq
 ```
 
-OpenAI, Aisha va Supabase qiymatlari yetishmasa tegishli funksiya live rejimga o'tmaydi (`/api/health`da readiness `false`). Aisha: rasmiy hujjat bo'yicha `AISHA_BASE_URL=https://back.aisha.group`, auth `X-Api-Key`, ovoz `Gulnoza` (kod shunga moslangan); real kalit bilan smoke-test kerak. `PAYME_*`/`CLICK_*` qiymatlari hozircha ishlatilmaydi: checkout/webhook integratsiyasi hali mavjud emas. To'liq ro'yxat va izohlar: [`.env.example`](../.env.example).
+**Provayder kalitlari serverda emas, admin panelda:** `/admin/sozlamalar` → Aisha,
+VoiceLab, ElevenLabs, Claude, OpenAI kalitlari kiritiladi (AES-256-GCM bilan
+shifrlanib `app_secrets` jadvalida saqlanadi, panelda faqat oxirgi 4 belgi ko'rinadi),
+har birining yonida "Sinash" tugmasi bor. `SETTINGS_ENCRYPTION_KEY` almashtirilsa
+bazadagi kalitlar ochilmay qoladi — panel ogohlantiradi, kalitlarni qayta kiritish kerak.
+Shuning uchun bu sirni xavfsiz joyda (parol menejeri) zaxiralang.
+
+Eski usul ham ishlaydi: panelda kalit bo'lmasa `AISHA_API_KEY`, `OPENAI_API_KEY`,
+`ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `VOICELAB_API_KEY` env qiymatlari zaxira sifatida o'qiladi.
+`PAYME_*`/`CLICK_*` hozircha ishlatilmaydi.
+
+Kalitlar yetishmasa tegishli funksiya live rejimga o'tmaydi (`/api/health`da readiness `false`). Aisha: rasmiy hujjat bo'yicha `AISHA_BASE_URL=https://back.aisha.group`, auth `X-Api-Key`, ovoz `Gulnoza` (kod shunga moslangan); real kalit bilan smoke-test kerak. `PAYME_*`/`CLICK_*` qiymatlari hozircha ishlatilmaydi: checkout/webhook integratsiyasi hali mavjud emas. To'liq ro'yxat va izohlar: [`.env.example`](../.env.example).
 
 **Muhim:** `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY` build-arg sifatida berilmasa, keyinchalik faqat runtime env qo'shib qayta ishga tushirish YETARLI EMAS — build vaqtida qayta build qilinishi kerak (Dokploy'da "Rebuild").
 
@@ -63,7 +68,9 @@ WebSocket'iga server kaliti bilan ulanadi; brauzer faqat 60 soniyalik bir martal
 token oladi (`/api/stt/realtime-token`, faol mashq sessiyasi talab qilinadi).
 
 Yoqish uchun:
-1. Runtime env: `REALTIME_STT_SECRET` (kamida 32 belgi, `openssl rand -hex 32`) va `AISHA_API_KEY`.
+1. Runtime env: `SETTINGS_ENCRYPTION_KEY` (token imzosi shundan olinadi; alohida
+   `REALTIME_STT_SECRET` berish ixtiyoriy). Aisha kaliti admin paneldan — proksi uni
+   bazadan o'qiydi (60 soniya kesh), bo'lmasa `AISHA_API_KEY` env.
 2. Build-arg: `NEXT_PUBLIC_REALTIME_STT_URL=wss://app.sizningdomen.uz`.
 3. Dokploy → Domains: shu domen uchun ikkinchi yo'nalish — path `/ws/stt`, port `3001`
    (Traefik WebSocket'ni o'zi o'tkazadi).

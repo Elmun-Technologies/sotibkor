@@ -9,7 +9,7 @@
 import { NextRequest } from "next/server";
 import { textToSpeech } from "@/lib/aisha";
 import { prepareForTts } from "@/lib/uzText";
-import { hasAisha } from "@/lib/config";
+import { aishaCreds, loadCreds } from "@/lib/settings/runtime";
 import { rateLimitResponse, rejectCrossOrigin, requireAuthenticatedUser } from "@/lib/apiSecurity";
 import { readJsonBody } from "@/lib/http";
 
@@ -24,7 +24,8 @@ const MAX_TEXT_LEN = 2000;
 export async function POST(req: NextRequest) {
   const crossOrigin = rejectCrossOrigin(req);
   if (crossOrigin) return crossOrigin;
-  if (!hasAisha()) {
+  const aisha = aishaCreds(await loadCreds());
+  if (!aisha) {
     return Response.json(
       {
         error: "aisha_not_configured",
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
   try {
     const ttsText = prepareForTts(body.text);
     const started = Date.now();
-    const result = await textToSpeech({ text: ttsText, voice: body.voice as string | undefined });
+    const result = await textToSpeech({ text: ttsText, voice: body.voice as string | undefined }, aisha);
     recordAiUsage({
       userId: auth.userId,
       kind: "tts",
